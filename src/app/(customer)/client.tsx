@@ -8,6 +8,7 @@ import {
   TableIcon,
   CalendarIcon,
   ArrowRightIcon,
+  ArrowUpIcon,
   ClockIcon,
   UserIcon,
 } from '@/components/element/Icons';
@@ -25,6 +26,8 @@ type CustomerHomeClientProps = {
   userName: string;
   /** Jumlah stamp yang sudah terkumpul. */
   stampCount: number;
+  /** Saldo poin loyalitas pelanggan. */
+  pointBalance: number;
   /** Pesanan terakhir pelanggan. */
   lastOrder: Order | null;
   /** Booking terdekat yang masih aktif. */
@@ -37,6 +40,7 @@ type CustomerHomeClientProps = {
 const CustomerHomeClient = ({
   userName,
   stampCount,
+  pointBalance,
   lastOrder,
   upcomingBooking,
 }: CustomerHomeClientProps): ReactElement => {
@@ -125,6 +129,32 @@ const CustomerHomeClient = ({
             className="text-primary font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold"
           >
             Lihat kartu stamp
+            <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        </article>
+
+        {/* Kartu poin loyalitas */}
+        <article className="rounded-card border-border shadow-card border bg-white p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-body text-muted text-sm font-medium">Poin Loyalitas</p>
+              <p className="font-header text-foreground mt-1 text-lg font-bold">
+                {pointBalance} poin
+              </p>
+              <p className="font-body text-muted mt-1 text-xs font-medium">
+                Poin bertambah setiap pesanan selesai dan bisa ditukar promo.
+              </p>
+            </div>
+            <div className="bg-accent/10 text-accent flex h-16 w-16 items-center justify-center rounded-full">
+              <ArrowUpIcon className="h-8 w-8" aria-hidden="true" />
+            </div>
+          </div>
+
+          <Link
+            href="/points"
+            className="text-primary font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold"
+          >
+            Lihat riwayat poin
             <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />
           </Link>
         </article>
