@@ -36,3 +36,7 @@ yarn-error.log*
 
 # TypeScript
 *.tsbuildinfo
+
+# Vendor pihak ketiga (diabaikan git, bukan bagian proyek)
+figma
+svgs

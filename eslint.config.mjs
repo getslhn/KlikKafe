@@ -27,7 +27,14 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+    // Plugin Figma pihak ketiga (diabaikan git, bukan bagian proyek).
+    'figma/**',
+  ]),
 ]);
 
 export default eslintConfig;
