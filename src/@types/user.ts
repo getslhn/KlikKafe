@@ -5,6 +5,10 @@ export type UserData = {
   name: string;
   password_hash: string;
   role: 'admin' | 'customer';
+  /** Username untuk login admin (boleh `null`). */
+  username: string | null;
+  /** Email untuk login admin (boleh `null`). */
+  email: string | null;
   stamp_count: number;
   created_at: Date;
   updated_at: Date;
@@ -17,21 +21,17 @@ export type CreateCustomerInput = {
   password: string;
 };
 
-/** Input hasil validasi untuk login admin (email/phone + password). */
+/** Input hasil validasi untuk login admin (username/email + password). */
 export type AdminSignInInput = {
-  phone: string;
+  /** Username atau email admin. */
+  identifier: string;
   password: string;
 };
 
-/** Input hasil validasi untuk request OTP pelanggan. */
-export type CustomerOtpRequestInput = {
+/** Input hasil validasi untuk login pelanggan (nomor HP + password). */
+export type CustomerSignInInput = {
   phone: string;
-};
-
-/** Input hasil validasi untuk verifikasi OTP pelanggan. */
-export type CustomerOtpVerifyInput = {
-  phone: string;
-  code: string;
+  password: string;
 };
 
 /** Kunci urutan yang boleh dikirim client untuk daftar pelanggan. */
