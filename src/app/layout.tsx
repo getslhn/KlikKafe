@@ -5,6 +5,7 @@ import '@/styles/global.css';
 
 import Modal from '@/components/ui/Modal';
 import { ToastViewport } from '@/components/ui/Toast';
+import ServiceWorkerRegister from '@/components/element/ServiceWorkerRegister';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -29,10 +30,25 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: 'KlikKafe',
   description: 'Aplikasi cafe untuk memesan makanan, minuman, dan booking meja.',
+  applicationName: 'KlikKafe',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    title: 'KlikKafe',
+    statusBarStyle: 'default',
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F6F8F4',
+  themeColor: '#3F7D58',
   width: 'device-width',
   initialScale: 1,
 };
@@ -53,6 +69,7 @@ export default function RootLayout({
         {children}
         <Modal />
         <ToastViewport />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
