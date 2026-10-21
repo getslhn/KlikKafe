@@ -1,0 +1,271 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Tipografi — PROJECT.md §5 */
+  --font-header: var(--font-plus-jakarta-sans);
+  --font-body: var(--font-inter);
+  --font-button: var(--font-plus-jakarta-sans);
+
+  /* Bobot hanya Bold/SemiBold/Medium — DESIGN.md §3.2 */
+  --font-weight-header: 700;
+  --font-weight-button: 600;
+  --font-weight-body: 500;
+  --font-weight-subheading: 600;
+
+  /* Warna — PROJECT.md §4 */
+  --color-primary: #3f7d58;
+  --color-accent: #1f2a24;
+  --color-success: #3db07a;
+  --color-warning: #f2b84b;
+  --color-danger: #c83b3b;
+  --color-info: #3f7d58;
+  --color-surface: #ffffff;
+  --color-background: #f6f8f4;
+  --color-foreground: #1f2a24;
+  --color-muted: #6b7c6f;
+  --color-border: #e0e6df;
+  --color-backdrop: #1F2A24/30;
+  --color-ring: #3F7D58/20;
+
+  /* Radius — PROJECT.md §6 */
+  --radius-card: 14px;
+  --radius-button: 12px;
+  --radius-input: 10px;
+  --radius-pill: 9999px;
+  --radius-modal: 20px;
+  --radius-avatar: 9999px;
+
+  /* Shadow */
+  --shadow-card: 0 2px 8px -2px rgb(31 42 36 / 0.08), 0 1px 3px -1px rgb(31 42 36 / 0.06);
+  --shadow-modal: 0 20px 25px -5px rgb(31 42 36 / 0.1), 0 8px 10px -6px rgb(31 42 36 / 0.08);
+
+  /* Motion — DESIGN.md §12 */
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-enter: 200ms;
+
+  /* Animasi kustom */
+  --animate-slide-up: slide-up var(--duration-enter) ease-out;
+  --animate-fade-in: fade-in var(--duration-base) ease-out;
+  --animate-scale-in: scale-in var(--duration-fast) ease-out;
+}
+
+/* Keyframes untuk token di atas */
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Global styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-background text-foreground;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Focus visible styles */
+:focus-visible {
+  @apply ring-ring ring-offset-surface ring-2 ring-offset-2 outline-none;
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-border rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted;
+}
+
+/* Utility classes using tokens */
+.rounded-card {
+  border-radius: var(--radius-card);
+}
+
+.rounded-button {
+  border-radius: var(--radius-button);
+}
+
+.rounded-input {
+  border-radius: var(--radius-input);
+}
+
+.rounded-pill {
+  border-radius: var(--radius-pill);
+}
+
+.rounded-modal {
+  border-radius: var(--radius-modal);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-modal {
+  box-shadow: var(--shadow-modal);
+}
+
+.font-header {
+  font-family: var(--font-header);
+  font-weight: var(--font-weight-header);
+}
+
+.font-body {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-body);
+}
+
+.font-button {
+  font-family: var(--font-button);
+  font-weight: var(--font-weight-button);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-secondary {
+  color: var(--color-accent);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+.text-warning {
+  color: var(--color-warning);
+}
+
+.text-danger {
+  color: var(--color-danger);
+}
+
+.text-muted {
+  color: var(--color-muted);
+}
+
+.text-foreground {
+  color: var(--color-foreground);
+}
+
+.text-surface {
+  color: var(--color-surface);
+}
+
+.bg-primary {
+  background-color: var(--color-primary);
+}
+
+.bg-secondary {
+  background-color: var(--color-accent);
+}
+
+.bg-success {
+  background-color: var(--color-success);
+}
+
+.bg-warning {
+  background-color: var(--color-warning);
+}
+
+.bg-danger {
+  background-color: var(--color-danger);
+}
+
+.bg-surface {
+  background-color: var(--color-surface);
+}
+
+.bg-background {
+  background-color: var(--color-background);
+}
+
+.bg-foreground {
+  background-color: var(--color-foreground);
+}
+
+.bg-muted {
+  background-color: var(--color-muted);
+}
+
+.bg-backdrop {
+  background-color: var(--color-backdrop);
+}
+
+.border-primary {
+  border-color: var(--color-primary);
+}
+
+.border-border {
+  border-color: var(--color-border);
+}
+
+.border-surface {
+  border-color: var(--color-surface);
+}
+
+.ring-ring {
+  --tw-ring-color: var(--color-ring);
+}
+
+.ring-primary {
+  --tw-ring-color: var(--color-primary);
+}
+
+.ring-danger {
+  --tw-ring-color: var(--color-danger);
+}
