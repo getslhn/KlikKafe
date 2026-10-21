@@ -50,7 +50,6 @@ const PointRuleRow = ({ rule }: PointRuleRowProps): ReactElement => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-body text-foreground text-sm font-semibold">{rule.label}</p>
-          <p className="font-body text-muted text-xs font-medium">{rule.code}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
