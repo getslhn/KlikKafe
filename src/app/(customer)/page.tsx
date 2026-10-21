@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { getSession } from '@/lib/session';
+import * as AnnouncementQuery from '@/app/(customer)/_queries/announcement';
 import * as BookingQuery from '@/app/(customer)/_queries/booking';
 import * as OrderQuery from '@/app/(customer)/_queries/order';
 import * as PointsQuery from '@/app/(customer)/_queries/points';
@@ -19,11 +20,12 @@ const CustomerHomePage = async (): Promise<ReactElement> => {
 
   if (!user || user.role !== 'customer') redirect('/signin');
 
-  const [profile, orders, bookings, pointBalance] = await Promise.all([
+  const [profile, orders, bookings, pointBalance, unreadCount] = await Promise.all([
     ProfileQuery.getCustomerProfile(user.id),
     OrderQuery.listMyOrders(user.id),
     BookingQuery.listMyBookings(user.id),
     PointsQuery.getPointBalance(user.id),
+    AnnouncementQuery.countUnreadAnnouncements(user.id, 'customer'),
   ]);
 
   const today = new Date().toISOString().split('T')[0] ?? '';
@@ -39,6 +41,7 @@ const CustomerHomePage = async (): Promise<ReactElement> => {
       userName={profile?.name ?? user.name}
       stampCount={profile?.stamp_count ?? 0}
       pointBalance={pointBalance}
+      unreadCount={unreadCount}
       lastOrder={orders[0] ?? null}
       upcomingBooking={upcomingBooking ?? null}
     />

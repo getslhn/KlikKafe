@@ -9,8 +9,10 @@ import {
   CalendarIcon,
   ArrowRightIcon,
   ArrowUpIcon,
+  BellIcon,
   ClockIcon,
   GiftIcon,
+  InfoIcon,
   UserIcon,
 } from '@/components/element/Icons';
 import { envClient } from '@/config/envClient';
@@ -29,6 +31,8 @@ type CustomerHomeClientProps = {
   stampCount: number;
   /** Saldo poin loyalitas pelanggan. */
   pointBalance: number;
+  /** Jumlah pengumuman yang belum dibaca. */
+  unreadCount: number;
   /** Pesanan terakhir pelanggan. */
   lastOrder: Order | null;
   /** Booking terdekat yang masih aktif. */
@@ -42,6 +46,7 @@ const CustomerHomeClient = ({
   userName,
   stampCount,
   pointBalance,
+  unreadCount,
   lastOrder,
   upcomingBooking,
 }: CustomerHomeClientProps): ReactElement => {
@@ -92,13 +97,28 @@ const CustomerHomeClient = ({
             </p>
           </div>
 
-          <Link
-            href="/profile"
-            className="rounded-button border-border bg-surface text-foreground hover:bg-foreground/5 flex h-10 w-10 items-center justify-center border transition-colors"
-            aria-label="Buka profil"
-          >
-            <UserIcon className="h-5 w-5" aria-hidden="true" />
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/notifications"
+              className="rounded-button border-border bg-surface text-foreground hover:bg-foreground/5 relative flex h-10 w-10 items-center justify-center border transition-colors"
+              aria-label={`Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
+            >
+              <BellIcon className="h-5 w-5" aria-hidden="true" />
+              {unreadCount > 0 ? (
+                <span className="bg-danger text-surface absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  {unreadCount}
+                </span>
+              ) : null}
+            </Link>
+
+            <Link
+              href="/profile"
+              className="rounded-button border-border bg-surface text-foreground hover:bg-foreground/5 flex h-10 w-10 items-center justify-center border transition-colors"
+              aria-label="Buka profil"
+            >
+              <UserIcon className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {/* Kartu stamp */}
@@ -267,6 +287,34 @@ const CustomerHomeClient = ({
             </div>
           </div>
         </article>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/articles"
+            className="rounded-card border-border shadow-card hover:shadow-card-hover flex items-center gap-3 border bg-white p-4 transition-all"
+          >
+            <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+              <InfoIcon className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-header text-foreground text-sm font-semibold">Artikel</h3>
+              <p className="font-body text-muted text-xs font-medium">Info terbaru cafe</p>
+            </div>
+          </Link>
+
+          <Link
+            href="/leaderboard"
+            className="rounded-card border-border shadow-card hover:shadow-card-hover flex items-center gap-3 border bg-white p-4 transition-all"
+          >
+            <div className="bg-accent/10 text-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+              <StampIcon className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-header text-foreground text-sm font-semibold">Peringkat</h3>
+              <p className="font-body text-muted text-xs font-medium">Top pelanggan</p>
+            </div>
+          </Link>
+        </div>
       </section>
     </div>
   );
