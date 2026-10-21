@@ -26,7 +26,7 @@ export const listCustomers = async (options: {
 
   const result = await pool.query<UserData>(
     `
-    SELECT id, phone, name, password_hash, role, stamp_count, created_at, updated_at
+    SELECT id, phone, name, password_hash, role, username, email, stamp_count, created_at, updated_at
       FROM users
      WHERE role = 'customer'
      ORDER BY ${column} ${direction}

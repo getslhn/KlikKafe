@@ -48,7 +48,7 @@ const createCustomerAction = async (
       `
       INSERT INTO users (phone, name, password_hash, role)
       VALUES ($1, $2, $3, 'customer')
-      RETURNING id, phone, name, password_hash, role, stamp_count, created_at, updated_at
+      RETURNING id, phone, name, password_hash, role, username, email, stamp_count, created_at, updated_at
       `,
       [input.phone, input.name, passwordHash],
     );
