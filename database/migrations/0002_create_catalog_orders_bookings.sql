@@ -1,0 +1,105 @@
+-- Migration 0002: Create catalog, orders, and bookings tables
+
+-- Kategori menu
+CREATE TABLE IF NOT EXISTS menu_categories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(100) NOT NULL,
+    slug VARCHAR(100) NOT NULL UNIQUE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Item menu
+CREATE TABLE IF NOT EXISTS menu_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    category_id UUID NOT NULL REFERENCES menu_categories(id) ON DELETE CASCADE,
+    name VARCHAR(150) NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    price INTEGER NOT NULL CHECK (price >= 0),
+    image_url TEXT,
+    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_menu_items_category ON menu_items(category_id);
+
+-- Opsi item (ukuran, es/panas, dan sejenisnya)
+CREATE TABLE IF NOT EXISTS menu_item_options (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    item_id UUID NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    values TEXT[] NOT NULL DEFAULT '{}',
+    sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_menu_item_options_item ON menu_item_options(item_id);
+
+-- Meja cafe ("tables" adalah kata kunci SQL, jadi diberi prefix)
+CREATE TABLE IF NOT EXISTS cafe_tables (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    code VARCHAR(20) NOT NULL UNIQUE,
+    capacity INTEGER NOT NULL CHECK (capacity > 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'available'
+        CHECK (status IN ('available', 'reserved', 'occupied')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Pesanan
+CREATE TABLE IF NOT EXISTS orders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_number VARCHAR(30) NOT NULL UNIQUE,
+    customer_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    customer_name VARCHAR(100) NOT NULL,
+    order_type VARCHAR(20) NOT NULL CHECK (order_type IN ('dine_in', 'take_away')),
+    status VARCHAR(20) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'preparing', 'ready', 'completed', 'cancelled')),
+    table_id UUID REFERENCES cafe_tables(id) ON DELETE SET NULL,
+    total INTEGER NOT NULL DEFAULT 0 CHECK (total >= 0),
+    payment_method VARCHAR(20) NOT NULL DEFAULT 'manual'
+        CHECK (payment_method IN ('manual', 'qris', 'cash')),
+    is_paid BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+
+-- Item pesanan: harga dan nama adalah snapshot saat pesanan dibuat
+CREATE TABLE IF NOT EXISTS order_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    item_id UUID REFERENCES menu_items(id) ON DELETE SET NULL,
+    name VARCHAR(150) NOT NULL,
+    price INTEGER NOT NULL CHECK (price >= 0),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    options JSONB NOT NULL DEFAULT '[]'::jsonb,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+
+-- Booking meja
+CREATE TABLE IF NOT EXISTS bookings (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    customer_name VARCHAR(100) NOT NULL,
+    table_id UUID REFERENCES cafe_tables(id) ON DELETE SET NULL,
+    booking_date DATE NOT NULL,
+    booking_time TIME NOT NULL,
+    party_size INTEGER NOT NULL CHECK (party_size > 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'confirmed', 'rejected', 'completed', 'cancelled')),
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(booking_date, booking_time);
+CREATE INDEX IF NOT EXISTS idx_bookings_customer ON bookings(customer_id);
