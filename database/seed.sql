@@ -138,3 +138,13 @@ SELECT u.id, u.name, t.id, CURRENT_DATE, '18:30', 4, 'Booking contoh', 'pending'
      WHERE b.customer_id = u.id
        AND b.notes = 'Booking contoh'
    );
+
+-- Aturan poin (nilai bisa diubah admin lewat dasbor)
+INSERT INTO point_rules (code, label, points, is_active)
+VALUES
+    ('order_completed', 'Poin per pesanan selesai', 10, TRUE),
+    ('stamp_full', 'Bonus saat kartu stamp penuh', 50, TRUE)
+ON CONFLICT (code) DO UPDATE
+SET label = EXCLUDED.label,
+    points = EXCLUDED.points,
+    updated_at = NOW();

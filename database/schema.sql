@@ -145,3 +145,29 @@ CREATE TABLE bookings (
 
 CREATE INDEX idx_bookings_date ON bookings(booking_date, booking_time);
 CREATE INDEX idx_bookings_customer ON bookings(customer_id);
+
+-- Aturan poin per aktivitas (nilai poin dikelola admin, bukan hardcoded)
+CREATE TABLE point_rules (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    code VARCHAR(50) NOT NULL UNIQUE,
+    label VARCHAR(100) NOT NULL,
+    points INTEGER NOT NULL CHECK (points >= 0),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Ledger transaksi poin pelanggan (saldo = jumlah poin)
+CREATE TABLE point_transactions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type VARCHAR(20) NOT NULL CHECK (type IN ('earn', 'redeem', 'adjust')),
+    points INTEGER NOT NULL CHECK (points <> 0),
+    description VARCHAR(200) NOT NULL DEFAULT '',
+    order_id UUID REFERENCES orders(id) ON DELETE SET NULL,
+    created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_point_transactions_user ON point_transactions(user_id, created_at DESC);
+CREATE INDEX idx_point_transactions_order ON point_transactions(order_id);
