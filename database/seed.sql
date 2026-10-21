@@ -57,7 +57,12 @@ SELECT c.id, v.name, v.description, v.price, v.sort_order
     ('food', 'Roti Bakar Cokelat', 'Roti bakar dengan selai dan cokelat', 20000, 3)
 ) AS v(category_slug, name, description, price, sort_order)
   JOIN menu_categories c ON c.slug = v.category_slug
-ON CONFLICT DO NOTHING;
+ WHERE NOT EXISTS (
+    SELECT 1
+      FROM menu_items m
+     WHERE m.name = v.name
+       AND m.category_id = c.id
+ );
 
 -- Opsi item
 INSERT INTO menu_item_options (item_id, name, values, sort_order)
@@ -71,7 +76,12 @@ SELECT i.id, v.option_name, v.option_values, v.sort_order
     ('Manual Brew', 'Metode', ARRAY['Pour Over', 'V60', 'Aeropress'], 1)
   ) AS v(item_name, option_name, option_values, sort_order)
   JOIN menu_items i ON i.name = v.item_name
-ON CONFLICT DO NOTHING;
+ WHERE NOT EXISTS (
+    SELECT 1
+      FROM menu_item_options o
+     WHERE o.item_id = i.id
+       AND o.name = v.option_name
+ );
 
 -- Meja
 INSERT INTO cafe_tables (code, capacity, status)
@@ -98,12 +108,23 @@ SELECT o.id, i.id, 'Cappuccino', i.price, 2, '[{"name":"Ukuran","value":"Single"
   FROM orders o
   JOIN menu_items i ON i.name = 'Cappuccino'
  WHERE o.order_number = 'ORD-20241215-001'
-ON CONFLICT DO NOTHING;
+   AND NOT EXISTS (
+    SELECT 1
+      FROM order_items oi
+     WHERE oi.order_id = o.id
+       AND oi.item_id = i.id
+   );
 
 -- Booking contoh
-INSERT INTO bookings (customer_id, customer_name, table_id, booking_date, booking_time, party_size, status)
-SELECT u.id, u.name, t.id, CURRENT_DATE, '18:30', 4, 'pending'
+-- Booking contoh (dengan penanda agar seed tetap idempoten).
+INSERT INTO bookings (customer_id, customer_name, table_id, booking_date, booking_time, party_size, notes, status)
+SELECT u.id, u.name, t.id, CURRENT_DATE, '18:30', 4, 'Booking contoh', 'pending'
   FROM users u
   JOIN cafe_tables t ON t.code = 'A3'
  WHERE u.phone = '081298765432'
-ON CONFLICT DO NOTHING;
+   AND NOT EXISTS (
+    SELECT 1
+      FROM bookings b
+     WHERE b.customer_id = u.id
+       AND b.notes = 'Booking contoh'
+   );
