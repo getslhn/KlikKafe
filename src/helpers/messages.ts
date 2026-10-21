@@ -167,6 +167,28 @@ export const MESSAGES = {
     http: 200,
   },
 
+  // Pengumuman, artikel, dan papan peringkat
+  ANNOUNCEMENT_SAVED: {
+    title: 'Pengumuman Disimpan',
+    description: 'Pengumuman berhasil disimpan.',
+    http: 200,
+  },
+  ANNOUNCEMENTS_READ: {
+    title: 'Pengumuman Ditandai Dibaca',
+    description: 'Pengumuman ditandai sudah dibaca.',
+    http: 200,
+  },
+  ARTICLE_SAVED: {
+    title: 'Artikel Disimpan',
+    description: 'Artikel berhasil disimpan.',
+    http: 200,
+  },
+  LEADERBOARD_UPDATED: {
+    title: 'Papan Peringkat Diperbarui',
+    description: 'Pengaturan papan peringkat berhasil disimpan.',
+    http: 200,
+  },
+
   // Kelola katalog
   MENU_ITEM_SAVED: {
     title: 'Menu Disimpan',
