@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
 import * as OrderQuery from '@/app/(business)/_queries/order';
 import * as CatalogValidator from '@/validators/catalog';
@@ -22,7 +23,7 @@ const updateOrderStatusAction = async (
   formData: FormData,
 ): Promise<ActionResult<Order>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const input = CatalogValidator.validateOrderStatusInput({
       orderId: formData.get('orderId'),
@@ -31,6 +32,14 @@ const updateOrderStatusAction = async (
     });
 
     const order = await OrderQuery.updateOrderStatus(input.orderId, input.status, input.isPaid);
+
+    await logAudit({
+      action: AUDIT_ACTIONS.orderStatusUpdated,
+      actor: admin,
+      entityType: 'order',
+      entityId: order.id,
+      detail: `${order.order_number} -> ${order.status}${order.is_paid ? ' (lunas)' : ''}`,
+    });
 
     revalidatePath('/admin/orders');
     revalidatePath('/admin');

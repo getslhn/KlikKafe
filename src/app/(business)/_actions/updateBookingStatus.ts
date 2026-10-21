@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
 import * as BookingQuery from '@/app/(business)/_queries/booking';
 import * as CatalogValidator from '@/validators/catalog';
@@ -22,7 +23,7 @@ const updateBookingStatusAction = async (
   formData: FormData,
 ): Promise<ActionResult<Booking>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const input = CatalogValidator.validateBookingStatusInput({
       bookingId: formData.get('bookingId'),
@@ -30,6 +31,14 @@ const updateBookingStatusAction = async (
     });
 
     const booking = await BookingQuery.updateBookingStatus(input.bookingId, input.status);
+
+    await logAudit({
+      action: AUDIT_ACTIONS.bookingStatusUpdated,
+      actor: admin,
+      entityType: 'booking',
+      entityId: booking.id,
+      detail: `${booking.customer_name} -> ${booking.status} (${booking.booking_date} ${booking.booking_time})`,
+    });
 
     revalidatePath('/admin/bookings');
     revalidatePath('/admin');

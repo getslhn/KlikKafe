@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { withTransaction } from '@/lib/pg';
 import { adjustPoints } from '@/lib/pointLedger';
 import { requireRole } from '@/lib/session';
@@ -47,6 +48,14 @@ const adjustPointsAction = async (
 
     revalidatePath('/admin/points');
     revalidatePath('/points');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.pointsAdjusted,
+      actor: admin,
+      entityType: 'customer',
+      entityId: input.userId,
+      detail: `${input.points > 0 ? '+' : ''}${input.points} poin - ${input.description}`,
+    });
 
     return ok('POINTS_ADJUSTED');
   } catch (err: unknown) {

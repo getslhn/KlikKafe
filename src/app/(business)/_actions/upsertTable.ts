@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
 import * as TableQuery from '@/app/(business)/_queries/table';
 import * as CatalogValidator from '@/validators/catalog';
@@ -22,7 +23,7 @@ const upsertTableAction = async (
   formData: FormData,
 ): Promise<ActionResult<CafeTable>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const input = CatalogValidator.validateTableInput({
       id: formData.get('id'),
@@ -31,6 +32,14 @@ const upsertTableAction = async (
     });
 
     const table = await TableQuery.upsertTable(input);
+
+    await logAudit({
+      action: AUDIT_ACTIONS.tableSaved,
+      actor: admin,
+      entityType: 'table',
+      entityId: table.id,
+      detail: `Meja ${table.code} (${table.capacity} kursi)`,
+    });
 
     revalidatePath('/admin/tables');
     revalidatePath('/booking');

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { setRedemptionStatus as setRedemptionStatusService } from '@/lib/promos';
 import { requireRole } from '@/lib/session';
 import * as PromoValidator from '@/validators/promo';
@@ -42,6 +43,14 @@ const updateRedemptionStatusAction = async (
     revalidatePath('/admin/redemptions');
     revalidatePath('/promos');
     revalidatePath('/points');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.redemptionStatusUpdated,
+      actor: admin,
+      entityType: 'redemption',
+      entityId: redemption.id,
+      detail: `${redemption.promo_name} -> ${redemption.status}`,
+    });
 
     return ok('REDEMPTION_STATUS_UPDATED', redemption);
   } catch (err: unknown) {

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
 import * as MenuQuery from '@/app/(business)/_queries/menu';
 import * as CatalogValidator from '@/validators/catalog';
@@ -23,7 +24,7 @@ const upsertMenuItemAction = async (
   formData: FormData,
 ): Promise<ActionResult<AdminMenuItem>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     let options: unknown = [];
 
@@ -44,6 +45,14 @@ const upsertMenuItemAction = async (
     });
 
     const item = await MenuQuery.upsertMenuItem(input);
+
+    await logAudit({
+      action: AUDIT_ACTIONS.menuItemSaved,
+      actor: admin,
+      entityType: 'menu_item',
+      entityId: item.id,
+      detail: `${item.name} (${item.category_name})`,
+    });
 
     revalidatePath('/admin/menu');
     revalidatePath('/menu');

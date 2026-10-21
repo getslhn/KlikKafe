@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { pool } from '@/lib/pg';
 import { hashPassword } from '@/lib/password';
 import { requireRole } from '@/lib/session';
@@ -24,7 +25,7 @@ const createCustomerAction = async (
   formData: FormData,
 ): Promise<ActionResult<UserData>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const input = AuthValidator.validateCreateCustomer({
       phone: formData.get('phone'),
@@ -56,6 +57,14 @@ const createCustomerAction = async (
     const customer = result.rows[0];
 
     if (!customer) throw new Error('INSERT users tidak mengembalikan baris');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.customerCreated,
+      actor: admin,
+      entityType: 'customer',
+      entityId: customer.id,
+      detail: `${customer.name} (${customer.phone})`,
+    });
 
     revalidatePath('/admin/customers');
 

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { slugify } from '@/lib/content';
 import { pool } from '@/lib/pg';
 import { requireRole } from '@/lib/session';
@@ -92,6 +93,14 @@ const saveArticleAction = async (
 
     revalidatePath('/admin/articles');
     revalidatePath('/articles');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.articleSaved,
+      actor: admin,
+      entityType: 'article',
+      entityId: article.id,
+      detail: `${article.title} (${article.status})`,
+    });
 
     return ok('ARTICLE_SAVED', article);
   } catch (err: unknown) {

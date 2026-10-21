@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
 import * as OrderQuery from '@/app/(business)/_queries/order';
 import * as CatalogValidator from '@/validators/catalog';
@@ -23,7 +24,7 @@ const manualOrderAction = async (
   formData: FormData,
 ): Promise<ActionResult<Order>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     let lines: unknown = [];
 
@@ -43,6 +44,14 @@ const manualOrderAction = async (
     });
 
     const order = await OrderQuery.createManualOrder(input);
+
+    await logAudit({
+      action: AUDIT_ACTIONS.manualOrderCreated,
+      actor: admin,
+      entityType: 'order',
+      entityId: order.id,
+      detail: `${order.order_number} (${order.customer_name})`,
+    });
 
     revalidatePath('/admin/manual-orders');
     revalidatePath('/admin/orders');

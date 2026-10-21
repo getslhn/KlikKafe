@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { pool } from '@/lib/pg';
 import { requireRole } from '@/lib/session';
 import * as ContentValidator from '@/validators/content';
@@ -64,6 +65,14 @@ const saveAnnouncementAction = async (
 
     revalidatePath('/admin/announcements');
     revalidatePath('/notifications');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.announcementSaved,
+      actor: admin,
+      entityType: 'announcement',
+      entityId: announcement.id,
+      detail: `${announcement.title} (${announcement.target_role})`,
+    });
 
     return ok('ANNOUNCEMENT_SAVED', announcement);
   } catch (err: unknown) {

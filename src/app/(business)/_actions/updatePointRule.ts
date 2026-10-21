@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { pool } from '@/lib/pg';
 import { requireRole } from '@/lib/session';
 import * as LoyaltyValidator from '@/validators/loyalty';
@@ -23,7 +24,7 @@ const updatePointRuleAction = async (
   formData: FormData,
 ): Promise<ActionResult<PointRule>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const input = LoyaltyValidator.validatePointRule({
       code: formData.get('code'),
@@ -48,6 +49,14 @@ const updatePointRuleAction = async (
     if (!rule) throw new AppError('NOT_FOUND');
 
     revalidatePath('/admin/points');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.pointRuleUpdated,
+      actor: admin,
+      entityType: 'point_rule',
+      entityId: rule.code,
+      detail: `${rule.label} -> ${rule.points} poin (${rule.is_active ? 'aktif' : 'nonaktif'})`,
+    });
 
     return ok('POINT_RULE_UPDATED', rule);
   } catch (err: unknown) {

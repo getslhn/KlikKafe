@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
 import * as MenuQuery from '@/app/(business)/_queries/menu';
 
@@ -20,7 +21,7 @@ const toggleItemAvailabilityAction = async (
   formData: FormData,
 ): Promise<ActionResult> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const itemId = String(formData.get('itemId') ?? '');
     const isAvailable = formData.get('isAvailable') === 'true';
@@ -39,6 +40,14 @@ const toggleItemAvailabilityAction = async (
 
     revalidatePath('/admin/menu');
     revalidatePath('/menu');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.itemAvailabilityToggled,
+      actor: admin,
+      entityType: 'menu_item',
+      entityId: itemId,
+      detail: `Ketersediaan item -> ${isAvailable ? 'tersedia' : 'habis'}`,
+    });
 
     return ok('ITEM_AVAILABILITY_UPDATED');
   } catch (err: unknown) {

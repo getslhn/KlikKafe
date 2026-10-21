@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { SETTING_KEYS, setSetting } from '@/lib/settings';
 import { requireRole } from '@/lib/session';
 
@@ -20,7 +21,7 @@ const toggleLeaderboardAction = async (
   formData: FormData,
 ): Promise<ActionResult<boolean>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const isVisible = formData.get('isVisible') === 'true';
 
@@ -28,6 +29,14 @@ const toggleLeaderboardAction = async (
 
     revalidatePath('/admin/leaderboard');
     revalidatePath('/leaderboard');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.leaderboardToggled,
+      actor: admin,
+      entityType: 'setting',
+      entityId: SETTING_KEYS.leaderboardVisible,
+      detail: isVisible ? 'Papan peringkat ditampilkan' : 'Papan peringkat disembunyikan',
+    });
 
     return ok('LEADERBOARD_UPDATED', isVisible);
   } catch (err: unknown) {

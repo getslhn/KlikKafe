@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { redeemPromo as redeemPromoService } from '@/lib/promos';
 import { requireRole } from '@/lib/session';
 import * as UserInput from '@/validators/inputs/user';
@@ -36,6 +37,14 @@ const redeemPromoAction = async (
     revalidatePath('/points');
     revalidatePath('/admin/promos');
     revalidatePath('/admin/redemptions');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.promoRedeemed,
+      actor: user,
+      entityType: 'redemption',
+      entityId: redemption.id,
+      detail: `${redemption.promo_name} (${redemption.points_cost} poin)`,
+    });
 
     return ok('PROMO_REDEEMED', redemption);
   } catch (err: unknown) {

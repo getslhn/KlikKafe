@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
+import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { pool } from '@/lib/pg';
 import { requireRole } from '@/lib/session';
 import * as PromoValidator from '@/validators/promo';
@@ -23,7 +24,7 @@ const savePromoAction = async (
   formData: FormData,
 ): Promise<ActionResult<Promo>> => {
   try {
-    await requireRole('admin');
+    const admin = await requireRole('admin');
 
     const input = PromoValidator.validatePromoInput({
       id: formData.get('id'),
@@ -66,6 +67,14 @@ const savePromoAction = async (
 
     revalidatePath('/admin/promos');
     revalidatePath('/promos');
+
+    await logAudit({
+      action: AUDIT_ACTIONS.promoSaved,
+      actor: admin,
+      entityType: 'promo',
+      entityId: promo.id,
+      detail: `${promo.name} (${promo.points_cost} poin, stok ${promo.stock})`,
+    });
 
     return ok('PROMO_SAVED', promo);
   } catch (err: unknown) {
