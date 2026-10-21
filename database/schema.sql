@@ -204,3 +204,53 @@ CREATE INDEX idx_redemptions_status ON redemptions(status);
 -- Relasi promo pada ledger poin
 ALTER TABLE point_transactions ADD COLUMN promo_id UUID REFERENCES promos(id) ON DELETE SET NULL;
 ALTER TABLE point_transactions ADD COLUMN redemption_id UUID REFERENCES redemptions(id) ON DELETE SET NULL;
+
+-- Pengumuman cafe
+CREATE TABLE announcements (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(150) NOT NULL,
+    body TEXT NOT NULL,
+    target_role VARCHAR(20) NOT NULL DEFAULT 'customer'
+        CHECK (target_role IN ('all', 'admin', 'customer')),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_announcements_target ON announcements(target_role, is_active);
+
+-- Penanda pengumuman yang sudah dibaca pengguna
+CREATE TABLE announcement_reads (
+    announcement_id UUID NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (announcement_id, user_id)
+);
+
+CREATE INDEX idx_announcement_reads_user ON announcement_reads(user_id);
+
+-- Artikel informasi cafe
+CREATE TABLE articles (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(150) NOT NULL,
+    slug VARCHAR(180) NOT NULL UNIQUE,
+    content TEXT NOT NULL,
+    category VARCHAR(20) NOT NULL DEFAULT 'INFO'
+        CHECK (category IN ('PROMO', 'TIPS', 'CERITA', 'INFO')),
+    status VARCHAR(20) NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'published')),
+    published_at TIMESTAMPTZ,
+    author_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_articles_status ON articles(status, published_at DESC);
+
+-- Pengaturan cafe (key-value)
+CREATE TABLE cafe_settings (
+    key VARCHAR(50) PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

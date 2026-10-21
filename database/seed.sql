@@ -148,3 +148,43 @@ ON CONFLICT (code) DO UPDATE
 SET label = EXCLUDED.label,
     points = EXCLUDED.points,
     updated_at = NOW();
+
+-- Pengaturan cafe
+INSERT INTO cafe_settings (key, value)
+VALUES ('leaderboard_visible', 'true')
+ON CONFLICT (key) DO UPDATE
+SET value = EXCLUDED.value,
+    updated_at = NOW();
+
+-- Artikel contoh (dengan penanda slug agar seed tetap idempoten)
+INSERT INTO articles (title, slug, content, category, status, published_at)
+VALUES
+    (
+        'Tips Seduh Manual Brew yang Enak',
+        'tips-seduh-manual-brew',
+        'Gunakan air 92 derajat, tampung air secukupnya, dan tuang perlahan agar kopi mellow.',
+        'TIPS',
+        'published',
+        NOW()
+    ),
+    (
+        'Promo Kopi Hemat Setiap Hari Kerja',
+        'promo-kopi-hemat',
+        'Tunjukkan kartu stamp yang sudah terisi 5 stamp untuk potongan harga saat jam sibuk.',
+        'PROMO',
+        'published',
+        NOW()
+    )
+ON CONFLICT (slug) DO NOTHING;
+
+-- Pengumuman contoh (dengan penanda judul agar seed tetap idempoten)
+INSERT INTO announcements (title, body, target_role, is_active)
+SELECT 'Selamat datang di KlikKafe',
+       'Kumpulkan stamp dan tukarkan poin loyalitas dengan promo pilihan kami.',
+       'customer',
+       TRUE
+WHERE NOT EXISTS (
+    SELECT 1
+      FROM announcements
+     WHERE title = 'Selamat datang di KlikKafe'
+);
