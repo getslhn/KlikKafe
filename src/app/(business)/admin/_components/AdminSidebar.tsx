@@ -21,13 +21,15 @@ import { cn } from '@/helpers/utils';
 import type { ReactElement } from 'react';
 
 const navItems = [
-  { href: '/admin', label: 'Dasbor', icon: HomeIcon },
-  { href: '/admin/orders', label: 'Pesanan', icon: CoffeeIcon },
-  { href: '/admin/manual-orders', label: 'Pesanan Manual', icon: PlusIcon },
-  { href: '/admin/customers', label: 'Pelanggan', icon: UsersIcon },
-  { href: '/admin/bookings', label: 'Booking', icon: CalendarIcon },
-  { href: '/admin/menu', label: 'Menu', icon: MenuIcon },
-  { href: '/admin/tables', label: 'Meja', icon: TableIcon },
+  // `exact` menandai halaman yang hanya aktif saat pathname persis sama,
+  // supaya Dasbor tidak ikut aktif di seluruh halaman di bawah /admin.
+  { href: '/admin', label: 'Dasbor', icon: HomeIcon, exact: true },
+  { href: '/admin/orders', label: 'Pesanan', icon: CoffeeIcon, exact: false },
+  { href: '/admin/manual-orders', label: 'Pesanan Manual', icon: PlusIcon, exact: false },
+  { href: '/admin/customers', label: 'Pelanggan', icon: UsersIcon, exact: false },
+  { href: '/admin/bookings', label: 'Booking', icon: CalendarIcon, exact: false },
+  { href: '/admin/menu', label: 'Menu', icon: MenuIcon, exact: false },
+  { href: '/admin/tables', label: 'Meja', icon: TableIcon, exact: false },
 ] as const;
 
 /**
@@ -50,7 +52,9 @@ const AdminSidebar = (): ReactElement => {
       {/* Navigation */}
       <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Navigasi admin">
         {navItems.map((item) => {
-          const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+          const isActive = item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <Link
