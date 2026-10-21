@@ -113,6 +113,57 @@ export const MESSAGES = {
     description: 'Nomor HP ini sudah digunakan pelanggan lain.',
     http: 409,
   },
+
+  // Pesanan
+  ORDER_CREATED: {
+    title: 'Pesanan Diterima',
+    description: 'Pesanan Anda sudah masuk ke dapur.',
+    http: 201,
+  },
+  ORDER_STATUS_UPDATED: {
+    title: 'Status Pesanan Diperbarui',
+    description: 'Status pesanan berhasil diperbarui.',
+    http: 200,
+  },
+  CART_EMPTY: {
+    title: 'Keranjang Kosong',
+    description: 'Keranjang masih kosong. Pilih menu dulu, ya.',
+    http: 400,
+  },
+
+  // Booking
+  BOOKING_CREATED: {
+    title: 'Booking Diajukan',
+    description: 'Permintaan booking Anda sudah tercatat.',
+    http: 201,
+  },
+  BOOKING_STATUS_UPDATED: {
+    title: 'Status Booking Diperbarui',
+    description: 'Status booking berhasil diperbarui.',
+    http: 200,
+  },
+
+  // Kelola katalog
+  MENU_ITEM_SAVED: {
+    title: 'Menu Disimpan',
+    description: 'Data menu berhasil disimpan.',
+    http: 200,
+  },
+  ITEM_AVAILABILITY_UPDATED: {
+    title: 'Status Menu Diperbarui',
+    description: 'Ketersediaan menu berhasil diperbarui.',
+    http: 200,
+  },
+  TABLE_SAVED: {
+    title: 'Meja Disimpan',
+    description: 'Data meja berhasil disimpan.',
+    http: 200,
+  },
+  TABLES_LOADED: {
+    title: 'Meja Tersedia',
+    description: 'Daftar meja tersedia berhasil dimuat.',
+    http: 200,
+  },
 } as const satisfies Record<string, MessageEntry>;
 
 export type MessageCode = keyof typeof MESSAGES;
