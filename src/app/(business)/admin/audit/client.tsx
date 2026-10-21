@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { InfoIcon } from '@/components/element/Icons';
+import Select from '@/components/ui/Select';
 import { formatDateTime } from '@/helpers/format';
 import { AUDIT_ACTION_LABELS } from '@/lib/content';
 
@@ -38,25 +39,18 @@ const AdminAuditClient = ({
     <section className="rounded-card border-border shadow-card border bg-white p-4">
       <form method="get" action="/admin/audit" className="flex flex-wrap items-end gap-3">
         <div className="min-w-56 flex-1">
-          <label
-            htmlFor="audit-action"
-            className="font-body text-foreground mb-2 block text-sm font-medium"
-          >
-            Jenis aktivitas
-          </label>
-          <select
-            id="audit-action"
+          <Select
+            label="Jenis aktivitas"
             name="action"
             defaultValue={selectedAction}
-            className="rounded-input border-border bg-surface text-foreground focus:ring-primary/20 w-full border p-3 text-sm focus:ring-2 focus:outline-none"
-          >
-            <option value="">Semua aktivitas</option>
-            {actionCodes.map((code) => (
-              <option key={code} value={code}>
-                {AUDIT_ACTION_LABELS[code] ?? code}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Semua aktivitas' },
+              ...actionCodes.map((code) => ({
+                value: code,
+                label: AUDIT_ACTION_LABELS[code] ?? code,
+              })),
+            ]}
+          />
         </div>
 
         <button
