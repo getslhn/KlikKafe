@@ -14,10 +14,10 @@ import * as UserQuery from '@/app/(auth)/_queries/user';
 import type { ActionResult } from '@/@types/globals';
 
 /**
- * Memproses login admin dengan nomor HP dan password.
+ * Memproses login admin dengan username atau email dan password.
  *
  * @param _prev - hasil sebelumnya (dipakai `useActionState`).
- * @param formData - field `phone` dan `password`.
+ * @param formData - field `identifier` dan `password`.
  * @returns gagal bila kredensial salah; sukses mengalihkan ke dasbor admin.
  */
 const adminSignInAction = async (
@@ -26,16 +26,16 @@ const adminSignInAction = async (
 ): Promise<ActionResult> => {
   try {
     const input = AuthValidator.validateAdminSignIn({
-      phone: formData.get('phone'),
+      identifier: formData.get('identifier'),
       password: formData.get('password'),
     });
 
-    // Rate limit: per IP dan per nomor HP
+    // Rate limit: per IP dan per identifier
     const headerList = await headers();
     await enforceRateLimit(`admin_signin:ip:${await getClientIp(headerList)}`, 20, 60);
-    await enforceRateLimit(`admin_signin:phone:${input.phone}`, 5, 60);
+    await enforceRateLimit(`admin_signin:identifier:${input.identifier.toLowerCase()}`, 5, 60);
 
-    const account = await UserQuery.findAuthByPhone(input.phone);
+    const account = await UserQuery.findAuthByIdentifier(input.identifier);
 
     // Verifikasi tetap dijalankan walau akun tidak ada (waktu proses serupa)
     const valid = await verifyPassword(input.password, account?.password_hash);
