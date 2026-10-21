@@ -1,11 +1,11 @@
-# PRD — LMS TahuNgoding
+# PRD — Aplikasi Cafe KlikKafe
 
-**Produk:** Learning Management System TahuNgoding
-**URL:** `lms.tahungoding.id`
-**Status:** Product Definition / Pre-Development
+**Produk:** Aplikasi Cafe KlikKafe
 **Platform:** Web + PWA
-**Target Pengguna:** Anggota TahuNgoding, Mentor, Admin
-**Arah Teknologi:** Next.js + Supabase + Cloudinary + Backblaze B2 + YouTube/Google Drive
+**Target Pengguna:** Pelanggan langganan (mobile), Admin cafe (desktop), Pelanggan walk-in (tanpa akun)
+**Arah Teknologi:** Next.js (App Router) + PostgreSQL + Cloudinary
+**Status:** Product Definition / Development — v1.0 terimplementasi
+**Jenis Proyek:** Proyek portofolio
 
 ---
 
@@ -16,16 +16,16 @@ Dokumen ini menggunakan konvensi bahasa berikut:
 - **Narasi dan penjelasan** — Bahasa Indonesia formal.
 - **Judul bagian** — Bahasa Indonesia, kecuali istilah yang sudah baku.
 - **Nama tabel, kolom, enum, tipe data, dan variabel** — Bahasa Inggris,
-  mengikuti konvensi penamaan kode pada `supabase/schema.sql`.
-- **Istilah teknis baku** (`Row Level Security`, `Server Action`, `PWA`,
-  `ledger`) — dipertahankan dalam bahasa Inggris, ditulis miring jika
+  mengikuti konvensi penamaan kode pada `database/schema.sql`.
+- **Istilah teknis baku** (`Server Action`, `PWA`, `ledger`, `JWT`,
+  `rate limit`) — dipertahankan dalam bahasa Inggris, ditulis miring jika
   berada di tengah kalimat.
-- **Istilah domain yang lazim dalam bahasa Inggris** (`assignment`,
-  `leaderboard`, `merchandise`, `course`, `meeting`, `material`) —
-  dipertahankan untuk menghindari ambiguitas.
-- **Istilah domain yang memiliki padanan Indonesia** (`poin`, `sertifikat`,
-  `kehadiran`, `pengguna`, `divisi`, `periode`, `peran`) — menggunakan
-  bahasa Indonesia.
+- **Istilah domain yang lazim dalam Bahasa Inggris** (`order`, `booking`,
+  `menu`, `promo`, `leaderboard`, `audit log`) — dipertahankan untuk
+  menghindari ambiguitas.
+- **Istilah domain yang memiliki padanan Indonesia** (`poin`, `pelanggan`,
+  `stamp`, `pengumuman`, `artikel`, `peran`, `meja`) — menggunakan Bahasa
+  Indonesia.
 - **Teks antarmuka pengguna** — Bahasa Indonesia.
 - **Diagram, blok kode, contoh struktur data** — Bahasa Inggris.
 
@@ -33,43 +33,60 @@ Dokumen ini menggunakan konvensi bahasa berikut:
 
 ## 1. Gambaran Produk
 
-LMS TahuNgoding adalah platform pembelajaran internal yang digunakan
-untuk mengelola proses belajar anggota TahuNgoding secara terstruktur,
-mulai dari:
+KlikKafe adalah aplikasi cafe untuk memesan makanan dan minuman serta memesan
+(book) meja. Pelanggan langganan memesan sendiri dari ponsel, sedangkan admin
+tunggal mengelola pesanan, booking, menu, meja, pelanggan, promo, dan artikel
+dari dasbor desktop.
 
-- Pembagian divisi pembelajaran
-- Materi pembelajaran
-- Video pembelajaran
-- Assignment
-- Progress pembelajaran
-- Kehadiran
-- Sistem poin
-- Leaderboard
-- Sertifikat
-- Penukaran merchandise
-- Informasi internship, tips & tricks, dan informasi lainnya
-
-Platform dirancang **mobile-first dan PWA**, sehingga dapat digunakan
+Sistem dirancang **mobile-first dan PWA**, sehingga aplikasi dapat dipakai
 seperti aplikasi mobile tanpa harus membuat aplikasi Android/iOS native.
+
+Inti produknya adalah tiga hal yang saling menguatkan:
+
+```text
+Pesanan & Stamp  →  Poin Loyalitas  →  Promo & Leaderboard
+```
+
+Alur kunci (cerita utama produk):
+
+> Pelanggan baru datang → admin mencatat pesanan manual di desktop dan
+> (opsional) membuatkan akunnya → pada kunjungan berikutnya pelanggan
+> memesan sendiri dari ponsel, memakai pesan ulang, kartu stamp, dan poin
+> loyalitas untuk menukar promo.
+
+Cakupan fitur:
+
+- Pesanan dine-in (makan di sini) dan take away (bawa pulang), dipilih lewat
+  toggle di checkout.
+- Booking per meja dengan denah statis sederhana; setelah booking pelanggan
+  boleh langsung memilih menu (pre-order) atau melewatinya.
+- Loyalitas berupa kartu stamp sederhana (10 pembelian memberi 1 minuman
+  gratis) dan poin loyalitas yang dapat ditukar dengan promo.
+- Akun pelanggan dibuat oleh admin dan bersifat opsional. Pelanggan tanpa
+  akun tetap dilayani lewat pesanan manual oleh admin.
+- Pembayaran hanya sebagai status (Menunggu / Lunas) yang diubah admin.
+- Modul informasi sederhana: artikel, pengumuman, dan notifikasi in-app.
+- Jejak audit untuk seluruh mutasi data yang dilakukan admin.
+
+Di luar cakupan: laporan dan analitik penjualan/export, editor denah
+drag-and-drop, notifikasi push dan chat, integrasi pembayaran, pendaftaran
+mandiri pelanggan, dan voucher berjenjang (misalnya tier dengan syarat
+kartu stamp).
 
 ---
 
 ## 2. Rumusan Masalah
 
-Saat ini proses pembelajaran organisasi berpotensi memiliki beberapa
-masalah:
+Saat operasional cafe berjalan, beberapa hal sering menjadi masalah:
 
-1. Materi tersebar di berbagai platform.
-2. Progress anggota sulit dipantau.
-3. Pengumpulan dan penilaian assignment belum terpusat.
-4. Kehadiran memiliki lebih dari satu sumber.
-5. Poin anggota sulit dilacak secara transparan.
-6. Proses pemberian sertifikat membutuhkan banyak pengecekan manual.
-7. Tidak ada sistem terintegrasi untuk melihat perkembangan peserta.
-8. Informasi seperti internship dan tips & tricks belum memiliki pusat
-   informasi khusus.
-9. Mentor membutuhkan dasbor untuk mengelola peserta dan pembelajaran.
-10. Admin membutuhkan kontrol terhadap keseluruhan sistem.
+1. Pesanan walk-in tercatat hanya di kertas atau ingatan kasir.
+2. Pelanggan langganan sulit memesan cepat saat jam sibuk.
+3. Booking meja tidak tercatat rapi sehingga terjadi bentrok.
+4. Program pelanggan setia (stamp) sulit dilacak manual.
+5. Poin atau benefit promosi tidak punya catatan yang bisa diaudit.
+6. Admin tidak punya jejak audit atas perubahan data.
+7. Informasi cafe (promo, tips seduh, cerita) hanya tersebar di media sosial.
+8. Pelanggan tidak tahu kalau ada pengumuman penting dari cafe.
 
 ---
 
@@ -77,1711 +94,809 @@ masalah:
 
 ### Tujuan Utama
 
-LMS harus mampu:
+Aplikasi harus mampu:
 
-- Menjadi pusat pembelajaran TahuNgoding.
-- Memudahkan anggota mengikuti pembelajaran.
-- Memudahkan Mentor mengelola pembelajaran.
-- Memudahkan Admin mengelola keseluruhan sistem.
-- Mencatat progress anggota secara otomatis.
-- Membangun sistem poin yang transparan dan fleksibel.
-- Mengotomatisasi proses kelayakan sertifikat.
-- Meningkatkan engagement melalui leaderboard dan reward.
+- Mempercepat transaksi pelanggan langganan dari ponsel.
+- Mencatat seluruh pesanan, walk-in termasuk, dalam satu sumber data.
+- Menyediakan pencatatan stamp dan poin loyalitas yang transparan.
+- Memungkinkan pelanggan menukar poin dengan promo secara aman.
+- Memberi admin kendali penuh atas menu, meja, pesanan, promo, dan artikel.
+- Menyediakan jejak audit yang bisa ditelusuri untuk setiap mutasi data.
+- Bekerja baik di jaringan lambat dan dapat dipasang sebagai aplikasi
+  (PWA).
 
 ### Tujuan Sekunder
 
-- Menjadi arsip pembelajaran TahuNgoding.
-- Menjadi pusat informasi career/internship.
-- Menjadi fondasi platform pembelajaran yang dapat dikembangkan di masa depan.
+- Menjadi arsip pesanan dan interaksi pelanggan.
+- Memperluas perkenalan cafe melalui artikel dan pengumuman.
+- Menjadi fondasi yang mudah dikembangkan, misalnya dengan integrasi
+  pembayaran atau laporan penjualan.
 
 ---
 
 ## 4. Peran Pengguna
 
-Terdapat empat peran. Setiap pengguna memiliki **satu peran** yang
-disimpan pada kolom `users.role` (enum `user_role`).
+Terdapat dua peran pada basis data. Setiap pengguna memiliki **satu peran**
+yang disimpan pada kolom `users.role`.
 
-| Peran       | Deskripsi                                                          |
-| ----------- | ------------------------------------------------------------------ |
-| `USER`      | Anggota yang mengikuti pembelajaran                                |
-| `EXECUTIVE` | Pengurus (termasuk ketua umum); ikut belajar atau hanya organisasi |
-| `MENTOR`    | Mengelola pembelajaran dan peserta pada divisi tertentu            |
-| `ADMIN`     | Mengelola keseluruhan LMS                                          |
+| Peran      | Deskripsi                                                            |
+| ---------- | -------------------------------------------------------------------- |
+| `admin`    | Admin cafe (satu orang). Mengelola seluruh data dari dasbor desktop. |
+| `customer` | Pelanggan langganan yang memakai aplikasi dari ponsel.               |
 
-Pengurus memakai area anggota yang sama. Keikutsertaannya diatur admin
-per orang lewat kolom `users.joins_learning`:
+Selain itu ada dua figur yang **tidak punya akun**:
 
-| Aspek       | Ikut pembelajaran             | Tidak ikut pembelajaran                              |
-| ----------- | ----------------------------- | ---------------------------------------------------- |
-| Dasbor      | Sama dengan anggota           | Ringkas: total poin + tukar merchandise + pengumuman |
-| Menu        | Lengkap                       | Tanpa Belajar, Tugas, Absensi, Papan Peringkat       |
-| Materi      | Checklist + poin divisi aktif | Baca saja                                            |
-| Poin        | Semua sumber                  | Hanya admin/kepanitiaan                              |
-| Sertifikat  | Penuh (klaim + riwayat)       | Terkunci; riwayat klaim lama tetap tampil            |
-| Merchandise | Syarat penuh                  | Tanpa assessment dan tanpa sisa minimal              |
-| Peringkat   | Masuk leaderboard             | Tidak masuk                                          |
+| Figur                | Perlakuan                                                          |
+| -------------------- | ------------------------------------------------------------------ |
+| Pelanggan walk-in    | Dilayani lewat pesanan manual oleh admin; tidak memakai aplikasi.  |
+| Pelanggan tanpa akun | Tetap dapat dine-in di cafe; tidak punya stamp, poin, dan riwayat. |
 
-Akun periode `COMPLETED` (alumni) tetap bisa masuk: menu tinggal
-Belajar (baca materi periodenya) + Sertifikat; tulis (checklist,
-kumpul, absen) ditolak server; merchandise terkunci (syarat
-`ONGOING`).
+Tidak ada peran mentor, organisasi, atau learning period. Otorisasi admin
+bersifat penuh; pelanggan hanya membaca dan menulis miliknya sendiri.
 
-Akun periode `PREPARATION` menunggu mulai: menu Belajar, Tugas,
-Absensi, Papan Peringkat, dan Merchandise disembunyikan; tulis
-(checklist, kumpul, absen) ditolak server. Mentor dan admin tetap
-penuh (menyiapkan pembelajaran).
+### Batasan peran admin
+
+- Area admin (`/admin/*`) hanya bisa dibuka peran `admin`.
+- Admin desktop adalah penggunaan utama; area admin tetap dapat dibuka dari
+  ponsel, namun tata letaknya dirancang untuk layar lebar.
+- Pelanggan yang mencoba membuka area admin dialihkan ke halaman masuk.
 
 ---
 
-## 5. Divisi Pembelajaran
+## 5. Autentikasi dan Manajemen Sesi
 
-LMS memiliki empat divisi pembelajaran:
+Pengguna masuk menggunakan akun yang sudah terdaftar. Autentikasi
+menggunakan cookie sesi berisi JWT yang ditandatangani HS256.
 
-1. **UI/UX Design**
-2. **Frontend Development**
-3. **Backend Development**
-4. **MS Office**
+### Alur masuk
 
-Setiap pengguna hanya memiliki **satu divisi pembelajaran aktif** dalam
-satu periode pembelajaran. Relasi ini disimpan pada kolom
-`users.division_id` (foreign key ke `divisions`).
+| Peran      | Identifier             | Keterangan                    |
+| ---------- | ---------------------- | ----------------------------- |
+| `admin`    | username atau nomor HP | Satu admin, identifier bebas. |
+| `customer` | nomor HP               | Akun dibuat oleh admin.       |
 
-Contoh:
+Tidak ada pendaftaran mandiri, tidak ada OTP, dan tidak ada verifikasi
+email. Kata sandi disimpan sebagai hash (bcrypt).
 
-> Wawan → UI/UX Design
+### Aturan sesi
 
-Wawan dapat melihat materi dari:
+- Cookie sesi: `klikkafe_session`, `httpOnly`, `sameSite=lax`, `secure` pada
+  produksi, masa berlaku **1 jam**.
+- Identitas sesi memuat `id`, `name`, dan `role`.
+- Algoritma tanda tangan dikunci; token dengan algoritma lain ditolak.
+- Setiap Server Action dan Route Handler memanggil guard
+  (`requireUser` / `requireRole`) pada pernyataan pertamanya.
 
-- UI/UX Design
-- Frontend Development
-- Backend Development
-- MS Office
+### Proteksi percobaan masuk
 
-Namun hanya materi dari UI/UX Design yang dapat digunakan untuk
-mengikuti pembelajaran secara aktif.
-
-### Divisi Aktif
-
-Pada divisi aktif, pengguna dapat:
-
-- Membuka materi
-- Menyelesaikan materi
-- Mendapatkan poin
-- Mengikuti kehadiran
-- Mengerjakan assignment
-- Mengumpulkan assignment
-- Mendapatkan nilai
-- Melihat progress
-
-### Divisi Lain
-
-Pada divisi lain, pengguna hanya dapat:
-
-- Melihat course
-- Membaca/melihat materi
-
-Pengguna **tidak dapat**:
-
-- Mengerjakan assignment
-- Submit assignment
-- Mendapatkan poin assignment
-- Mendapatkan progress pembelajaran untuk divisi tersebut
-
----
-
-## 6. Periode Pembelajaran
-
-LMS menggunakan konsep **Learning Period** agar data antarperiode tidak
-tercampur. Data disimpan pada tabel `learning_periods`.
-
-Contoh:
+Rate limit disimpan di database (`rate_limits`) sehingga tetap berlaku pada
+lingkungan serverless:
 
 ```text
-2026/2027
-2027/2028
-2028/2029
+admin_signin:ip:<ip>          → 20 percobaan / 60 detik
+admin_signin:identifier:<id>   → 5 percobaan / 60 detik
+customer_signin:ip:<ip>        → 20 percobaan / 60 detik
+customer_signin:phone:<no-hp>   → 5 percobaan / 60 detik
 ```
 
-Setiap periode memiliki:
-
-- Nama periode
-- Tanggal mulai (`start_date`)
-- Tanggal selesai (`end_date`)
-- Status (`period_status`)
-- Divisi
-- Mentor
-- Aturan poin _(rencana)_
-- Aturan sertifikat _(rencana)_
-- Konfigurasi leaderboard _(rencana)_
-
-### Status
+### Lapis proteksi
 
 ```text
-PREPARATION
-     ↓
-ONGOING (berlangsung)
-     ↓
-COMPLETED
+Gerbang navigasi (src/proxy.ts)
+        ↓
+Server Component halaman (getSession + redirect)
+        ↓
+Server Action (requireRole)
 ```
 
-> Satu periode aktif dalam satu waktu: Persiapan/Berlangsung mengacu
-> pada periode saat ini. Periode baru hanya boleh ditambah setelah
-> yang berjalan diselesaikan (ditegakkan index DB + validasi action).
-
-### Rule Lock
-
-Sebelum `ONGOING`:
-
-- Aturan assignment dapat dikonfigurasi.
-- Aturan poin dapat dikonfigurasi.
-- Persyaratan sertifikat dapat dikonfigurasi.
-- Pengaturan leaderboard dapat dikonfigurasi.
-- Divisi pengguna dapat diubah.
-
-Setelah `ONGOING` dimulai:
-
-> Konfigurasi utama dikunci.
-
-Tujuannya agar aturan tidak berubah di tengah pembelajaran.
+Menyembunyikan tombol di antarmuka **bukan** keamanan; keputusan otorisasi
+selalu diambil ulang di server.
 
 ---
 
-## 7. Autentikasi
+## 6. Dasbor Admin
 
-Pengguna masuk menggunakan akun yang telah terdaftar pada sistem.
-Autentikasi menggunakan **Supabase Auth**.
+Dasbor admin merangkum kondisi cafe hari ini.
 
-Minimal:
+```text
+Pesanan Hari Ini
+12
 
-- Masuk
-- Keluar
-- Manajemen sesi
-- Lupa kata sandi (tautan pemulihan via email Supabase, templat di
-  `src/templates/forgotPassword.ts` untuk ditempel ke dasbor)
-- Atur ulang kata sandi
-- Kuota pemulihan 3x per 24 jam per email (kirim, kirim ulang, dan
-  atur ulang berbagi kuota; lebihnya ditolak beserta jam pulih WIB)
-- Protected route (rute terlindungi)
-- Admin wajib desktop (masuk dari mobile ditolak di tiga lapis:
-  halaman masuk, middleware, dan guard Server Action)
+Booking Hari Ini
+5
 
-Peran disimpan pada kolom `users.role`. Data profil pengguna lain
-(nama, email, foto) tersimpan pada tabel `users`.
+Pelanggan Terdaftar
+48
+
+Poin Beredar
+3.240
+```
+
+Bagian dasbor:
+
+1. Ringkasan angka (pesanan, booking, pelanggan, poin beredar).
+2. Pesanan terbaru dengan aksi ubah status cepat.
+3. Booking terbaru yang menunggu konfirmasi.
+4. Akses cepat ke halaman pengelolaan.
+
+Prinsip: admin tidak boleh mencari-cari data. Semua aksi utama tersedia
+dari dasbor atau sidebar.
 
 ---
 
-## 7a. QR Code Pengguna
+## 7. Dasbor Pelanggan
 
-Setiap pengguna memiliki **QR Code unik** yang digunakan sebagai
-identitas digital untuk proses pemindaian kehadiran.
+Beranda pelanggan menjawab lima pertanyaan dalam satu layar:
 
-QR Code:
+1. Saya pelanggan seperti apa? (sapaan, kartu stamp, saldo poin)
+2. Pesanan terakhir saya apa? (pesan ulang)
+3. Ada booking saya berikutnya? (tanggal, jam, meja)
+4. Apa yang baru di cafe? (pengumuman belum dibaca, artikel)
+5. Di mana saya berada dalam peringkat? (tautan papan peringkat)
 
-- Di-generate otomatis saat pengguna pertama kali terdaftar
-- Bersifat **permanen** dan tidak berubah sepanjang pengguna aktif
-- Berisi identifier unik pengguna (UUID)
-- Dapat ditampilkan di profil pengguna dalam aplikasi
-
-Alur penggunaan:
+Tata letak beranda:
 
 ```text
-Pengguna membuka halaman QR Code di aplikasi
-  ↓
-Layar menampilkan QR Code unik pengguna
-  ↓
-Mentor memindai QR Code menggunakan kamera perangkat
-  ↓
-Sistem memvalidasi identitas pengguna
-  ↓
-Kehadiran dicatat
+[Sapaan + tombol profil] [Lonceng notifikasi]
+
+[Kartu stamp]  [Kartu poin]
+[Pesanan terakhir + tombol pesan ulang]
+[Booking aktif]
+[Pintasan: Artikel, Peringkat]
+[Menu aksi cepat: Pesan, Booking, Pesanan, Tukar Promo]
 ```
 
-Kolom database:
-
-```text
-users.qr_code  (text, unique)
-```
-
-Nilai QR Code di-generate dari UUID pengguna.
+Kartu stamp dan kartu poin selalu terlihat; keduanya adalah penanda
+pelanggan setia.
 
 ---
 
-## 8. Dasbor Pengguna
+## 8. Katalog Menu
 
-Dasbor menjadi halaman utama setelah masuk.
+Menu dikelola admin dan dibaca pelanggan.
 
-### Informasi Utama
-
-```text
-Selamat Pagi, Sutiawan
-
-UI/UX Design
-Progress Belajar
-████████░░ 80%
-
-1.025 Poin
-
-Sertifikat
-Eligible
-
-3 Assignment
-Perlu Perhatian
-```
-
-### Bagian Dasbor
-
-1. Sapaan
-2. Divisi aktif
-3. Progress pembelajaran
-4. Saldo poin
-5. Status sertifikat
-6. Assignment yang akan datang / tertunda
-7. Kehadiran
-8. Pengumuman terbaru
-9. Informasi yang direkomendasikan
-
----
-
-## 9. Modul Pembelajaran
-
-Struktur pembelajaran:
+### Struktur
 
 ```text
-Learning Period
+menu_categories
       ↓
-Division
+menu_items
       ↓
-Course
+menu_item_options
+```
+
+| Tabel               | Isi                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `menu_categories`   | Kategori menu (`name`, `slug`, `sort_order`).                                          |
+| `menu_items`        | Item menu (`name`, `description`, `price`, `image_url`, `is_available`, `sort_order`). |
+| `menu_item_options` | Opsi item (mis. ukuran Large/Regular, Es/Panas).                                       |
+
+### Aturan
+
+- Harga disimpan sebagai bilangan bulat (satuan rupiah penuh).
+- Opsi item punya label dan daftar nilai; nilai opsi menambah harga.
+- Item habis ditandai `is_available = false`, tetapi **tetap tampil** di
+  menu dengan label "habis" (tidak dihapus dari daftar).
+- Item yang sedang dipesan pelanggan boleh diedit admin; harga yang
+  tersimpan pada `order_items` adalah **snapshot** saat pesanan dibuat,
+  sehingga riwayat pesanan tidak berubah secara retroaktif.
+- Gambar item diunggah ke Cloudinary dan disimpan sebagai URL.
+
+---
+
+## 9. Pesanan
+
+Pelanggan membuat pesanan sendiri dari ponsel; admin yang memprosesnya.
+
+### Tipe pesanan
+
+```text
+dine_in     — makan di tempat (boleh memilih meja)
+take_away   — bawa pulang
+```
+
+### Status pesanan
+
+```text
+pending  →  preparing  →  ready  →  completed
+                  ↓
+              cancelled
+```
+
+| Status      | Makna                                       |
+| ----------- | ------------------------------------------- |
+| `pending`   | Pesanan diterima, belum disiapkan.          |
+| `preparing` | Sedang dibuat di dapur.                     |
+| `ready`     | Siap diambil/diantar.                       |
+| `completed` | Pesanan selesai (poin dan stamp diberikan). |
+| `cancelled` | Pesanan dibatalkan.                         |
+
+### Pembayaran
+
+Pembayaran **tidak diintegrasikan**. Yang disimpan hanyalah:
+
+- `payment_method`: `manual`, `qris`, atau `cash`.
+- `is_paid`: `false` (Menunggu) atau `true` (Lunas).
+
+Admin yang menandai status lunas di dasbor.
+
+### Aturan pembuatan pesanan
+
+- Nomor pesanan otomatis dan unik: `ORD-YYYYMMDD-XXXX`.
+- Harga total **dihitung ulang dari database**, bukan dari nilai yang
+  dikirim klien.
+- Pembuatan pesanan beserta seluruh itemnya berjalan dalam satu transaksi
+  database.
+- Keranjang kosong ditolak (`CART_EMPTY`).
+
+---
+
+## 10. Pesanan Manual
+
+Pelanggan walk-in dilayani admin lewat form pesanan manual di desktop.
+
+- Admin dapat membuat pesanan tanpa akun pelanggan (nama diisi manual).
+- Nama pelanggan bersifat opsional; bila diisi, pesanan tetap tidak
+  terhubung ke akun sehingga tidak memberi stamp maupun poin.
+- Numerasi, status, dan alur pembayaran sama dengan pesanan pelanggan
+  (§9).
+- Tiap perubahan status pesanan manual dicatat pada `audit_logs`.
+
+---
+
+## 11. Booking Meja
+
+Pelanggan memesan meja untuk tanggal dan jam tertentu.
+
+### Alur
+
+```text
+Pilih tanggal
       ↓
-Meeting
+Pilih jam dan jumlah orang
       ↓
-Material
+Pilih meja pada denah statis
       ↓
-Assignment
+Konfirmasi (opsional: lanjut pilih menu / lewati)
 ```
 
-Contoh:
+### Status booking
 
 ```text
-UI/UX Design
- └── UI/UX Fundamental
-      ├── Meeting 01
-      │    ├── Introduction PDF
-      │    ├── YouTube Video
-      │    └── Assignment
-      │
-      ├── Meeting 02
-      │    ├── UI Principle PDF
-      │    ├── Google Drive Video
-      │    └── Assignment
-      │
-      └── Meeting 03
+pending  →  confirmed  →  completed
+    ↓            ↓
+rejected    cancelled
 ```
 
-Relasi antar-tabel ini tersimpan pada:
+### Aturan
 
-- `courses.division_id`
-- `meetings.course_id`
-- `materials.meeting_id`
-- `assignments.meeting_id`
+- Satu meja tidak boleh punya booking aktif pada tanggal dan jam yang sama.
+- Booking `pending` menunggu konfirmasi admin; pelanggan sekadar melihat
+  status berubah menjadi `confirmed`.
+- Pembatalan oleh pelanggan maupun admin dibedakan melalui status
+  `cancelled`; penolakan admin memakai `rejected`.
+- Booking yang berstatus `confirmed` dapat ditautkan ke pesanan dine-in.
 
 ---
 
-## 10. Meeting
+## 12. Manajemen Meja
 
-Setiap meeting dapat memiliki:
+Admin mengelola meja cafe.
 
-- Judul (`meetings.name`)
-- Deskripsi (`meetings.description`)
-- Nomor pertemuan (`meetings.meeting_number`)
-- Jadwal (`meetings.schedule`, `meetings.schedule_end`)
-- Tipe pertemuan (`meetings.meeting_type` — ONLINE atau OFFLINE)
-- Materials
-- Assignment
-- Kehadiran
-- Konfigurasi poin
+| Kolom      | Tipe                                 |
+| ---------- | ------------------------------------ |
+| `code`     | Kode meja (mis. `A1`, `B2`).         |
+| `capacity` | Kapasitas orang.                     |
+| `status`   | `available`, `reserved`, `occupied`. |
 
-Contoh:
-
-**Meeting 01 — Introduction to UI/UX**
-
-```text
-Materials
-✓ Introduction PDF
-✓ Introduction Video
-
-Assignment
-UI/UX Observation
-
-Kehadiran
-Selesai
-```
+Status meja bersifat informatif untuk denah; penentuan status tetap
+menggantung pada keputusan admin, bukan mengunci pesanan.
 
 ---
 
-## 11. Material
+## 13. Kartu Stamp
 
-Material dapat berupa (enum `material_type`):
-
-- `PDF`
-- `VIDEO`
-- `IMAGE`
-- `LINK`
-- `TEXT`
-
-Video mendukung platform (enum `video_platform`):
-
-- `youtube`
-- `google_drive`
-
-Kolom database:
+Loyalitas dasar KlikKafe memakai kartu stamp.
 
 ```text
-materials.video_platform
-materials.link_url
-materials.file_url
-materials.content
+Kartu stamp
+▓▓▓▓▓▓▓░░░  7 / 10
+
+Disisa 3 pembelian lagi untuk 1 minuman gratis
 ```
 
-Frontend menentukan player berdasarkan `video_platform`.
+### Aturan
 
-Contoh:
-
-```text
-video_platform = youtube
-link_url = https://youtube.com/watch?v=...
-
-video_platform = google_drive
-link_url = https://drive.google.com/file/d/...
-```
-
-Video tidak perlu disimpan di server aplikasi.
-
-### Semua Material Bersifat Wajib
-
-**Seluruh material dalam sebuah meeting bersifat wajib.**
-
-Tidak ada konsep material opsional.
-
-Pengguna harus menyelesaikan **semua** material dalam meeting untuk
-mendapatkan:
-
-- Kehadiran LMS
-- Poin material
+- Goal stamp: **10** (`STAMP_GOAL`), hadiah: **1 minuman gratis**
+  (`STAMP_REWARD`).
+- Stamp bertambah satu kali setiap kali pesanan pelanggan berstatus
+  `completed`.
+- Stamp tidak bertambah untuk pesanan manual walk-in.
+- Setelah mencapai 10, hitungan terus berjalan (10, 11, 12, …) sehingga
+  pelanggan berikutnya dapat collect hadiah lagi tanpa reset manual.
 
 ---
 
-## 12. Penyelesaian Material
+## 14. Sistem Poin Loyalitas
 
-Setiap material dapat memiliki status (enum `material_status`):
+Poin adalah ekonomi internal cafe: pelanggan mengoleksinya dari aktivitas
+belanja, lalu menukarnya dengan promo.
 
-```text
-NOT_STARTED
-IN_PROGRESS
-COMPLETED
-```
+### Sumber poin
 
-Karena seluruh material bersifat wajib, kehadiran LMS dianggap terpenuhi
-ketika **semua** material dalam meeting telah diselesaikan.
+| Sumber                        | Kode aturan       | Poin bawaan |
+| ----------------------------- | ----------------- | ----------: |
+| Pesanan pelanggan selesai     | `order_completed` |          10 |
+| Bonus saat kartu stamp penuh  | `stamp_full`      |          50 |
+| Penyesuaian manual oleh admin | —                 |       bebas |
 
-### Aturan Penting
+### Pemakaian poin
 
-Sistem tidak menganggap seseorang benar-benar membaca PDF hanya karena
-membuka berkas. Maka diperlukan mekanisme penyelesaian eksplisit seperti:
+- Tukar promo (`promos`) dengan biaya poin yang ditentukan admin.
 
-> **Tandai Selesai** (Mark as Complete)
-
-Status disimpan pada tabel `material_progress` dengan constraint
-`UNIQUE(material_id, user_id)`.
+Poin **tidak** disimpan sebagai kolom saldo pada `users`. Saldo selalu
+dihitung dari ledger (§16).
 
 ---
 
-## 13. Poin Material
+## 15. Aturan Poin Dinamis
 
-Setiap meeting dapat memberikan poin ketika **seluruh material** dalam
-meeting telah diselesaikan.
+Nilai poin **tidak hardcoded**. Admin dapat mengubahnya dari dasbor.
 
-Karena semua material bersifat wajib, tidak ada pengecualian — pengguna
-harus menyelesaikan semua material.
-
-Contoh:
+Tabel `point_rules`:
 
 ```text
-Meeting 01
-Total materials: 3 (semua wajib)
-
-Material completion
-      ↓
-All 3 completed
-      ↓
-+25 Poin
+code        — kunci unik aturan (order_completed, stamp_full)
+label       — nama aturan ditampilkan ke admin
+points      — nilai poin
+is_active   — aturan aktif atau nonaktif
 ```
-
-### Aturan Penting
-
-Poin material hanya diberikan **satu kali per meeting**. Jika pengguna
-membuka kembali material, tidak akan mendapatkan poin tambahan.
-
-Poin dicatat pada tabel `point_transactions` dengan kategori
-`MATERIAL` dan `reference_id` yang merujuk ke ID material.
-
----
-
-## 14. Assignment
-
-Assignment hanya tersedia untuk **divisi aktif pengguna**.
-
-Assignment memiliki:
-
-- Judul (`assignments.title`)
-- Deskripsi (`assignments.description`)
-- Instruksi (`assignments.instructions`)
-- Deadline (`assignments.deadline`)
-- Attachment (`assignments.attachment_url` + `attachment_name` — lampiran
-  mentor di B2 via proxy `GET /api/files/assignments/[id]`, opsional,
-  aturan berkas sama dengan jawaban: PDF/DOC/DOCX maks 5MB)
-- Ukuran file maksimal (`assignments.max_file_size`)
-- Tipe file yang diizinkan (`assignments.allowed_types`)
-- Poin reward (`assignments.reward_points`)
-- Status
-
-### Status Assignment
-
-Enum `assignment_status`:
-
-```text
-NOT_STARTED
-      ↓
-SUBMITTED
-      ↓
-UNDER_REVIEW
-      ↓
-REVISION
-      ↓
-SUBMITTED
-      ↓
-GRADED
-```
-
-Status `LATE` diisi otomatis saat pengumpulan melewati `deadline`
-(tetap bisa dinilai; poinnya terpotong aturan keterlambatan §16).
-
----
-
-## 15. Pengumpulan Assignment
-
-Pengguna dapat:
-
-- Mengunggah berkas
-- Mengumpulkan assignment
-- Melihat submission
-- Melihat feedback
-- Melakukan revisi
-- Mengumpulkan ulang
-
-Mentor dapat:
-
-- Membuka submission
-- Memberikan nilai
-- Memberikan feedback
-- Meminta revisi
-- Menyelesaikan penilaian
-
-Data submission disimpan pada tabel `submissions` dengan constraint
-`UNIQUE(assignment_id, user_id)`.
-
----
-
-## 16. Aturan Poin Assignment
-
-Assignment **tidak langsung mendapatkan poin ketika dikumpulkan**.
-
-Poin diberikan ketika assignment sudah dinyatakan:
-
-> **GRADED**
-
-Contoh:
-
-```text
-Submit
-  ↓
-Mentor Review
-  ↓
-Revision
-  ↓
-Mentor Approve
-  ↓
-GRADED
-  ↓
-+ Poin Assignment
-```
-
-Poin dihitung dari nilai:
-
-```text
-point_earned = (score / 100) × reward_points
-```
-
-Nilai untuk pengurus tak-ikut tersimpan sebagai feedback, tetapi TIDAK
-mencairkan poin (transaksi tak dibuat/diubah; poin sah lama dibiarkan).
-
-Pengumpulan yang telat (`submitted_at` lewat `deadline`) dipotong persen
-`LATE_SUBMISSION_CUT` (bawaan 25%, diatur admin di Ketentuan Poin; isi 0
-untuk menonaktifkan). Contoh: nilai 100 dari reward 100 yang telat = 75
-poin. Tanpa tenggat tidak ada potongan.
-
-Jika pengguna mengumpulkan ulang, poin tidak diberikan dua kali. Sistem
-akan memperbarui transaksi poin yang sudah ada (re-grade).
-
----
-
-## 17. Sistem Poin
-
-Poin merupakan sistem ekonomi internal LMS.
-
-Poin digunakan untuk:
-
-- Sertifikat
-- Merchandise
-- Engagement
-- Leaderboard
-
-Sumber poin:
-
-### Pembelajaran
-
-- Penyelesaian material
-- Kehadiran
-- Penyelesaian assignment
-
-### Organisasi
-
-- Kepanitiaan
-- Pencapaian
-- Manual reward lainnya
-
----
-
-## 18. Aturan Poin Dinamis
-
-Nilai poin **tidak hardcoded**.
-
-Mentor/Admin dapat menentukan poin melalui dasbor.
-
-Contoh:
-
-| Aktivitas   |    Poin |
-| ----------- | ------: |
-| Material    |      10 |
-| Kehadiran   |      25 |
-| Assignment  | 100–250 |
-| Kepanitiaan |  50–250 |
-| Pencapaian  |  50–250 |
-
-Reward tugas diisi mentor per tugas dengan batas bawah standar admin
-(saat ini 100) dan batas atas 250. Nilai tersebut dapat berubah
-**sebelum pembelajaran dimulai**.
-
-Contoh Mentor menetapkan:
-
-> Penyelesaian material = 30 poin
-
-Tidak perlu mengubah source code.
-
-> **Catatan:** aturan poin tersimpan pada tabel `point_rules`
-> (dapat diubah admin selama tak ada periode berstatus `ONGOING`).
-> Konstanta `POINT_RULES` hanya fallback bila tabel belum ada.
-
----
-
-## 19. Penguncian Aturan Poin
-
-Ketika Learning Period masuk status:
-
-```text
-ONGOING
-```
-
-maka aturan poin dikunci.
-
-Contoh:
-
-```text
-Before Ongoing
-
-Material = 10
-Kehadiran = 25
-Assignment = 100 (standar minimal)
-
-          ↓
-      ONGOING START
-
-          LOCKED
-
-Rules cannot be changed
-```
-
-Hal ini menjaga keadilan antar peserta.
-
-Jika terjadi koreksi khusus, gunakan mekanisme:
-
-> **Penyesuaian Poin Manual**
-
-dengan alasan dan audit log.
-
----
-
-## 20. Transaksi Poin
-
-Poin tidak disimpan hanya sebagai:
-
-```text
-user.points = 1000
-```
-
-Gunakan sistem _ledger_ pada tabel `point_transactions`.
-
-Contoh:
-
-| Aktivitas            | Type  |  Poin |
-| -------------------- | ----- | ----: |
-| Material Meeting 01  | EARN  |   +25 |
-| Kehadiran Meeting 01 | EARN  |   +25 |
-| Assignment 01        | EARN  |  +100 |
-| Kepanitiaan          | EARN  |  +100 |
-| Sertifikat Regular   | SPEND | -1000 |
-
-Saldo (per periode berjalan pemiliknya):
-
-```text
-SUM(point_transactions WHERE period_id = periode_aktif)
-```
-
-Setiap transaksi dicap `period_id` saat diperoleh/dipakai. Pindah
-periode = mulai dari 0 di papan baru; riwayat lama membeku (tetap
-tersimpan, tak ikut hitung). Ganti peran tak mengubah poin. SOP admin:
-tuntaskan klaim sertifikat anggota SEBELUM memindahkannya ke periode
-baru, karena saldo periode lama tak bisa diklaim dari periode baru.
-Aturan ini ditegakkan otomatis di `updateAdminUserAction` (kunci pindah
-periode):
-
-- Pindah HANYA boleh dari periode `COMPLETED`. Pindah dari `PREPARATION`
-  atau `ONGOING` selalu ditolak (`Periode Belum Selesai`) agar progres
-  dan poin periode berjalan tidak yatim.
-- Berlaku untuk anggota, pengurus, dan mentor. Akun `ADMIN` dikecualikan
-  (akun operasional, tidak terikat pembelajaran).
-- Tambahan untuk peserta belajar (anggota, atau pengurus yang ikut):
-  periode `COMPLETED` yang belum diklaim tetap ditolak, dengan pesan
-  berbeda agar remedinya jelas:
-  - Saldo di bawah syarat Regular → `Poin Belum Cukup Untuk Klaim`.
-    Remedi: beri poin manual, minta klaim, baru pindahkan/naikkan peran.
-  - Saldo cukup tetapi belum klaim → `Wajib Klaim Sertifikat`.
-    Remedi: terbitkan klaim (bisa atas nama di Klaim Sertifikat),
-    baru pindahkan/naikkan peran.
-
-Keuntungannya:
-
-- Transparan
-- Bisa melihat history
-- Bisa audit
-- Mencegah double reward
-- Bisa melakukan refund jika diperlukan
-- Bisa mengetahui sumber setiap poin
-
----
-
-## 21. Poin Manual
-
-**Hanya Admin** yang dapat memberikan poin manual. Mentor tidak memiliki
-akses untuk memberikan poin manual.
-
-Contoh:
-
-> Contribution Panitia Website TahuNgoding
-
-```text
-+150 Poin
-```
-
-Wajib menyertakan:
-
-- Pengguna
-- Poin
-- Alasan (`note`)
-- Diberikan oleh (Admin — `user_id`)
-- Timestamp (`created_at`)
-
-Data disimpan pada `point_transactions` dengan kategori `MANUAL`.
-
----
-
-## 21a. Kepanitiaan
-
-Admin mengelola kegiatan organisasi yang memberi poin otomatis.
-Data master tersimpan pada `committee_activities` (nama, deskripsi,
-poin per ikut, aktif/nonaktif); partisipasi pada
-`committee_participations` (satu pasangan pengguna–kegiatan satu kali).
-
-Alur:
-
-```text
-Admin pilih anggota + kegiatan
-      ↓
-Partisipasi tercatat (ganda ditolak UNIQUE)
-      ↓
-Poin kategori COMMITTEE cair otomatis
-      ↓
-Masuk hitungan syarat klaim sertifikat
-```
-
-Aturan:
-
-- Jumlah kepanitiaan menjadi syarat klaim sertifikat (ambang diatur
-  admin di Ketentuan Sertifikat; bawaan minimal 1x).
-- Rincian audit memakai nama pengguna, bukan UUID.
-- Poin kepanitiaan memicu notifikasi koin di pusat notifikasi.
-
----
-
-## 22. Kehadiran
-
-Kehadiran memiliki dua sumber (enum `attendance_source`):
-
-### Sumber 1 — LMS
-
-Pengguna menyelesaikan seluruh material meeting (semua material bersifat
-wajib).
-
-```text
-All Material Complete
-          ↓
-Kehadiran Diberikan
-```
-
-> **Catatan:** mekanisme "kehadiran otomatis dari penyelesaian material"
-> belum diimplementasikan di kode saat ini. Kehadiran LMS saat ini
-> dilakukan manual melalui tombol konfirmasi untuk pertemuan ONLINE.
-
-### Sumber 2 — Pemindaian Mentor
-
-Mentor melakukan pemindaian QR Code milik pengguna secara offline/on-site.
-
-Alur:
-
-```text
-Pengguna menampilkan QR Code di layar
-  ↓
-Mentor memindai QR Code
-  ↓
-Sistem memvalidasi
-  ↓
-Kehadiran dicatat
-```
-
-Setiap pengguna memiliki **QR Code unik** yang menjadi identitas mereka
-untuk proses pemindaian kehadiran.
-
----
-
-## 23. Kehadiran Terpadu
-
-Kedua sumber kehadiran masuk ke satu tabel.
-
-```text
-attendance_records
-
-source:
-- LMS
-- MENTOR_SCAN
-```
-
-Contoh:
-
-| Pengguna | Meeting | Sumber      | Status  |
-| -------- | ------- | ----------- | ------- |
-| Wawan    | M01     | LMS         | Present |
-| Wawan    | M02     | Mentor Scan | Present |
-
-Satu pengguna tidak boleh memiliki kehadiran ganda untuk meeting yang sama.
-
-Constraint:
-
-```text
-UNIQUE(user_id, meeting_id)
-```
-
----
-
-## 24. Kehadiran Offline
-
-Pemindaian kehadiran selalu online (koneksi internet di venue dijamin
-tersedia).
-
-> **Keputusan:** antrean offline (local queue + sinkron + resolusi
-> konflik) DIBATALKAN. Tidak dibangun.
-
----
-
-## 25. Poin Kehadiran
-
-Kehadiran memberikan poin sesuai konfigurasi aturan poin.
-
-Contoh:
-
-```text
-Kehadiran
-+25
-```
-
-Poin hanya diberikan satu kali.
-
----
-
-## 26. Sistem Sertifikat
-
-Sertifikat **tidak hanya berdasarkan jumlah poin**.
-
-Pengguna harus memenuhi beberapa persyaratan.
-
-Struktur yang direkomendasikan:
-
-```text
-                 SERTIFIKAT
-                      │
-        ┌─────────────┼─────────────┐
-        ↓             ↓             ↓
-      Poin        Learning      Assignment
-        │          Complete       Complete
-        └─────────────┬─────────────┘
-                      ↓
-                 Kehadiran
-                      ↓
-             Penilaian Mentor
-                      ↓
-                 ELIGIBLE
-                      ↓
-                  CLAIM
-```
-
----
-
-## 27. Persyaratan Sertifikat
-
-Persyaratan dapat dibuat dinamis.
-
-Contoh:
-
-### Poin
-
-```text
-Minimum: 1.000
-```
-
-### Pembelajaran
-
-```text
-Required completion: 100%
-```
-
-### Assignment
-
-```text
-Required completion: 100%
-```
-
-### Kehadiran
-
-```text
-Minimum kehadiran: 80%
-```
-
-> **Catatan:** angka 80% masih merupakan rekomendasi dan dapat
-> ditetapkan kemudian.
-
-### Penilaian Mentor
-
-Pengguna wajib mendapatkan penilaian dari Mentor.
-
-> **Catatan:** saat ini persyaratan sertifikat masih berupa konstanta
-> pada `src/helpers/constants.ts`:
->
-> ```
-> MIN_POINT: 1000
-> CLAIM_COST: 1000
-> MAX_ABSENCE: 3
-> ```
->
-> Untuk mewujudkan persyaratan dinamis, perlu ditambahkan tabel
-> `certificate_requirements` (rencana).
-
----
-
-## 28. Penilaian Sertifikat
-
-Penilaian sertifikat **berbeda dari penilaian assignment**.
-
-Penilaian assignment:
-
-> Menilai tugas tertentu.
-
-Penilaian sertifikat:
-
-> Menilai kompetensi pengguna secara keseluruhan selama learning period.
-
-Mentor memberikan:
-
-- Nilai (`total_score`)
-- Feedback (`feedback`)
-- Status (`PASSED` / `NOT_PASSED` / `PENDING`)
-
-Data disimpan pada tabel `assessments` dengan constraint
-`UNIQUE(user_id, period_id)` (satu penilaian per periode).
-
-Contoh:
-
-```text
-Final Assessment
-
-Score: 82/100
-
-Status:
-PASSED
-```
-
----
-
-## 29. Rubrik Penilaian Sertifikat
-
-Lima aspek dinilai mentor 0–100:
-
-| Aspek Penilaian         | Kolom Database        |
-| ----------------------- | --------------------- |
-| Pemahaman               | `understanding_score` |
-| Keterampilan Teknis     | `technical_score`     |
-| Kualitas Assignment     | `assignment_score`    |
-| Kehadiran & Partisipasi | `attendance_score`    |
-| Kolaborasi & Sikap      | `collaboration_score` |
-
-Total = **rata-rata** lima aspek. Status `PASSED`/`NOT_PASSED`
-ditentukan mentor, tetapi status `PASSED` wajib mencapai ambang lulus
-admin (`point_rules.ASSESSMENT_PASS_SCORE`, bawaan 70, diatur di
-Ketentuan Sertifikat dan dikunci saat `ONGOING` seperti aturan lain).
-Ambang 0/nonaktif berarti manual penuh. Mentor tetap bebas menetapkan
-`NOT_PASSED` berapa pun totalnya. Ambang bersifat global: satu nilai
-berlaku sama rata untuk seluruh divisi (belum ada KKM per divisi).
-
-Perilaku ambang (`submitAssessmentAction`):
-
-- `0`/nonaktif → manual: `PASSED` diterima berapa pun totalnya.
-- Angka `1`–`100` (misal 70) → `PASSED` wajib total ≥ ambang;
-  di bawah itu ditolak (`Nilai Di Bawah Ambang Lulus`) sehingga mentor
-  harus menaikkan skor yang layak atau menetapkan `NOT_PASSED`.
-- `NOT_PASSED` selalu diizinkan berapa pun total dan ambangnya.
-- Hanya berlaku untuk penilaian baru; nilai lama tidak dihitung ulang.
-
-> **Catatan:** ambang skor (misal ≥ 70) dan bobot per aspek
-> sebaiknya dibuat configurable sebelum periode dimulai bila
-> dibutuhkan (rencana).
-
----
-
-## 30. Kelayakan Sertifikat
-
-Dasbor pengguna menunjukkan:
-
-```text
-Progress Sertifikat
-
-✓ Minimum Poin
-✓ Penyelesaian Pembelajaran
-✓ Penyelesaian Assignment
-✓ Persyaratan Kehadiran
-✓ Penilaian Mentor
-
-Status:
-SIAP DIKLAIM
-```
-
-Jika ada persyaratan yang belum terpenuhi:
-
-```text
-Sertifikat
-
-2 persyaratan belum terpenuhi
-```
-
----
-
-## 31. Klaim Sertifikat
-
-Berlaku SATU SERTIFIKAT PER TINGKATAN PER PERIODE. Klaim Regular
-menutup Gold pada periode yang sama dan sebaliknya, tetapi periode
-baru membuka koleksi baru (satu set per periode). Klaim hanya dibuka
-setelah periode anggota SELESAI (COMPLETED); selama BERLANGSUNG
-(ONGOING) klaim ditolak database.
-
-### 31.1. Regular (wajib)
-
-Sertifikat Regular memiliki biaya poin.
-
-Contoh:
-
-```text
-Biaya Sertifikat Regular
-1000 Poin
-```
-
-Jika pengguna memiliki:
-
-```text
-1.600 Poin
-```
-
-setelah klaim:
-
-```text
-1.600 - 1000
-= 600 Poin
-```
-
-Poin tersisa dapat digunakan untuk merchandise selama sisa saldo
-minimal 1000 poin tetap terjaga (lihat §34).
-
-### Alur Regular
-
-```text
-Eligible
-   ↓
-Klaim Sertifikat
-   ↓
-Validasi Persyaratan
-   ↓
-Validasi Poin
-   ↓
--1000 Poin
-   ↓
-Sertifikat Diterbitkan (tier REGULAR)
-```
-
-### 31.2. Gold (opsional)
-
-Sertifikat Gold untuk anggota paling aktif. Syarat saldo 2000 poin
-(plus syarat kehadiran dan penilaian mentor yang sama dengan Regular).
-Klaim GRATIS tanpa potong poin dan membuka 1x jatah tukar merchandise
-gratis. Nomor seri berawalan `THG-GOLD` (Regular: `THG-REGULAR`);
-angka 4 digit di belakang tahun dibuat acak.
-
-Data disimpan pada tabel `certificates` dengan kolom:
-
-- `serial_number`
-- `tier` (`REGULAR`/`GOLD`, unik per anggota per tier per periode)
-- `period_id` (periode klaim; koleksi lintas periode)
-- `points_used`
-- `file_url`
-- `created_at`
-
-Templat (latar + konversi nilai di `certificate_templates`) terkunci
-saat periodenya `COMPLETED` (UI disable + Server Action menolak).
-SOP admin: finalisasi templat WAJIB sebelum periode diset selesai,
-karena sertifikat yang terbit memakai templat final.
-
----
-
-## 32. Verifikasi Sertifikat
-
-Sertifikat sebaiknya memiliki:
-
-- Nomor sertifikat (`serial_number`)
-- Nama pengguna
-- Divisi pembelajaran
-- Periode pembelajaran
-- Tanggal terbit (`created_at`)
-- Kode verifikasi _(rencana — perlu kolom tambahan)_
-- URL sertifikat
-
-Verifikasi publik:
-
-```text
-lms.tahungoding.id/sertifikat/verifikasi/{code}
-```
-
-Orang lain dapat memasukkan kode verifikasi untuk memverifikasi
-keaslian sertifikat.
-
-> **Catatan:** nomor seri (`serial_number`, acak tak-berurutan
-> `THG-REGULAR-YYYY-NNNN` / `THG-GOLD-YYYY-NNNN`) dipakai langsung
-> sebagai kode verifikasi, sehingga kolom `verification_code` terpisah
-> tidak diperlukan. Halaman publik `sertifikat/verifikasi` (dapat dibuka
-> tanpa masuk) memanggil fungsi `verify_certificate()` yang hanya
-> mengembalikan kolom non-sensitif; pencarian wajib cocok penuh dan
-> dibatasi 30x per 10 menit per IP agar enumerasi massal tidak ekonomis.
-
----
-
-## 33. Merchandise
-
-Poin yang tersisa setelah klaim sertifikat dapat digunakan untuk
-menukar merchandise.
-
-Contoh:
-
-| Merchandise     | Biaya |
-| --------------- | ----: |
-| Gantungan Kunci |   250 |
-| Baju            |   500 |
-
-Nilai tersebut **configurable** melalui kolom `merchandise.points_cost`.
-
----
-
-## 34. Penukaran Merchandise
-
-Pengguna memilih merchandise:
-
-```text
-Baju
-500 Poin
-
-[ Tukar Poin ]
-```
-
-Syarat penukaran (ditegakkan atomic di database):
-
-```text
-Lulus Assessment (anggota; pengurus ikut pembelajaran. Pengurus tak-ikut pembelajaran bebas)
-      ↓
-Periode anggota BERLANGSUNG (selesai hanya boleh ambil sertifikat)
-      ↓
-Cek Saldo (>= harga)
-      ↓
-Cek Stok
-      ↓
-Cek Sisa >= ambang Regular (kecuali pengurus tak-ikut pembelajaran: cukup harga)
-      ↓
-Kurangi Poin
-      ↓
-Redemption Dibuat
-      ↓
-APPROVED / FULFILLED
-```
-
-Pemegang Gold mendapat tambahan 1x jatah `Klaim Gratis` (tanpa potong
-poin, stok dan limit tetap dicek). Setelah dipakai, berlaku aturan
-berbayar biasa.
-
-Label tombol: `Klaim Gratis` (jatah gold) / `Tukar Poin` (sisa cukup) /
-`Poin Kurang` / `Belum Dinilai` / `Sudah di Klaim` / `Stok Habis`.
-Barang yang sudah ditukar atau stoknya habis TETAP tampil di katalog.
-
-Penukaran merchandise **langsung berstatus APPROVED**, sehingga tidak
-perlu menunggu Admin untuk menyetujui transaksi. Admin hanya menangani
-fulfillment.
-
-Enum `redemption_status`:
-
-```text
-APPROVED
-      ↓
-FULFILLED
-```
-
-Data disimpan pada tabel `redemptions`.
-
----
-
-## 35. Riwayat Penukaran
-
-Pengguna dapat melihat:
-
-```text
-Penukaran Saya
-
-T-Shirt
--1.000 Poin
-Approved
-
-Sticker
--100 Poin
-Fulfilled
-```
-
-Admin dapat melihat seluruh riwayat penukaran.
-
----
-
-## 36. Leaderboard
-
-Leaderboard menggunakan poin sebagai basis peringkat.
-
-Leaderboard dibuat **per divisi**.
-
-Contoh:
-
-```text
-UI/UX DESIGN
-
-1. User A     1.450
-2. User B     1.320
-3. User C     1.280
-```
-
-Pengguna tetap dapat melihat leaderboard divisi lain lewat tab
-(`?divisi=slug`); tab bawaan adalah divisinya sendiri dan kartu
-"Peringkat Anda" selalu mengacu divisi sendiri. Dasbor admin memakai
-10 teratas gabungan semua divisi.
-
-Tab:
-
-```text
-UI/UX
-Frontend
-Backend
-MS Office
-```
-
-Leaderboard menggunakan **materialized view** `leaderboard.user_point_summary`
-pada database untuk performa yang cepat. Matview di skema privat (tak
-diekspos API) agar JOIN cek banned ke `auth.users` tak terbaca peran
-luar; aplikasi membaca lewat function `get_leaderboard()` yang hanya
-mengembalikan kolom non-sensitif. Matview hanya berisi akun aktif
-(tak di-ban) pada periode `ONGOING`, mencakup anggota dan pengurus
-yang ikut belajar. Setiap perubahan poin (materi, hadir, nilai,
-manual, klaim, tukar) memicu `refresh_leaderboard()` agar tak basi.
-
----
-
-## 37. Konfigurasi Leaderboard
-
-Admin dapat mengatur leaderboard sebelum pembelajaran dimulai.
 
 Contoh konfigurasi:
 
-- Aktifkan/nonaktifkan leaderboard
-- Visibilitas
-- Periode peringkat
-- Perhitungan poin
+| Aktivitas                | Poin |
+| ------------------------ | ---: |
+| Poin per pesanan selesai |   10 |
+| Bonus saat stamp penuh   |   50 |
 
-Setelah pembelajaran dimulai:
-
-> Konfigurasi dikunci.
-
-> **Spesifikasi:** saklar `is_enabled` pada tabel
-> `leaderboard_settings` (satu baris). Mati = menu dan halaman Papan
-> Peringkat disembunyikan untuk anggota/pengurus-ikut; mentor dan admin
-> tetap melihat untuk operasional. Diatur admin selama tak ada periode
-> `ONGOING` (dikunci dengan pola yang sama seperti aturan poin).
+Konstanta `POINT_RULE_CODES` di `src/lib/points.ts` hanya memuat daftar kode
+yang dikenal; **angka poin** diambil dari database. Aturan yang tidak ada
+atau nonaktif bernilai 0, sehingga aktivitas yang tidak diatur tidak pernah
+memberi poin diam-diam.
 
 ---
 
-## 38. Dasbor Mentor
+## 16. Transaksi Poin (Ledger)
 
-Mentor memiliki dasbor khusus.
+Poin dicatat pada tabel `point_transactions`.
 
-### Ringkasan
+| Kolom                       | Isi                                                             |
+| --------------------------- | --------------------------------------------------------------- |
+| `user_id`                   | Pemilik poin.                                                   |
+| `type`                      | `earn` (diperoleh), `redeem` (ditukar), `adjust` (penyesuaian). |
+| `points`                    | Nilai (boleh negatif untuk penyesuaian).                        |
+| `description`               | Keterangan singkat sumber poin.                                 |
+| `order_id`                  | Pesanan terkait (bila ada).                                     |
+| `promo_id`, `redemption_id` | Promo/penukaran terkait (bila ada).                             |
+| `created_by`                | Admin yang memberi penyesuaian manual.                          |
+
+Saldo pelanggan dihitung dengan penjumlahan:
 
 ```text
-Halo, Kak Mentor!
-
-Tugas Menunggu
-3
-
-Asesmen
-12
-
-Perlu Dinilai (Tugas)
-- Assignment M01 — Wawan
-- Assignment M02 — Sinta
+SUM(point_transactions.points WHERE user_id = <id>)
 ```
 
-### Menu
+Keuntungannya:
 
-- Beranda
-- Semua Anggota
-- Kursus
-- Submisi Tugas
-- Absensi
-- Asesmen Sertifikat
-- Scan Absensi
-- Notifikasi
-- Artikel
+- Transparan (riwayat penuh).
+- Tidak ada saldo yang meleset karena pembaruan yang tidak sinkron.
+- Bisa diaudit dan ditelusuri sumber setiap poin.
+- Mencegah pemberian poin ganda (satu transaksi per event).
+- Refund (misalnya pembatalan penukaran) cukup menulis transaksi
+  pembalik, bukan mengubah riwayat.
 
-Konten (kursus, pertemuan, materi, tugas) terkunci saat periode
-mentor `COMPLETED` (`Periode Ditutup`); penilaian susulan (nilai,
-asesmen) tetap dibuka.
+### Poin otomatis saat pesanan selesai
+
+Poin diberikan **di dalam transaksi** yang mengubah status pesanan menjadi
+`completed`, sehingga tidak ada celah antara status pesanan dan pemberian poin.
+Bila kartu stamp pelanggan menjadi penuh pada saat yang sama, bonus
+`stamp_full` juga diberikan dalam transaksi yang sama.
 
 ---
 
-## 39. Hak Akses Mentor
+## 17. Poin Manual
 
-Setiap mentor fokus pada SATU divisi (satu divisi dipegang 1–2
-mentor). Kolom `users.division_id` menyimpan divisi tersebut; cakupan
-global (lintas divisi) dipegang admin.
+**Hanya admin** yang dapat memberi atau mengurangi poin pelanggan.
 
-Mentor dapat melakukan CRUD pada divisi yang menjadi tanggung jawabnya.
+Wajib menyertakan:
 
-Untuk divisi lain:
-
-> Hanya dapat membaca (read-only).
+- Pelanggan tujuan.
+- Nilai poin (boleh negatif).
+- Alasan (keterangan).
+- **Diberikan oleh** (admin, tersimpan pada `created_by`).
+- Timestamp (`created_at`).
 
 Contoh:
 
-Mentor UI/UX:
-
 ```text
-UI/UX
-→ Full Management
-
-Frontend
-→ View Only
-
-Backend
-→ View Only
-
-MS Office
-→ View Only
++150 Poin
+Kontribusi program loyalitas
 ```
 
-> **Keputusan:** model mentor multi-divisi (tabel pivot
-> `mentor_divisions`) DIBATALKAN. Satu mentor satu divisi.
+Penyesuaian manual selalu dicatat pada `audit_logs` sebagai
+`points.adjusted` (beserta nama pelanggan, bukan UUID) demi akuntabilitas.
 
 ---
 
-## 40. Dasbor Admin
+## 18. Promo
 
-Admin memiliki akses penuh.
+Promo adalah keuntungan yang dapat ditukar pelanggan dengan poin.
+Ini padanan _merchandise_ pada sistem rewarding umum, dengan nama domain
+`promo` karena isi dari “barang” pada konteks cafe adalah keuntungan yang
+ditawarkan (mis. upgrade ukuran, diskon drink, free pastry).
 
-Dasbor:
+| Kolom         | Isi                            |
+| ------------- | ------------------------------ |
+| `name`        | Nama promo.                    |
+| `description` | Keterangan singkat.            |
+| `points_cost` | Biaya penukaran dalam poin.    |
+| `stock`       | Sisa stok.                     |
+| `is_active`   | Promo bisa ditukar atau tidak. |
+
+### Aturan
+
+- `points_cost` minimal 1 poin; `stock` tidak boleh negatif.
+- Promo nonaktif **tetap tampil** di katalog pelanggan, tetapi tombol
+  tukar dinonaktifkan (bila stok habis atau promo nonaktif, label tombol
+  menyesuaikan: "Stok Habis", "Promo Tidak Aktif", "Poin Kurang").
+- Promo dibuat dan disunting oleh admin melalui `/admin/promos`.
+
+---
+
+## 19. Penukaran Promo
+
+Pelanggan menukar promo dengan poinnya.
 
 ```text
-Anggota Aktif
-Pengurus Aktif (ikut + tidak ikut)
-Mentor
-Poin Beredar
-Kursus
-10 Peringkat Teratas (gabungan semua divisi)
+Pilih promo
+      ↓
+Cek promo aktif dan stok tersedia
+      ↓
+Cek saldo poin >= biaya promo
+      ↓
+Kunci baris promo (FOR UPDATE)
+      ↓
+Kurangi stok promo
+      ↓
+Catat transaksi poin (type redeem)
+      ↓
+Buat penukaran (status pending)
 ```
 
-Menu:
+Seluruh langkah di atas berjalan dalam **satu transaksi database** sehingga
+tidak mungkin ada penukaran ganda terhadap stok yang sama.
 
-- Dasbor
-- Semua Pengguna
-- Para Mentor
-- Periode Belajar
-- Divisi
-- Kepanitiaan
-- Kursus
-- Absensi
-- Ketentuan Poin
-- Kirim Poin
-- Transaksi Poin
-- Poin Pengguna
-- Merchandise
-- Penukaran
-- Ketentuan Sertifikat
-- Klaim Sertifikat
-- Riwayat Sertifikat
-- Templat Sertifikat
-- Artikel
-- Pengumuman
-- Log Audit
-
----
-
-## 41. Modul Informasi
-
-Menu Info menjadi CMS sederhana. Kategori disimpan pada enum
-`article_category`:
-
-- `INTERNSHIP`
-- `TIPS_TRICKS`
-- `KARIR`
-- `TEKNOLOGI`
-- `KOMPETISI`
-- `BEASISWA`
-- `LAINNYA`
-
-Setiap artikel memiliki:
-
-- Judul (`articles.title`)
-- Slug (`articles.slug`)
-- Thumbnail (`articles.thumbnail`)
-- Konten (`articles.content`)
-- Kategori (`articles.category`)
-- Penulis (`articles.author_id`)
-- Tanggal publikasi (`articles.published_at`)
-- Status (`articles.status` — DRAFT/PUBLISHED)
-- Tags (`articles.tags`)
-
-Dengan begitu sistem tidak perlu membuat fitur khusus untuk setiap jenis
-informasi.
-
----
-
-## 42. Pengumuman
-
-Admin/Mentor dapat membuat pengumuman (`announcements`).
-
-Contoh:
-
-> Assignment Meeting 04 sudah dibuka.
-
-Pengguna menerima pengumuman di dasbor.
-
-Kolom `target_role` menentukan siapa saja yang dapat melihat pengumuman
-tersebut (array dari `user_role`).
-
----
-
-## 43. Notifikasi
-
-Notifikasi dikirim melalui **email**.
-
-Pemicu notifikasi:
-
-- Assignment baru
-- Deadline assignment
-- Permintaan revisi assignment oleh Mentor
-- Assignment selesai dinilai
-- Sertifikat eligible
-- Penilaian sertifikat selesai
-- Sertifikat diklaim
-- Penukaran merchandise
-- Pengumuman baru
-
-> **Status: TERBATAS** — satu-satunya email yang berjalan adalah
-> pemulihan kata sandi (Supabase Auth → SMTP Resend, pengirim
-> `TahuNgoding <noreply@tahungoding.id>`, kuota aplikasi 3x/24 jam
-> per email). Tier gratis Resend (±100/hari, 3000/bulan) cukup untuk
-> kebutuhan ini. Seluruh notifikasi lain (tugas, sertifikat,
-> merchandise, pengumuman) DITUNDA dan tetap via in-app
-> (`announcements` + `notification_reads`).
->
-> Foto pengirim (logo di inbox Gmail): DITUNDA. Pengirim non-Google
-> via SMTP hanya tampil inisial; logo resmi butuh BIMI (DMARC ketat +
-> sertifikat VMC ± $650/tahun) — belum sepadan untuk saat ini.
-
-Notifikasi in-app dikelompokkan per jenis (pengumuman, poin, tugas,
-sertifikat) dengan ikon Bel seragam; poin manual/kepanitiaan memakai
-ikon koin. Lonceng dan menu menampilkan angka belum dibaca; yang sudah
-dibaca hanya diturunkan opasitasnya.
-
----
-
-## 44. PWA
-
-LMS dirancang sebagai **Progressive Web App**.
-
-Target UX:
-
-> Website tetapi terasa seperti aplikasi mobile.
-
-Persyaratan:
-
-- Responsive
-- Mobile-first
-- Installable
-- Web App Manifest (`app/manifest.ts`)
-- Service Worker (`src/app/sw.ts` diserve via `src/app/serwist/[path]` memakai `@serwist/turbopack`)
-- App icon
-- Splash/loading
-- Offline cache untuk konten statis
-- Navigasi mobile
-
-### Navigasi Mobile
+### Status penukaran
 
 ```text
-Beranda
-Belajar
-Tugas
-Poin
-Lainnya
+pending  →  fulfilled
+    ↓
+rejected
 ```
 
-### Navigasi Desktop
+| Status      | Makna                                                |
+| ----------- | ---------------------------------------------------- |
+| `pending`   | Menunggu diproses admin (mis. preparing di kasir).   |
+| `fulfilled` | Promo sudah diberikan/dipakai.                       |
+| `rejected`  | Ditolak admin; poin dan stok promo **dikembalikan**. |
 
-```text
-Sidebar
-├── Beranda
-├── Belajar
-├── Tugas
-├── Absensi
-├── Poin
-├── Papan Peringkat
-├── Sertifikat
-├── Merchandise
-├── Notifikasi
-└── Kumpulan Artikel
-```
+### Aturan refund
+
+- Penolakan menulis transaksi poin balik (`earn`) dan mengembalikan stok
+  promo, dalam satu transaksi yang sama dengan perubahan status.
+- Status penukaran hanya boleh diubah **satu kali**. Percobaan kedua
+  ditolak `CONFLICT` agar tidak menggandakan refund.
 
 ---
 
-## 45. Prinsip UX
+## 20. Riwayat Penukaran
 
-LMS harus meminimalkan cognitive load.
-
-Pengguna setelah masuk harus langsung tahu:
-
-1. Saya belajar apa?
-2. Progress saya berapa?
-3. Tugas apa yang harus dikerjakan?
-4. Poin saya berapa?
-5. Apa yang harus saya lakukan untuk mendapatkan sertifikat?
-
-Dasbor harus menjawab lima pertanyaan tersebut.
+Pelanggan melihat riwayat penukarannya sendiri: nama promo, biaya poin,
+status, dan waktu. Admin melihat seluruh riwayat di `/admin/redemptions`
+lengkap dengan aksi terima atau tolak.
 
 ---
 
-## 46. Contoh Ekonomi Poin
+## 21. Leaderboard
 
-Sebagai baseline awal (konfigurasi aktif):
-
-| Aktivitas             | Contoh Poin |
-| --------------------- | ----------: |
-| Penyelesaian material |         +10 |
-| Kehadiran             |         +25 |
-| Assignment            |    +100–250 |
-| Kepanitiaan           |     +50–250 |
-| Pencapaian            |     +50–250 |
-
-Misalnya terdapat 10 meeting:
+Leaderboard memakai saldo poin sebagai dasar peringkat.
 
 ```text
-Material
-10 × 10 = 100
+Papan Peringkat
 
-Kehadiran
-10 × 25 = 250
-
-Assignment
-10 × 100 = 1000
-
-----------------
-Normal Total
-1.350 poin
+1  Aisyah      350 poin
+2  Bagas       240 poin
+3  Candra      180 poin
 ```
 
-Misalnya:
+### Aturan
 
-```text
-Sertifikat Regular = 1000 (potong)
-Sertifikat Gold = 2000 (gratis, syarat saldo)
-```
-
-maka pengguna yang mencapai 1.350 dapat:
-
-```text
-1.350
--1000 Sertifikat Regular
-──────
-350 sisa
-```
-
-**Angka ini merupakan baseline awal, bukan hardcode.**
+- Hanya pelanggan dengan saldo poin positif yang masuk peringkat.
+- Maksimal 10 peringkat tampil untuk pelanggan, 20 untuk admin.
+- Pelanggan yang sedang membuka halaman diberi penanda "(anda)".
+- Peringkat dihitung langsung dari ledger (tanpa tabel saldo terpisah),
+  sehingga selalu konsisten dengan riwayat poin.
 
 ---
 
-## 47. Arsitektur Database
+## 22. Konfigurasi Leaderboard
 
-Entitas inti sesuai `supabase/schema.sql`:
+Admin dapat menyembunyikan papan peringkat, misalnya saat sedang ada
+event internal. Pengaturan disimpan pada tabel `cafe_settings`
+(key-value).
+
+```text
+leaderboard_visible = true | false
+```
+
+Ketika disembunyikan:
+
+- Halaman `/leaderboard` pelanggan menampilkan pesan "Papan peringkat sedang
+  disembunyikan", bukan daftar peringkat.
+- Halaman admin tetap menampilkan peringkat (kebutuhan operasional).
+
+---
+
+## 23. Modul Artikel
+
+Modul informasi adalah CMS sederhana untuk cafe.
+
+| Kolom          | Isi                                                     |
+| -------------- | ------------------------------------------------------- |
+| `title`        | Judul artikel.                                          |
+| `slug`         | URL unik, dibuat otomatis dari judul.                   |
+| `content`      | Isi artikel (teks).                                     |
+| `category`     | `PROMO`, `TIPS`, `CERITA`, atau `INFO`.                 |
+| `status`       | `draft` atau `published`.                               |
+| `published_at` | Waktu tayang (diisi otomatis saat pertama kali tayang). |
+| `author_id`    | Admin yang menulis.                                     |
+
+### Aturan
+
+- Slug dibuat otomatis dan dijamin unik: bila slug dasar terpakai,
+  sistem menambahkan angka (`-2`, `-3`, …).
+- Artikel berstatus `draft` tidak tampil untuk pelanggan.
+- Pelanggan membaca daftar artikel di `/articles` dan detailnya di
+  `/articles/[slug]`.
+- Artikel disimpan oleh admin di `/admin/articles`.
+
+---
+
+## 24. Pengumuman
+
+Admin dapat mengirim pengumuman singkat ke aplikasi.
+
+| Kolom         | Isi                                      |
+| ------------- | ---------------------------------------- |
+| `title`       | Judul pengumuman.                        |
+| `body`        | Isi pengumuman.                          |
+| `target_role` | `all`, `admin`, atau `customer`.         |
+| `is_active`   | Pengumuman masih ditayangkan atau tidak. |
+
+Pengumuman dengan sasaran `all` tampil untuk semua pengguna; pengumuman
+khusus hanya tampil untuk sasarannya. Admin dapat menyunting pengumuman
+yang sudah dikirim (termasuk menonaktifkannya).
+
+---
+
+## 25. Notifikasi In-App
+
+Notifikasi dikirim di dalam aplikasi, tanpa email.
+
+```text
+Lonceng  [3]
+```
+
+### Aturan
+
+- Lonceng di beranda menampilkan jumlah pengumuman **belum dibaca**.
+- Halaman `/notifications` menampilkan daftar pengumuman; pengumuman yang
+  belum dibaca diberi penekanan visual (bukan hanya warna — ada ikon dan
+  teks status).
+- Pelanggan dapat menandai satu pengumuman atau menandai semua sebagai
+  dibaca.
+- Penandaan baca disimpan pada tabel `announcement_reads`
+  (`announcement_id`, `user_id`, `read_at`).
+
+> **Status: EMAIL DITUNDA** — tidak ada layanan email yang dipakai.
+> Seluruh notifikasi/ed tetap berada di dalam aplikasi.
+
+---
+
+## 26. Audit Log
+
+Aktivitas mutasi data dicatat pada tabel `audit_logs`.
+
+```text
+actor_id, actor_name, action, entity_type, entity_id, detail, created_at
+```
+
+Pencatatan dilakukan lewat helper `logAudit` di `src/lib/audit.ts`.
+**Kegagalan pencatatan tidak pernah menggagalkan aksi utama** — error hanya
+masuk ke log aplikasi.
+
+### Aktivitas yang dicatat
+
+```text
+order.status_updated
+order.manual_created
+customer.created
+menu.item_saved
+menu.availability_toggled
+table.saved
+booking.status_updated
+points.adjusted
+points.rule_updated
+promo.saved
+promo.redeemed
+promo.redemption_status_updated
+announcement.saved
+article.saved
+leaderboard.toggled
+```
+
+### Aturan
+
+- Setiap entri menyimpan **nama pelaku**, bukan hanya UUID, agar riwayat
+  tetap terbaca setelah akun dihapus.
+- Admin dapat menyaring catatan berdasarkan jenis aktivitas
+  (`/admin/audit?action=...`).
+- Catatan bersifat append-only: perubahan data tidak pernah menghapus
+  riwayat.
+
+---
+
+## 27. PWA
+
+Aplikasi dirancang sebagai **Progressive Web App**.
+
+Persyaratan yang dipenuhi:
+
+- Responsive dan mobile-first.
+- Installable: `public/manifest.json` dengan ikon 192, 512, dan maskable.
+- Service worker: `public/sw.js` (strategi network-first untuk navigasi,
+  cache-first untuk `/_next/static` dan `/icons`).
+- Halaman offline: `/offline` dipakai sebagai fallback saat jaringan gagal.
+- Ikon aplikasi: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
+  `apple-touch-icon.png`, dan `favicon.ico`.
+- Pendaftaran service worker dilakukan pada root layout lewat komponen
+  client `ServiceWorkerRegister`.
+
+Ikon aplikasi dibuat oleh generator sendiri
+(`scripts/generate-app-icons.mjs`) tanpa dependency tambahan: PNG ditulis
+manual memakai `zlib` bawaan Node.js.
+
+> **Catatan:** push notification belum diimplementasikan. Service worker
+> saat ini hanya menangani cache aset dan fallback offline.
+
+---
+
+## 28. Prinsip UX
+
+Pemakai baru harus langsung tahu:
+
+1. Pesanan saya di mana?
+2. Saya pelanggan setia dengan berapa stamp?
+3. Saya punya berapa poin?
+4. Ada promo apa yang bisa ditukar?
+5. Ada pengumuman baru?
+
+Prinsip tambahan:
+
+- Admin bekerja dari desktop dengan tangan di keyboard; pelanggan bekerja
+  dari ponsel dengan satu tangan. Keduanya tidak boleh berbagi komponen
+  dengan interaksi berbeda.
+- Setiap status memiliki ikon **dan** teks, tidak pernah warna saja.
+- Aksi yang merusak (menolak, membatalkan) selalu menjelaskan akibatnya.
+
+---
+
+## 29. Arsitektur Database
+
+Basis data: PostgreSQL, diakses dengan driver `pg` dan SQL mentah (tanpa
+ORM). Skema penuh ada di `database/schema.sql`; perubahan skema memakai
+migrasi bernomor di `database/migrations/`.
 
 ```text
 users
-divisions
-learning_periods
+auth_sessions
+rate_limits
+
+menu_categories
+menu_items
+menu_item_options
+
+cafe_tables
+orders
+order_items
+bookings
+
 point_rules
-
-courses
-meetings
-materials
-material_progress
-
-assignments
-submissions
-
-attendance_records
-
 point_transactions
 
-committee_activities
-committee_participations
-
-assessments
-certificates
-certificate_templates
-
-merchandise
+promos
 redemptions
 
-articles
 announcements
-notification_reads
+announcement_reads
+
+articles
+cafe_settings
 
 audit_logs
 ```
 
-Entitas tambahan untuk fitur mendatang (rencana):
+### Aturan skema
 
-```text
-certificate_requirements
-notifications
-```
-
-````
-
----
-
-## 48. ERD Tingkat Tinggi
-
-```text
-LEARNING PERIOD
-       │
-       ├──────────── DIVISION
-       │                  │
-       │                  └── COURSE
-       │                        │
-       │                        └── MEETING
-       │                              ├── MATERIAL
-       │                              └── ASSIGNMENT
-       │
-       └── USERS
-             │
-             ├── MATERIAL PROGRESS
-             ├── SUBMISSIONS
-             ├── ATTENDANCE
-             ├── POINT TRANSACTIONS
-             ├── ASSESSMENT
-             ├── CERTIFICATE
-             └── REDEMPTION
-````
+- Primary key memakai UUID dengan default `gen_random_uuid()`.
+- Waktu memakai `TIMESTAMPTZ` dengan default `NOW()`.
+- Relasi foreign key selalu memakai `ON DELETE` yang eksplisit (`CASCADE`,
+  `SET NULL`, atau `RESTRICT`).
+- Checker constraint dipakai untuk nilai enum agar data di luar daftar
+  tidak mungkin masuk.
+- Index dibuat untuk kolom yang dipakai `WHERE`/`ORDER BY` utama.
 
 ---
 
-## 49. Arsitektur Transaksi Poin
+## 30. ERD Tingkat Tinggi
 
 ```text
-                    POINT RULE
-                        │
-             ┌──────────┼───────────┐
-             ↓          ↓           ↓
-         Material   Kehadiran   Assignment
-             │          │           │
-             └──────────┼───────────┘
-                        ↓
-                POINT TRANSACTION
-                        │
-                        ↓
-                   USER BALANCE
-                   /          \
-                  ↓            ↓
-            Sertifikat    Merchandise
+USERS
+  ├── ORDERS ────── ORDER_ITEMS ────── MENU_ITEMS ── MENU_CATEGORIES
+  │      │                                 │
+  │      └── POINT_TRANSACTIONS           MENU_ITEM_OPTIONS
+  │
+  ├── BOOKINGS ───── CAFE_TABLES
+  │
+  ├── POINT_TRANSACTIONS ──── POINT_RULES
+  │        │
+  │        ├── PROMOS ────── REDEMPTIONS
+  │
+  ├── ANNOUNCEMENTS ──── ANNOUNCEMENT_READS
+  │
+  └── AUDIT_LOGS
+
+ARTICLES
+CAFE_SETTINGS
 ```
 
 ---
 
-## 50. Persyaratan Keamanan
+## 31. Arsitektur Transaksi Poin
 
-Karena menggunakan Supabase, permission **tidak boleh hanya dilakukan
-di frontend**.
+```text
+                  POINT_RULES
+                       │
+          ┌────────────┼────────────┐
+          ↓            ↓            ↓
+   order_completed  stamp_full   adjust (manual)
+          │            │            │
+          └────────────┼────────────┘
+                       ↓
+                POINT_TRANSACTIONS
+                       │
+                       ↓
+                  USER BALANCE
+                  /          \
+                 ↓            ↓
+              PROMO        LEADERBOARD
+```
+
+---
+
+## 32. Persyaratan Keamanan
+
+Otorisasi **tidak boleh hanya dilakukan di frontend**.
 
 Frontend:
 
@@ -1791,209 +906,76 @@ Hide button
 
 bukan keamanan.
 
-Backend/database tetap harus melakukan:
+Backend:
 
 ```text
-Authorization
+Authorization (requireRole)
 +
-RLS
+Server-side validation (validators)
 +
-Server validation
+Parameterized SQL (prepared statement)
 ```
 
-Contoh:
+Contoh: pelanggan mencoba menukar promo yang tidak dimilikinya dengan
+membuat `promoId` sendiri tetap ditolak, karena Server Action selalu
+memvalidasi ulang dan mengunci baris promo di dalam transaksi.
 
-Pengguna mencoba submit assignment Backend melalui API secara manual.
+### Lapis keamanan lain
 
-Sistem harus tetap menolak karena:
-
-```text
-user.division_id != assignment.division_id
-```
+- Password dihash (bcrypt), tidak pernah disimpan sebagai teks biasa.
+- Pesan galat ke klien memakai katalog pesan (`src/helpers/messages.ts`);
+  pesan internal database tidak pernah diteruskan ke klien.
+- Input divalidasi di server melalui validator per domain
+  (`src/validators/`).
+- Query memakai prepared statement dengan parameter (`$1`, `$2`, …); nilai
+  dinamis yang tidak boleh jadi parameter dijaga dengan `::uuid`/`::varchar`
+  agar tipe parameter tetap konsisten.
+- Rate limit percobaan masuk berbasis database.
+- Cookie sesi `httpOnly` dan `sameSite=lax`; token di luar masa berlaku
+  ditolak.
 
 ---
 
-## 51. Row Level Security Supabase
+## 33. Penyimpanan Berkas dan Gambar
 
-Contoh aturan:
+| Jenis                | Layanan                           | Akses               |
+| -------------------- | --------------------------------- | ------------------- |
+| Gambar menu, artikel | Cloudinary (`res.cloudinary.com`) | URL publik langsung |
 
-### Pengguna
-
-Dapat membaca:
-
-```text
-own profile
-own progress
-own submission
-own points
-own attendance
-own certificate
-```
-
-### Mentor
-
-Dapat mengelola:
-
-```text
-assigned divisions
-```
-
-### Admin
-
-```text
-Full access
-```
-
-RLS menjadi lapisan keamanan utama bersama server-side authorization.
-
-> **Syarat:** GRANT tabel ke `anon`/`authenticated`/`service_role`
-> wajib ada (`schema.sql` bagian 13). Tanpa grant, semua baca
-> via API gagal `permission denied` walau policy benar. GRANT hanya
-> membuka pintu; yang membatasi baris tetap policy. Aturan tetap:
-> setiap tabel baru WAJIB aktif RLS + policy (GRANT tidak mewariskan
-> RLS). Audit berkala — harus 0 baris:
->
-> ```sql
-> SELECT tablename FROM pg_tables
-> WHERE schemaname = 'public'
-> AND tablename NOT IN (
->   SELECT tablename FROM pg_policies WHERE schemaname = 'public'
-> );
-> ```
-
-> **Catatan:** policy `dev_all_*` (`USING (true)`) sudah diganti policy
-> berbasis peran di `supabase/schema.sql` bagian 12. Prinsipnya:
-> pengguna membaca/menulis baris miliknya, mentor mengelola divisi yang
-> ditugaskan (validasi di Server Action), admin akses penuh, dan tulis
-> sensitif (poin, audit) hanya lewat function `SECURITY DEFINER`.
-
-Selain itu, seluruh Pesan galat ke klien memakai katalog
-(`errorMessages`/`successMessages`): penolakan RLS dipetakan ke
-akses-ditolak, baca database yang gagal ditolak fail-closed (bukan
-disamarkan jadi tak-ada), dan pesan internal database/autentikasi
-tak pernah diteruskan ke klien.
+Gambar diunggah ke Cloudinary, lalu hanya URL-nya yang disimpan di
+database. Tidak ada penyimpanan dokumen privat pada versi ini.
 
 ---
 
-## 52. Penyimpanan Berkas (Cloudinary + Backblaze B2)
-
-Gambar dan dokumen memakai layanan berbeda:
-
-| Jenis             | Layanan                                    | Akses                               |
-| ----------------- | ------------------------------------------ | ----------------------------------- |
-| Gambar, thumbnail | Cloudinary (`lms-tahungoding/`)            | URL publik langsung                 |
-| Dokumen PDF/tugas | Backblaze B2 privat (bucket `tahungoding`) | Wajib lewat proxy `GET /api/files/` |
-
-Cloudinary digunakan untuk:
-
-- Gambar materi (`IMAGE`)
-- Thumbnail artikel dan merchandise
-- Aset sertifikat
-- Foto profil
-
-Backblaze B2 (via `@aws-sdk/client-s3`, S3-compatible) digunakan untuk:
-
-- PDF materi (`materials`)
-- Berkas jawaban tugas (`submissions`)
-
-Server aplikasi tidak digunakan sebagai permanent file storage.
-
-Konfigurasi gambar berada di `src/lib/cloudinary.ts`.
-Konfigurasi dokumen berada di `src/lib/b2.ts`.
-
-### 52a. Aturan Unggah Dokumen
-
-- Validasi magic bytes (`%PDF-`, OLE, ZIP) lewat `src/helpers/fileValidation.ts`,
-  bukan klaim MIME/ekstensi dari klien.
-- Batas ukuran mengikuti `FILE_RULES` di `src/helpers/constants.ts`.
-- Isi dialirkan (streaming) ke B2 dengan panjang terisi agar memori tetap
-  datar; berkas tak pernah dimuat utuh ke memori server.
-- Nama objek hex ID baris (`lms-tahungoding/<folder>/<hex>.<ext>`),
-  nama asli disimpan di kolom `file_name` untuk header unduhan.
-- DB gagal setelah unggah = objek yang baru naik ikut dibersihkan (anti yatim).
-
-### 52b. Aturan Unduh Dokumen (Proxy Backend)
-
-Frontend tak menyimpan kredensial atau URL B2. Akses berkas hanya lewat:
+## 34. Arsitektur Hosting
 
 ```text
-GET /api/files/materials/[id]
-GET /api/files/submissions/[id]
+KlikKafe
+   │
+   ├── Vercel (Next.js)
+   │      ├── Server Actions + Route Handlers
+   │      └── Static assets (public/)
+   │
+   ├── PostgreSQL (Supabase / managed)
+   │      └── migrasi + seed lewat scripts/migrate.mjs
+   │
+   └── Cloudinary
+          └── gambar menu dan artikel
 ```
 
-- Wajib sesi (401); materi wajib se-divisi (`requireMeetingAccess`), jawaban
-  wajib milik sendiri atau staf se-divisi (403 bila melanggar).
-- Stream B2 diteruskan langsung ke respons: `Content-Type` sesuai isi,
-  `Content-Disposition: inline` + nama asli, `Content-Length` bila ada,
-  `Cache-Control: private, max-age=3600`.
-- Baris tak ada / kunci tak valid / objek hilang di B2 = 404;
-  B2 gagal = 502 tanpa pesan internal ke klien.
-- UI hanya placeholder (ikon + nama + tombol Lihat, tanpa preview/prefetch
-  di `SecureFileCard`); aliran terjadi setelah diklik.
-- Satu kunci satu versi aktif (Lifecycle B2 "hanya versi terakhir").
+Tidak perlu backend terpisah. Seluruh mutasi berjalan lewat Server Action
+di dalam aplikasi Next.js.
 
 ---
 
-## 53. Arsitektur Video
-
-```text
-YouTube
-     │
-     └── Embed
-
-Google Drive
-     │
-     └── Embed
-
-LMS
- │
- └── Video metadata
-```
-
-LMS hanya menyimpan metadata/link video pada tabel `materials` melalui
-kolom `video_platform` dan `link_url`.
-
----
-
-## 54. Arsitektur Hosting
-
-```text
-tahungoding.id
-      │
-  Server A
-      │
-Existing System
-
-
-lms.tahungoding.id
-      │
-     DNS
-      │
-    Vercel
-      │
-   Next.js
-      │
-      ├── Supabase ───────── Database
-      │
-      ├── Cloudinary ─────── Gambar
-      │
-      ├── Backblaze B2 ───── Dokumen privat (via proxy /api/files)
-      │
-      └── YouTube / Drive ── Video (embed)
-```
-
-Tidak perlu membeli domain baru.
-
----
-
-## 55. Rekomendasi Tech Stack
+## 35. Rekomendasi Tech Stack
 
 ### Frontend
 
 - Next.js (App Router)
 - TypeScript
 - Tailwind CSS
-- PWA (`@serwist/turbopack` + `SerwistProvider`)
+- PWA (manifest statis + service worker sendiri)
 
 ### Backend
 
@@ -2003,28 +985,15 @@ Next.js server-side:
 - Server Actions
 - Server-side authorization
 
-Tidak perlu membuat Express backend terpisah untuk MVP.
-
 ### Database
 
-- Supabase PostgreSQL
-- Supabase Auth
-- Supabase RLS
-- Supabase Realtime (jika diperlukan)
+- PostgreSQL
+- Driver `pg` dengan query parameter
+- Migrasi SQL bernomor + seed idempoten
 
-### Storage
+### Penyimpanan
 
-- Cloudinary (gambar, thumbnail, foto profil)
-- Backblaze B2 + `@aws-sdk/client-s3` (dokumen privat via proxy backend)
-
-### Video
-
-- YouTube
-- Google Drive
-
-### PDF Generation
-
-- `@react-pdf/renderer`
+- Cloudinary (gambar)
 
 ### Hosting
 
@@ -2032,314 +1001,262 @@ Tidak perlu membuat Express backend terpisah untuk MVP.
 
 ---
 
-## 56. Non-Functional Requirements
+## 36. Non-Functional Requirements
 
 ### Performa
 
 Target:
 
-- Fast initial load
-- Optimized images
-- Pagination
-- Lazy loading
-- Caching
-- Database indexes
+- Muat awal cepat pada jaringan seluler.
+- Gambar terkompresi dan dimuat sesuai ukuran.
+- Pagination pada daftar admin (pelanggan, pesanan, transaksi poin).
+- Lazy loading gambar.
+- Index database pada kolom pencarian dan urutan.
 
 ### Skalabilitas
 
-Arsitektur dirancang agar dapat berkembang dari:
-
 ```text
-100 users
-↓
-500 users
-↓
-1.000+ users
+1 cafe
+  ↓
+beberapa cabang
 ```
 
-Angka tersebut adalah **target pengujian/perencanaan**, bukan jaminan
-kapasitas provider.
+Angka tersebut adalah **target perencanaan**, bukan jaminan kapasitas.
 
 ### Keamanan
 
-- RLS
-- Role-based authorization
-- Server-side validation
-- Input validation
-- File validation
-- Rate limiting
-- Audit log
-- Secure authentication
+- Otorisasi berbasis peran di server.
+- Validasi input di server.
+- Parameterized SQL.
+- Rate limit.
+- Audit log.
+- Sesi berbasis JWT dengan cookie aman.
 
 ### Pengujian Otomatis
 
-**Status: DITUNDA** — belum ada rangkaian uji otomatis dan tidak menjadi
-syarat rilis. Verifikasi saat ini: `npx tsc --noEmit`, `npm run lint`,
-`npm run build`, dan uji manual per alur.
+> **Status: DITUNDA** — belum ada rangkaian uji otomatis dan tidak menjadi
+> syarat rilis. Verifikasi saat ini: `npx tsc --noEmit`, `npx eslint .`,
+> `npx prettier --check`, `npm run build`, dan uji manual per alur
+> (HTTP-level).
 
 ---
 
-## 57. Audit Log
-
-Aktivitas penting dicatat pada tabel `audit_logs` via helper
-`logAudit` (gagal catat tak menggagalkan aksi utama). Aktivitas
-admin sendiri tidak dicatat.
-
-Tercatat saat ini (aktivitas pribadi admin tidak dicatat):
+## 37. Struktur Kode
 
 ```text
-MASUK (semua peran kecuali ADMIN)
-KELUAR (semua peran kecuali ADMIN)
-ABSEN + TERIMA_POIN kehadiran
-KUMPUL_TUGAS
-TERIMA_POIN materi dan tugas
-POIN_MANUAL (beserta penerima; wajib tercatat sebagai akuntabilitas)
-KLAIM_SERTIFIKAT Regular dan Gold
-TUKAR_MERCHANDISE (berbayar, hanya peran anggota/pengurus;
-  gratis Gold dicatat terpisah)
+src/
+├── app/
+│   ├── (auth)/          halaman masuk admin & pelanggan
+│   ├── (customer)/      area pelanggan (mobile)
+│   ├── (business)/      area admin (desktop) + _actions, _queries
+│   ├── offline/         fallback offline
+│   └── layout.tsx       root layout (metadata PWA, service worker)
+├── @types/              tipe domain per fitur
+├── components/
+│   ├── element/         ikon, Toast, Modal
+│   └── ui/              komponen UI dasar
+├── config/              env sisi server dan klien
+├── helpers/             action result, pesan, format, logger
+├── hooks/               hook client (toast, dsb.)
+├── lib/                 pg, session, jwt, points, promos, audit, settings
+├── stores/              state client
+├── styles/              token desain + Tailwind
+└── validators/          validasi input per domain
 ```
 
-Data:
+Konvensi penting:
 
-```text
-actor (user_id)
-action
-detail
-timestamp (created_at)
-```
-
-Ini sangat penting karena LMS memiliki sistem poin dan sertifikat.
+- Pembacaan data (query) berada di folder `_queries/`, hanya-baca.
+- Mutasi berada di folder `_actions/` (Server Action) atau `src/lib/` bila
+  berupa logika domain yang dipakai bersama.
+- SQL mentah memakai prepared statement.
 
 ---
 
-## 58. Ringkasan Business Rules
+## 38. Ringkasan Business Rules
 
-| Aturan                      | Perilaku                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| Divisi pengguna             | 1 divisi aktif, tidak bisa pindah setelah ONGOING                                |
-| Material divisi lain        | Read-only                                                                        |
-| Assignment divisi lain      | Tidak dapat diakses                                                              |
-| Divisi mentor               | Satu divisi per mentor, admin global                                             |
-| Divisi mentor lain          | Read-only                                                                        |
-| Visibilitas leaderboard     | Saklar admin, mati = hidden anggota, kunci ONGOING                               |
-| Material                    | Semua wajib, tidak ada opsional                                                  |
-| Poin material               | Sekali per meeting, semua material complete                                      |
-| Poin assignment             | Setelah GRADED                                                                   |
-| Kehadiran                   | LMS + Pemindaian Mentor (QR Code)                                                |
-| Kehadiran ganda             | Tidak diizinkan                                                                  |
-| QR Code pengguna            | Unik per pengguna, di-generate saat registrasi                                   |
-| Poin manual                 | Hanya Admin                                                                      |
-| Aturan poin                 | Dinamis                                                                          |
-| Aturan poin setelah ONGOING | Dikunci                                                                          |
-| Sertifikat                  | Multi-condition, satu per tier per periode (Regular/Gold)                        |
-| PDF sertifikat              | Di-generate on-demand saat klaim                                                 |
-| Penilaian sertifikat        | Mentor (rata-rata lima aspek)                                                    |
-| Klaim sertifikat            | Regular mengurangi 1000, Gold gratis                                             |
-| Verifikasi sertifikat       | Publik tanpa login, cocok penuh + pesan seragam + rate limit                     |
-| Sisa poin                   | Dapat digunakan untuk merchandise (sisa min 1000)                                |
-| Merchandise                 | Auto-approved, syarat lulus assessment                                           |
-| Merchandise nonaktif-ikut   | Tanpa assessment dan tanpa sisa minimal                                          |
-| Leaderboard                 | Aktif + periode ONGOING, auto-refresh                                            |
-| Leaderboard lintas divisi   | Dapat dilihat                                                                    |
-| Pengaturan leaderboard      | Dikunci setelah pembelajaran dimulai                                             |
-| Perubahan divisi pengguna   | Dikunci setelah pembelajaran dimulai                                             |
-| Peran pengurus              | Tanpa hak kelola; ikut/nonaktif via joins_learning                               |
-| Dasbor pengurus             | Ikut = penuh; tak-ikut = poin + merchandise + pengumuman                         |
-| Menu pengurus tak-ikut      | Tanpa Belajar, Tugas, Absensi, Papan Peringkat                                   |
-| Riwayat sertifikat          | Tab koleksi terbit; tak-ikut tanpa riwayat = keadaan kosong                      |
-| Ikatan akun belajar         | Periode aktif wajib semua; divisi wajib kecuali pengurus tak-ikut pembelajaran   |
-| Impor massal                | Maks 200 baris, all-or-nothing, divisi kosong = pengurus tak-ikut pembelajaran   |
-| Dokumen                     | B2 privat, wajib lewat proxy, placeholder tanpa preview, nama objek hex ID baris |
-| Nama berkas                 | Nama asli tersimpan di `file_name` untuk header unduhan                          |
-| Versi berkas                | Satu kunci satu versi aktif (Lifecycle B2); DB gagal = objek ikut dibersihkan    |
-| Pesan galat                 | Katalog pesan; tolak RLS = akses-ditolak; pesan internal tak diteruskan          |
-| Notifikasi                  | Email (rencana)                                                                  |
+| Aturan           | Perilaku                                                                      |
+| ---------------- | ----------------------------------------------------------------------------- |
+| Peran            | Dua peran: `admin` dan `customer`.                                            |
+| Area admin       | Hanya `admin`; pelanggan dialihkan ke halaman masuk.                          |
+| Akun pelanggan   | Dibuat admin; tanpa pendaftaran mandiri.                                      |
+| Sesi             | JWT HS256 pada cookie `httpOnly`, berlaku 1 jam.                              |
+| Rate limit masuk | 20/ip/menit dan 5/identifier/menit (admin), 20/ip dan 5/nomor HP (pelanggan). |
+| Harga pesanan    | Dihitung ulang dari database saat pesanan dibuat.                             |
+| Nomor pesanan    | `ORD-YYYYMMDD-XXXX`, unik.                                                    |
+| Status pesanan   | `pending` → `preparing` → `ready` → `completed` (+`cancelled`).               |
+| Pembayaran       | Hanya status Menunggu/Lunas; integrasi pembayaran di luar cakupan.            |
+| Stamp            | Bertambah saat pesanan pelanggan `completed`; goal 10.                        |
+| Poin             | Disimpan di ledger; saldo = `SUM(point_transactions.points)`.                 |
+| Poin otomatis    | Diberikan di dalam transaksi status `completed`.                              |
+| Aturan poin      | Dinamis di `point_rules`; nonaktif berarti 0 poin.                            |
+| Poin manual      | Hanya admin; wajib alasan; tercatat di audit log.                             |
+| Tukar promo      | Satu transaksi: cek saldo, cek stok, kunci promo, kurangi stok.               |
+| Status penukaran | Hanya boleh diubah satu kali; penolakan mengembalikan poin+stok.              |
+| Leaderboard      | Berbasis saldo poin; dapat disembunyikan admin.                               |
+| Artikel          | Slug unik otomatis; hanya `published` yang tampil.                            |
+| Pengumuman       | Sasaran `all`/`admin`/`customer`; penanda baca per pengguna.                  |
+| Audit log        | Semua mutasi utama tercatat; gagal catat tak menggagalkan aksi.               |
+| PWA              | Manifest + service worker + halaman offline.                                  |
+| Pesan galat      | Katalog pesan; pesan internal tak pernah diteruskan.                          |
 
 ---
 
-## 59. Ruang Lingkup MVP
+## 39. Ruang Lingkup
 
-Untuk pengembangan awal, tidak semua fitur perlu dibuat sekaligus.
+### Fase 1 — Foundation
 
-### Phase 1 — Foundation
+- Autentikasi admin dan pelanggan, manajemen sesi, rate limit.
+- Peran dan guard akses.
+- Profil pelanggan.
+- Katalog menu, item, dan opsi.
+- Pesanan (dine-in/take away), status pesanan, pembayaran manual.
+- Pesanan manual walk-in.
+- Booking meja dan manajemen meja.
+- Kartu stamp.
 
-- Autentikasi
-- Sistem peran
-- Profil pengguna
-- Periode pembelajaran
-- Divisi
-- Penugasan mentor
+### Fase 2 — Loyalitas Poin
 
-### Phase 2 — Learning
+- Tabel `point_rules` dan `point_transactions`.
+- Saldo poin dari ledger.
+- Poin otomatis saat pesanan selesai, bonus stamp penuh.
+- Poin manual oleh admin, perubahan aturan poin.
+- Halaman `/points` (pelanggan) dan `/admin/points`.
 
-- Course
-- Meeting
-- Material
-- Material progress
-- Video YouTube/Drive
-- Assignment
-- Submission
-- Penilaian
+### Fase 3 — Promo, Peringkat, dan Konten
 
-### Phase 3 — Attendance & Points
+- Promo, stok, biaya poin.
+- Penukaran promo oleh pelanggan, pemrosesan oleh admin, refund saat
+  ditolak.
+- Papan peringkat pelanggan + saklar tampil/sembunyi admin.
+- Pengumuman, notifikasi in-app (lonceng + tandai baca).
+- Artikel (daftar, detail, pengelolaan admin).
 
-- Kehadiran LMS
-- Pemindaian Mentor
-- Aturan poin
-- Transaksi poin
-- Riwayat poin
-- Leaderboard
+### Fase 4 — Audit Log dan PWA
 
-### Phase 4 — Certificate
+- Tabel `audit_logs`, helper `logAudit`, pencatatan pada mutasi utama.
+- Halaman `/admin/audit` dengan penyaring jenis aktivitas.
+- Manifest PWA, service worker, halaman offline, ikon aplikasi.
 
-- Persyaratan sertifikat
-- Penilaian mentor
-- Perhitungan kelayakan
-- Klaim sertifikat
-- Pengurangan poin
-- Verifikasi
+### Di luar cakupan (rencana)
 
-### Phase 5 — Reward
-
-- Merchandise
-- Stok
-- Penukaran
-- Fulfillment
-
-### Phase 6 — Content
-
-- Artikel
-- Internship
-- Tips & Tricks
-- Pengumuman
-- Notifikasi
-
-### Phase 7 — PWA & Optimization
-
-- PWA
-- Offline cache
-- Push notification
-- Performance optimization
-- Security hardening
-- Load testing
+- Laporan dan analitik penjualan, ekspor data.
+- Integrasi pembayaran (QRIS dinamis, e-wallet).
+- Notifikasi email dan push notification.
+- Level member/bertingkat (tier benefit).
+- Multi cabang dan multi admin.
+- Aplikasi native Android/iOS.
 
 ---
 
-## 60. Definition of Done
+## 40. Definition of Done
 
 Fitur dianggap selesai apabila:
 
-### Pengguna
+### Pelanggan
 
-- Dapat masuk
-- Dapat melihat divisi aktif
-- Dapat belajar
-- Dapat menyelesaikan material
-- Dapat mengerjakan assignment
-- Dapat submit dan revisi
-- Dapat melihat feedback
-- Dapat melihat kehadiran
-- Dapat melihat poin
-- Dapat melihat leaderboard
-- Dapat klaim sertifikat jika eligible
-- Dapat menukar merchandise
-
-### Mentor
-
-- Dapat mengelola divisi yang ditugaskan
-- Dapat membuat meeting
-- Dapat mengunggah material
-- Dapat membuat assignment
-- Dapat menilai
-- Dapat mengelola kehadiran
-- Dapat memberikan/menentukan poin sesuai konfigurasi
-- Dapat melakukan penilaian sertifikat
+- Dapat masuk dan keluar.
+- Dapat melihat beranda dengan kartu stamp, saldo poin, dan pesanan
+  terakhir.
+- Dapat melihat menu dan ketersediaan item.
+- Dapat membuat pesanan dine-in maupun take away.
+- Dapat melihat status pesanan dan pesan ulang.
+- Dapat memesan meja dan melihat status booking.
+- Dapat melihat riwayat poin.
+- Dapat menukar promo dan melihat riwayat penukaran.
+- Dapat melihat papan peringkat, artikel, dan pengumuman.
+- Dapat menandai pengumuman sudah dibaca.
 
 ### Admin
 
-- Full management
-- Dapat mengatur periode pembelajaran
-- Dapat mengatur aturan poin
-- Dapat mengatur persyaratan sertifikat
-- Dapat mengatur leaderboard
-- Dapat mengelola mentor
-- Dapat mengelola merchandise
-- Dapat melihat audit log
+- Dapat masuk dari desktop.
+- Dapat melihat dasbor ringkasan.
+- Dapat mengubah status pesanan dan menandai lunas.
+- Dapat membuat pesanan manual untuk walk-in.
+- Dapat membuat, mengubah, dan menonaktifkan pelanggan.
+- Dapat mengelola menu, item, opsi, dan ketersediaan.
+- Mengelola meja dan kapasitas.
+- Dapat mengelola booking.
+- Dapat mengatur aturan poin dan mengirim poin manual.
+- Dapat membuat promo dan memproses penukaran.
+- Dapat mengelola pengumuman dan artikel.
+- Dapat menyalakan/mematikan papan peringkat.
+- Dapat melihat audit log.
+
+### Kualitas
+
+- `tsc`, `eslint`, `prettier`, dan `build` bersih.
+- Tidak ada `alert`/`confirm`; konfirmasi memakai modal.
+- Ikon diambil dari `src/components/element/Icons.tsx`.
+- SQL memakai prepared statement.
+- Aktivitas mutasi tercatat pada audit log.
 
 ---
 
-## 61. Metrik Keberhasilan
+## 41. Metrik Keberhasilan
 
-Setelah LMS digunakan, keberhasilan dapat diukur melalui:
+### Transaksi
 
-### Pembelajaran
+- Jumlah pesanan per hari.
+- Rasio pesanan walk-in manual terhadap pesanan pelanggan.
+- Jumlah booking dan tingkat kegagalan booking.
 
-- Persentase anggota yang menyelesaikan material
-- Persentase penyelesaian assignment
-- Tingkat pengumpulan assignment
-- Tingkat penyelesaian pembelajaran
+### Loyalitas
 
-### Engagement
+- Jumlah pelanggan aktif (login dalam 30 hari terakhir).
+- Rata-rata poin per pelanggan.
+- Rasio pelanggan yang menukar promo.
+- Jumlah penukaran yang ditolak (indeks promo yang tidak realistis).
 
-- Pengguna aktif
-- Pengguna aktif mingguan
-- Aktivitas perolehan poin
-- Keterlibatan leaderboard
+### Konten
 
-### Sertifikat
-
-- Tingkat kelayakan sertifikat
-- Tingkat klaim sertifikat
+- Jumlah artikel tayang.
+- Jumlah pengumuman per bulan.
+- Jumlah pesan belum dibaca.
 
 ### Operasional
 
-- Waktu Mentor melakukan penilaian
-- Waktu Admin mengelola data
-- Jumlah error kehadiran
-- Jumlah transaksi poin duplikat
+- Waktu admin memproses satu pesanan.
+- Jumlah galat pada alur mutasi.
+- Jumlah transaksi poin ganda (harus nol).
 
 ---
 
-## 62. Visi Produk
+## 42. Visi Produk
 
-LMS ini sebaiknya tidak diposisikan hanya sebagai:
+KlikKafe sebaiknya tidak diposisikan hanya sebagai:
 
-> **"Website untuk belajar TahuNgoding."**
+> **"Aplikasi pesan kopi."**
 
 Tetapi sebagai:
 
-> **"Digital learning ecosystem TahuNgoding."**
+> **"Sistem operasional dan loyalitas cafe."**
 
 Struktur yang dibangun sudah memungkinkan berkembang ke:
 
 ```text
-                    TAHUNGODING LMS
-                          │
-        ┌─────────────────┼─────────────────┐
-        ↓                 ↓                 ↓
-    Learning          Community          Career
-        │                 │                 │
-   Course/Materi      Leaderboard       Internship
-    Assignment        Achievement       Opportunity
-      Mentor            Point              Tips
-        │                 │                 │
-        └─────────────────┼─────────────────┘
-                          ↓
-                     Certificate
-                          │
-                          ↓
-                     Marketplace
-                    / Merchandise
+                    KLIKKAFE
+                        │
+          ┌─────────────┼─────────────┐
+          ↓             ↓             ↓
+      Operations     Loyalty        Growth
+          │             │             │
+      Order/POS     Point/Stamp   Article
+      Booking       Promo        Pengumuman
+      Table/Menu    Leaderboard  PWA/Offline
+          │             │             │
+          └─────────────┼─────────────┘
+                        ↓
+                   Cafe Network
+                (multi-cabang, dsb.)
 ```
 
-Dengan pendekatan ini, **sistem poin, periode pembelajaran,
-peran/permission, dan persyaratan sertifikat sebaiknya sejak awal dibuat
-configurable**, bukan hardcoded. Hal ini akan membuat LMS jauh lebih
-mudah digunakan kembali untuk periode **2027/2028, 2028/2029**, bahkan
-jika suatu saat TahuNgoding ingin membuka platform ini untuk organisasi
-atau komunitas lain.
+Dengan pendekatan ini, **nilai poin, aturan promo, dan konten
+pengumuman sebaiknya sejak awal dibuat configurable**, bukan hardcoded.
+Hal ini membuat aplikasi mudah dikembangkan ke multi-cabang, ke menu
+musim, maupun ke program kemitraan, tanpa mengubah arsitektur inti.
 
 ---
 
 Terakhir diperbarui: 2026
-Berlaku untuk: LMS TahuNgoding v1.0+
+Berlaku untuk: KlikKafe v1.0+
