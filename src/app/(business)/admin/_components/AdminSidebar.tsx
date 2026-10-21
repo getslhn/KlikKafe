@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import adminSignOutAction from '@/app/(auth)/_actions/adminSignOut';
+
 import {
   HomeIcon,
   UsersIcon,
@@ -10,6 +12,8 @@ import {
   CoffeeIcon,
   CalendarIcon,
   PlusIcon,
+  MenuIcon,
+  LogoutIcon,
 } from '@/components/element/Icons';
 
 import { cn } from '@/helpers/utils';
@@ -22,6 +26,7 @@ const navItems = [
   { href: '/admin/manual-orders', label: 'Pesanan Manual', icon: PlusIcon },
   { href: '/admin/customers', label: 'Pelanggan', icon: UsersIcon },
   { href: '/admin/bookings', label: 'Booking', icon: CalendarIcon },
+  { href: '/admin/menu', label: 'Menu', icon: MenuIcon },
   { href: '/admin/tables', label: 'Meja', icon: TableIcon },
 ] as const;
 
@@ -67,8 +72,22 @@ const AdminSidebar = (): ReactElement => {
       </nav>
 
       {/* Footer */}
-      <div className="border-border border-t p-4">
+      <div className="border-border space-y-3 border-t p-4">
         <p className="text-muted text-center text-xs font-medium">KlikKafe Admin v1.0</p>
+
+        <form
+          action={async (): Promise<void> => {
+            await adminSignOutAction();
+          }}
+        >
+          <button
+            type="submit"
+            className="rounded-button border-border text-muted hover:bg-foreground/5 hover:text-foreground flex w-full items-center justify-center gap-2 border px-3 py-2 text-sm font-medium transition-colors"
+          >
+            <LogoutIcon className="h-4 w-4" aria-hidden="true" />
+            Keluar
+          </button>
+        </form>
       </div>
     </aside>
   );
