@@ -22,15 +22,17 @@ export const addPointTransaction = async (
     points: number;
     description: string;
     orderId?: string | null;
+    promoId?: string | null;
+    redemptionId?: string | null;
     createdBy?: string | null;
   },
 ): Promise<void> => {
   await client.query(
     `
     INSERT INTO point_transactions (
-      user_id, type, points, description, order_id, created_by
+      user_id, type, points, description, order_id, promo_id, redemption_id, created_by
     )
-    VALUES ($1, $2, $3, $4, $5, $6)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     `,
     [
       params.userId,
@@ -38,6 +40,8 @@ export const addPointTransaction = async (
       params.points,
       params.description,
       params.orderId ?? null,
+      params.promoId ?? null,
+      params.redemptionId ?? null,
       params.createdBy ?? null,
     ],
   );
