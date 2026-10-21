@@ -19,6 +19,7 @@ import {
   CheckIcon,
   BellIcon,
   InfoIcon,
+  ListIcon,
 } from '@/components/element/Icons';
 
 import { cn } from '@/helpers/utils';
@@ -41,6 +42,7 @@ const navItems = [
   { href: '/admin/announcements', label: 'Pengumuman', icon: BellIcon, exact: false },
   { href: '/admin/articles', label: 'Artikel', icon: InfoIcon, exact: false },
   { href: '/admin/leaderboard', label: 'Peringkat', icon: UsersIcon, exact: false },
+  { href: '/admin/audit', label: 'Audit Log', icon: ListIcon, exact: false },
 ] as const;
 
 /**

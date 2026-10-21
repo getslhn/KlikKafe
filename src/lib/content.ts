@@ -29,6 +29,30 @@ export const ARTICLE_STATUS_LABELS: Record<ArticleStatus, string> = {
 };
 
 /**
+ * Label tampilan untuk kode aktivitas pada audit log.
+ *
+ * Key memakai kode aktivitas yang sama dengan `AUDIT_ACTIONS` di
+ * `@/lib/audit`. Kode yang belum terdaftar ditampilkan apa adanya.
+ */
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  'order.status_updated': 'Status pesanan diubah',
+  'order.manual_created': 'Pesanan manual dibuat',
+  'customer.created': 'Pelanggan baru dibuat',
+  'menu.item_saved': 'Item menu disimpan',
+  'menu.availability_toggled': 'Ketersediaan menu diubah',
+  'table.saved': 'Meja disimpan',
+  'booking.status_updated': 'Status booking diubah',
+  'points.adjusted': 'Poin pelanggan disesuaikan',
+  'points.rule_updated': 'Aturan poin diperbarui',
+  'promo.saved': 'Promo disimpan',
+  'promo.redeemed': 'Promo ditukar pelanggan',
+  'promo.redemption_status_updated': 'Status penukaran diubah',
+  'announcement.saved': 'Pengumuman disimpan',
+  'article.saved': 'Artikel disimpan',
+  'leaderboard.toggled': 'Papan peringkat diubah',
+};
+
+/**
  * Membuat slug artikel dari judulnya.
  *
  * @param title - judul artikel.
