@@ -182,12 +182,7 @@ Pemecahan berkas mengikuti `STRUCTURE.md`:
     isOutOfStock: boolean;
   };
 
-  const ProductCard = ({
-    id,
-    name,
-    price,
-    isOutOfStock,
-  }: ProductCardProps): React.JSX.Element => {
+  const ProductCard = ({ id, name, price, isOutOfStock }: ProductCardProps): React.JSX.Element => {
     /* ... */
   };
 
@@ -248,25 +243,25 @@ sesuai. Ringkas:
 - Struktur minimal form:
 
   ```tsx
-  "use client";
+  'use client';
 
-  import { useActionState } from "react";
+  import { useActionState } from 'react';
 
-  import createProductAction from "@/app/(role)/products/_actions/createProduct";
-  import useActionToast from "@/hooks/useActionToast";
+  import createProductAction from '@/app/(role)/products/_actions/createProduct';
+  import useActionToast from '@/hooks/useActionToast';
 
-  import type { ActionResult } from "@/@types/globals";
-  import type { ProductData } from "@/@types/product";
+  import type { ActionResult } from '@/@types/globals';
+  import type { ProductData } from '@/@types/product';
 
   type ProductFormProps = {
     onCreated?: () => void;
   };
 
   const ProductForm = ({ onCreated }: ProductFormProps): React.JSX.Element => {
-    const [state, formAction, pending] = useActionState<
-      ActionResult<ProductData> | null,
-      FormData
-    >(createProductAction, null);
+    const [state, formAction, pending] = useActionState<ActionResult<ProductData> | null, FormData>(
+      createProductAction,
+      null,
+    );
 
     // Satu tempat pemanggilan: hook ini sudah men-toast setiap hasil
     // baru; memanggilnya di dua tempat akan menghasilkan toast ganda.
@@ -275,13 +270,11 @@ sesuai. Ringkas:
     return (
       <form action={formAction}>
         {/* field: name, price, dst. — label, id, aria-describedby untuk pesan */}
-        {state?.status === "error" && state.fieldErrors?.["name"] ? (
-          <p className="text-sm font-medium text-danger">
-            {state.fieldErrors["name"]}
-          </p>
+        {state?.status === 'error' && state.fieldErrors?.['name'] ? (
+          <p className="text-danger text-sm font-medium">{state.fieldErrors['name']}</p>
         ) : null}
         <button type="submit" disabled={pending} aria-busy={pending}>
-          {pending ? "Menyimpan…" : "Simpan"}
+          {pending ? 'Menyimpan…' : 'Simpan'}
         </button>
       </form>
     );
@@ -355,21 +348,21 @@ Ikuti pola yang sudah ada di repo:
   (Bagian 6.4) yang sudah memetakan `ActionResult` ke toast:
 
   ```tsx
-  import useToast from "@/hooks/useToast";
+  import useToast from '@/hooks/useToast';
 
   const pushToast = useToast((s) => s.pushToast);
 
   const onSubmit = async (formData: FormData): Promise<void> => {
     const result = await someAction(formData);
-    if (result.status === "success") {
+    if (result.status === 'success') {
       pushToast({
-        type: "success",
+        type: 'success',
         title: result.title,
         description: result.message,
       });
     } else {
       pushToast({
-        type: "error",
+        type: 'error',
         title: result.title,
         description: result.message,
       });
@@ -380,17 +373,17 @@ Ikuti pola yang sudah ada di repo:
 - Konfirmasi destruktif:
 
   ```tsx
-  import useModal from "@/hooks/useModal";
+  import useModal from '@/hooks/useModal';
 
   const openModal = useModal((s) => s.openModal);
 
   const confirmDelete = (): void => {
     openModal({
-      variant: "danger",
-      title: "Hapus produk?",
-      description: "Tindakan ini tidak bisa dibatalkan.",
-      confirmText: "Hapus",
-      cancelText: "Batal",
+      variant: 'danger',
+      title: 'Hapus produk?',
+      description: 'Tindakan ini tidak bisa dibatalkan.',
+      confirmText: 'Hapus',
+      cancelText: 'Batal',
       handleConfirm: async (): Promise<void> => {
         await deleteAction(id);
       },
@@ -442,10 +435,10 @@ Aturan template:
 **Store toast** — `stores/useToastStore.ts`:
 
 ```ts
-import { create } from "zustand";
+import { create } from 'zustand';
 
 /** Jenis notifikasi yang menentukan ikon dan aksen. */
-export type ToastType = "success" | "info" | "error";
+export type ToastType = 'success' | 'info' | 'error';
 
 /** Satu notifikasi yang tampil di layar. */
 export interface ToastItem {
@@ -462,7 +455,7 @@ interface ToastData {
 
 /** Aksi untuk mengelola antrean notifikasi. */
 interface ToastAction {
-  pushToast: (toast: Omit<ToastItem, "id">) => void;
+  pushToast: (toast: Omit<ToastItem, 'id'>) => void;
   dismissToast: (id: number) => void;
   clearToasts: () => void;
 }
@@ -477,30 +470,20 @@ const MAX_TOASTS = 3;
 let toastId = 0;
 
 /** Penyimpanan global antrean notifikasi. */
-const useToastStore = create<ToastState>()(
-  (set): ToastState => ({
-    toasts: [],
-    pushToast: (toast: Omit<ToastItem, "id">): void =>
-      // Menambah entri baru lalu memangkas antrean agar tampilan tetap ringkas.
-      set(
-        (state: ToastState): ToastData => ({
-          toasts: [...state.toasts, { ...toast, id: ++toastId }].slice(
-            -MAX_TOASTS,
-          ),
-        }),
-      ),
-    dismissToast: (id: number): void =>
-      // Menyaring keluar entri yang ditutup agar tidak tampil kembali.
-      set(
-        (state: ToastState): ToastData => ({
-          toasts: state.toasts.filter(
-            (item: ToastItem): boolean => item.id !== id,
-          ),
-        }),
-      ),
-    clearToasts: (): void => set({ toasts: [] }),
-  }),
-);
+const useToastStore = create<ToastState>()((set): ToastState => ({
+  toasts: [],
+  pushToast: (toast: Omit<ToastItem, 'id'>): void =>
+    // Menambah entri baru lalu memangkas antrean agar tampilan tetap ringkas.
+    set((state: ToastState): ToastData => ({
+      toasts: [...state.toasts, { ...toast, id: ++toastId }].slice(-MAX_TOASTS),
+    })),
+  dismissToast: (id: number): void =>
+    // Menyaring keluar entri yang ditutup agar tidak tampil kembali.
+    set((state: ToastState): ToastData => ({
+      toasts: state.toasts.filter((item: ToastItem): boolean => item.id !== id),
+    })),
+  clearToasts: (): void => set({ toasts: [] }),
+}));
 
 export default useToastStore;
 ```
@@ -508,10 +491,10 @@ export default useToastStore;
 **Store modal** — `stores/useModalStore.ts`:
 
 ```ts
-import { create } from "zustand";
+import { create } from 'zustand';
 
 /** Varian modal yang menentukan ikon dan warna aksen. */
-export type ModalVariant = "info" | "danger";
+export type ModalVariant = 'info' | 'danger';
 
 /** Opsi wajib saat membuka modal konfirmasi. */
 type ModalOption = {
@@ -562,17 +545,14 @@ const defaultState: ModalData = {
 };
 
 /** Penyimpanan global status modal konfirmasi. */
-const useModalStore = create<ModalState>()(
-  (set): ModalState => ({
-    ...defaultState,
-    setLoading: (value: boolean): void => set({ isLoading: value }),
-    // Mengisi ulang dari status awal agar sisa opsi modal sebelumnya tidak terbawa.
-    openModal: (option: ModalOption): void =>
-      set({ ...defaultState, ...option, isOpen: true }),
-    // Menutup tampilan tanpa menghapus isi agar transisi keluar tetap utuh.
-    closeModal: (): void => set({ isOpen: false }),
-  }),
-);
+const useModalStore = create<ModalState>()((set): ModalState => ({
+  ...defaultState,
+  setLoading: (value: boolean): void => set({ isLoading: value }),
+  // Mengisi ulang dari status awal agar sisa opsi modal sebelumnya tidak terbawa.
+  openModal: (option: ModalOption): void => set({ ...defaultState, ...option, isOpen: true }),
+  // Menutup tampilan tanpa menghapus isi agar transisi keluar tetap utuh.
+  closeModal: (): void => set({ isOpen: false }),
+}));
 
 export default useModalStore;
 ```
@@ -583,11 +563,11 @@ Overload tanpa selector mengembalikan seluruh state; dengan selector
 mengembalikan bagian yang dipilih:
 
 ```ts
-import { useStore } from "zustand";
+import { useStore } from 'zustand';
 
-import useToastStore from "@/stores/useToastStore";
+import useToastStore from '@/stores/useToastStore';
 
-import type { ToastState } from "@/stores/useToastStore";
+import type { ToastState } from '@/stores/useToastStore';
 
 /**
  * Mengambil seluruh status notifikasi.
@@ -606,8 +586,7 @@ function useToast<T>(selector: (state: ToastState) => T): T;
  * @returns seluruh status atau bagian status yang dipilih.
  */
 function useToast<T>(
-  selector: (state: ToastState) => T = (state: ToastState): T =>
-    state as unknown as T,
+  selector: (state: ToastState) => T = (state: ToastState): T => state as unknown as T,
 ): ToastState | T {
   return useStore(useToastStore, selector);
 }
@@ -621,18 +600,16 @@ export default useToast;
 
 ```ts
 // helpers/toast.ts
-import type { ActionResult } from "@/@types/globals";
-import type { ToastItem } from "@/stores/useToastStore";
+import type { ActionResult } from '@/@types/globals';
+import type { ToastItem } from '@/stores/useToastStore';
 
 /**
  * Memetakan hasil Server Action ke payload toast.
  * @param result - hasil aksi.
  * @returns payload untuk `pushToast`.
  */
-export const toToast = (
-  result: ActionResult<unknown>,
-): Omit<ToastItem, "id"> => ({
-  type: result.status === "success" ? "success" : "error",
+export const toToast = (result: ActionResult<unknown>): Omit<ToastItem, 'id'> => ({
+  type: result.status === 'success' ? 'success' : 'error',
   title: result.title,
   description: result.message,
 });
@@ -640,13 +617,13 @@ export const toToast = (
 
 ```ts
 // hooks/useActionToast.ts
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
-import { toToast } from "@/helpers/toast";
-import useToast from "@/hooks/useToast";
+import { toToast } from '@/helpers/toast';
+import useToast from '@/hooks/useToast';
 
-import type { ActionResult } from "@/@types/globals";
-import type { ToastState } from "@/stores/useToastStore";
+import type { ActionResult } from '@/@types/globals';
+import type { ToastState } from '@/stores/useToastStore';
 
 /**
  * Menampilkan toast setiap kali hasil Server Action berubah. Kegagalan
@@ -660,13 +637,11 @@ import type { ToastState } from "@/stores/useToastStore";
  * @returns tidak ada.
  */
 const useActionToast = (result: ActionResult<unknown> | null): void => {
-  const pushToast = useToast(
-    (state: ToastState): ToastState["pushToast"] => state.pushToast,
-  );
+  const pushToast = useToast((state: ToastState): ToastState['pushToast'] => state.pushToast);
 
   useEffect((): void => {
     if (!result) return;
-    if (result.status === "error" && result.fieldErrors) return;
+    if (result.status === 'error' && result.fieldErrors) return;
 
     pushToast(toToast(result));
   }, [result, pushToast]);
@@ -681,35 +656,28 @@ Berkas ini mengekspor **dua** hal (`ToastViewport` dan `ToastCard`
 internal), jadi memakai **named export** sesuai `STRUCTURE.md`:
 
 ```tsx
-"use client";
+'use client';
 
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
-import { useEffect } from "react";
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { useEffect } from 'react';
 
-import { cn } from "@/helpers/utils";
-import useToast from "@/hooks/useToast";
+import { cn } from '@/helpers/utils';
+import useToast from '@/hooks/useToast';
 
-import type { ToastItem, ToastState, ToastType } from "@/stores/useToastStore";
+import type { ToastItem, ToastState, ToastType } from '@/stores/useToastStore';
 
 /** Ikon per jenis notifikasi. */
 const TOAST_ICON: Record<ToastType, React.JSX.Element> = {
-  success: (
-    <CheckCircle2
-      aria-hidden="true"
-      className="text-primary h-5 w-5 shrink-0"
-    />
-  ),
+  success: <CheckCircle2 aria-hidden="true" className="text-primary h-5 w-5 shrink-0" />,
   info: <Info aria-hidden="true" className="text-primary h-5 w-5 shrink-0" />,
-  error: (
-    <AlertCircle aria-hidden="true" className="text-danger h-5 w-5 shrink-0" />
-  ),
+  error: <AlertCircle aria-hidden="true" className="text-danger h-5 w-5 shrink-0" />,
 };
 
 /** Aksen sisi kartu per jenis notifikasi; jenis juga dibedakan lewat ikon. */
 const TOAST_ACCENT: Record<ToastType, string> = {
-  success: "border-l-primary",
-  info: "border-l-primary",
-  error: "border-l-danger",
+  success: 'border-l-primary',
+  info: 'border-l-primary',
+  error: 'border-l-danger',
 };
 
 /** Durasi tampil sebelum tertutup otomatis (DESIGN.md §12: ~4–5 detik). */
@@ -726,25 +694,22 @@ type ToastCardProps = {
  */
 const ToastCard = ({ toast }: ToastCardProps): React.JSX.Element => {
   const dismissToast = useToast(
-    (state: ToastState): ToastState["dismissToast"] => state.dismissToast,
+    (state: ToastState): ToastState['dismissToast'] => state.dismissToast,
   );
 
   // Menjadwalkan penutupan otomatis agar kartu tidak menumpuk di layar.
   useEffect((): (() => void) => {
-    const timer = setTimeout(
-      (): void => dismissToast(toast.id),
-      TOAST_DURATION_MS,
-    );
+    const timer = setTimeout((): void => dismissToast(toast.id), TOAST_DURATION_MS);
 
     return (): void => clearTimeout(timer);
   }, [toast.id, dismissToast]);
 
   return (
     <div
-      role={toast.type === "error" ? "alert" : "status"}
+      role={toast.type === 'error' ? 'alert' : 'status'}
       className={cn(
-        "animate-slide-up motion-reduce:animate-none",
-        "pointer-events-auto flex w-full items-start gap-3 rounded-card border border-l-4 border-surface/10 bg-foreground/95 p-3.5 text-surface shadow-card backdrop-blur-sm",
+        'animate-slide-up motion-reduce:animate-none',
+        'rounded-card border-surface/10 bg-foreground/95 text-surface shadow-card pointer-events-auto flex w-full items-start gap-3 border border-l-4 p-3.5 backdrop-blur-sm',
         TOAST_ACCENT[toast.type],
       )}
     >
@@ -752,15 +717,13 @@ const ToastCard = ({ toast }: ToastCardProps): React.JSX.Element => {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{toast.title}</p>
         {toast.description ? (
-          <p className="mt-0.5 text-xs font-medium text-surface/70">
-            {toast.description}
-          </p>
+          <p className="text-surface/70 mt-0.5 text-xs font-medium">{toast.description}</p>
         ) : null}
       </div>
       <button
         type="button"
         onClick={(): void => dismissToast(toast.id)}
-        className="rounded-button p-1 text-surface/60 transition-colors hover:bg-surface/10 hover:text-surface focus-visible:outline-2 focus-visible:outline-surface"
+        className="rounded-button text-surface/60 hover:bg-surface/10 hover:text-surface focus-visible:outline-surface p-1 transition-colors focus-visible:outline-2"
         aria-label="Tutup notifikasi"
       >
         <X aria-hidden="true" className="h-4 w-4" />
@@ -781,11 +744,9 @@ export const ToastViewport = (): React.JSX.Element | null => {
   // Bawah-tengah di seluler, kanan-atas di layar lebar.
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-70 mx-auto flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 sm:inset-x-auto sm:top-6 sm:right-6 sm:bottom-auto sm:mx-0 sm:w-96">
-      {toasts.map(
-        (toast: ToastItem): React.JSX.Element => (
-          <ToastCard key={toast.id} toast={toast} />
-        ),
-      )}
+      {toasts.map((toast: ToastItem): React.JSX.Element => (
+        <ToastCard key={toast.id} toast={toast} />
+      ))}
     </div>
   );
 };
@@ -798,20 +759,14 @@ atau saat Batal; selama konfirmasi berjalan tombol dan penutupan
 terkunci:
 
 ```tsx
-"use client";
+'use client';
 
-import {
-  Description,
-  Dialog,
-  DialogBackdrop,
-  DialogPanel,
-  DialogTitle,
-} from "@headlessui/react";
+import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 
-import { cn } from "@/helpers/utils";
-import useModal from "@/hooks/useModal";
+import { cn } from '@/helpers/utils';
+import useModal from '@/hooks/useModal';
 
-import type { ModalVariant } from "@/stores/useModalStore";
+import type { ModalVariant } from '@/stores/useModalStore';
 
 type VariantStyle = {
   icon: React.JSX.Element;
@@ -841,10 +796,9 @@ const VARIANT_STYLES: Record<ModalVariant, VariantStyle> = {
         <line x1="12" y1="8" x2="12.01" y2="8" />
       </svg>
     ),
-    iconBg: "bg-accent/10",
-    accentBorder: "border-primary",
-    confirmButton:
-      "bg-accent text-surface hover:bg-accent/90 focus-visible:ring-primary",
+    iconBg: 'bg-accent/10',
+    accentBorder: 'border-primary',
+    confirmButton: 'bg-accent text-surface hover:bg-accent/90 focus-visible:ring-primary',
   },
   danger: {
     icon: (
@@ -866,18 +820,17 @@ const VARIANT_STYLES: Record<ModalVariant, VariantStyle> = {
         <circle cx="12" cy="16.5" r="1" className="fill-danger" />
       </svg>
     ),
-    iconBg: "bg-danger/10",
-    accentBorder: "border-danger",
-    confirmButton:
-      "bg-danger text-surface hover:bg-danger/90 focus-visible:ring-danger",
+    iconBg: 'bg-danger/10',
+    accentBorder: 'border-danger',
+    confirmButton: 'bg-danger text-surface hover:bg-danger/90 focus-visible:ring-danger',
   },
 };
 
 const BUTTON_BASE =
-  "font-button min-h-11 cursor-pointer rounded-pill px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
+  'font-button min-h-11 cursor-pointer rounded-pill px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50';
 
 const CANCEL_BUTTON =
-  "border border-border bg-surface text-foreground hover:bg-foreground/5 focus-visible:ring-foreground/40";
+  'border border-border bg-surface text-foreground hover:bg-foreground/5 focus-visible:ring-foreground/40';
 
 /**
  * Modal konfirmasi global. Dipasang sekali di root layout; dibuka lewat
@@ -901,7 +854,7 @@ const Modal = (): React.JSX.Element => {
     closeModal,
   } = useModal();
 
-  const styles = VARIANT_STYLES[variant ?? "info"];
+  const styles = VARIANT_STYLES[variant ?? 'info'];
 
   /**
    * Menjalankan konfirmasi dengan penanda memuat, lalu menutup modal.
@@ -942,21 +895,16 @@ const Modal = (): React.JSX.Element => {
   };
 
   return (
-    <Dialog
-      open={isOpen}
-      onClose={onCancelClick}
-      transition
-      className="relative z-50"
-    >
+    <Dialog open={isOpen} onClose={onCancelClick} transition className="relative z-50">
       <DialogBackdrop
         transition
-        className="fixed inset-0 bg-backdrop backdrop-blur-xs transition-opacity duration-200 ease-out data-closed:opacity-0 motion-reduce:transition-none"
+        className="bg-backdrop fixed inset-0 backdrop-blur-xs transition-opacity duration-200 ease-out data-closed:opacity-0 motion-reduce:transition-none"
       />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <DialogPanel
           transition
           className={cn(
-            "relative w-full max-w-md rounded-modal border-t-4 bg-surface shadow-modal transition duration-200 ease-out data-closed:scale-95 data-closed:opacity-0 motion-reduce:transition-none",
+            'rounded-modal bg-surface shadow-modal relative w-full max-w-md border-t-4 transition duration-200 ease-out data-closed:scale-95 data-closed:opacity-0 motion-reduce:transition-none',
             styles.accentBorder,
           )}
         >
@@ -964,17 +912,17 @@ const Modal = (): React.JSX.Element => {
             <div className="flex items-start gap-4">
               <div
                 className={cn(
-                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-full",
+                  'flex h-12 w-12 shrink-0 items-center justify-center rounded-full',
                   styles.iconBg,
                 )}
               >
                 {styles.icon}
               </div>
               <div className="min-w-0 flex-1">
-                <DialogTitle className="font-header text-lg font-bold text-foreground/90">
+                <DialogTitle className="font-header text-foreground/90 text-lg font-bold">
                   {title}
                 </DialogTitle>
-                <Description className="font-body mt-2 text-sm leading-relaxed font-medium text-foreground/85">
+                <Description className="font-body text-foreground/85 mt-2 text-sm leading-relaxed font-medium">
                   {description}
                 </Description>
               </div>
@@ -986,7 +934,7 @@ const Modal = (): React.JSX.Element => {
                 disabled={isLoading}
                 className={cn(BUTTON_BASE, CANCEL_BUTTON)}
               >
-                {cancelText ?? "Batal"}
+                {cancelText ?? 'Batal'}
               </button>
               <button
                 type="button"
@@ -995,7 +943,7 @@ const Modal = (): React.JSX.Element => {
                 aria-busy={isLoading}
                 className={cn(BUTTON_BASE, styles.confirmButton)}
               >
-                {isLoading ? "Memproses…" : (confirmText ?? "Konfirmasi")}
+                {isLoading ? 'Memproses…' : (confirmText ?? 'Konfirmasi')}
               </button>
             </div>
           </div>
@@ -1012,8 +960,8 @@ export default Modal;
 merender dua Client Component):
 
 ```tsx
-import Modal from "@/components/ui/Modal";
-import { ToastViewport } from "@/components/ui/Toast";
+import Modal from '@/components/ui/Modal';
+import { ToastViewport } from '@/components/ui/Toast';
 
 // ...di dalam <body>:
 //   {children}
@@ -1143,8 +1091,8 @@ Struktur yang diharapkan (contoh bentuk; nilai menunggu Figma/
 
 ```css
 /* src/styles/global.css */
-@import "tailwindcss";
-@import "./fonts.css";
+@import 'tailwindcss';
+@import './fonts.css';
 
 @theme {
   /* Tipografi — maksimal 2 keluarga font (DESIGN.md §3.1) */
@@ -1258,17 +1206,13 @@ Pemakaian kelas (contoh; nama token menyesuaikan hasil Figma/
 
 ```tsx
 <>
-  <h1 className="font-header text-4xl font-bold tracking-tight text-foreground">
-    Judul Halaman
-  </h1>
+  <h1 className="font-header text-foreground text-4xl font-bold tracking-tight">Judul Halaman</h1>
 
-  <p className="font-body text-base font-medium leading-relaxed text-foreground">
+  <p className="font-body text-foreground text-base leading-relaxed font-medium">
     Isi paragraf body.
   </p>
 
-  <button className="font-button text-sm font-bold tracking-wide">
-    Simpan
-  </button>
+  <button className="font-button text-sm font-bold tracking-wide">Simpan</button>
 </>
 ```
 
@@ -1350,13 +1294,9 @@ Contoh:
 
 ```tsx
 // src/components/element/Icons.tsx
-import type { IconProps } from "@/@types/icon";
+import type { IconProps } from '@/@types/icon';
 
-export const TrashIcon = ({
-  width = 24,
-  height = 24,
-  className,
-}: IconProps): React.JSX.Element => (
+export const TrashIcon = ({ width = 24, height = 24, className }: IconProps): React.JSX.Element => (
   <svg
     aria-hidden="true"
     width={width}
@@ -1380,17 +1320,17 @@ export const TrashIcon = ({
 Pemakaian:
 
 ```tsx
-import { TrashIcon } from "@/components/element/Icons";
+import { TrashIcon } from '@/components/element/Icons';
 
-<TrashIcon className="h-4 w-4 text-danger" />;
+<TrashIcon className="text-danger h-4 w-4" />;
 ```
 
 **Ikon dari library** — impor langsung, jangan dibungkus ulang:
 
 ```tsx
-import { Trash2 } from "lucide-react";
+import { Trash2 } from 'lucide-react';
 
-<Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />;
+<Trash2 className="text-danger h-4 w-4" aria-hidden="true" />;
 ```
 
 Ikon di dalam tombol ikon tetap butuh `aria-label` di `<button>`,
@@ -1424,30 +1364,20 @@ Contoh normalisasi (sebelum → sesudah):
 
 ```tsx
 // SEBELUM — dari file SVG mentah
-import type { JSX } from "react/jsx-runtime";
+import type { JSX } from 'react/jsx-runtime';
 
 type Props = { width: number; height: number; className?: string };
 
-export const DangerIcon = ({
-  width,
-  height,
-  className,
-}: Props): JSX.Element => {
+export const DangerIcon = ({ width, height, className }: Props): JSX.Element => {
   return (
-    <svg
-      width={width}
-      height={height}
-      className={className}
-      fill="none"
-      viewBox="0 0 17 15"
-    >
+    <svg width={width} height={height} className={className} fill="none" viewBox="0 0 17 15">
       <path d="..." fill="#DC2626" />
     </svg>
   );
 };
 
 // SESUDAH — dinormalisasi
-import type { IconProps } from "@/@types/icon";
+import type { IconProps } from '@/@types/icon';
 
 export const DangerIcon = ({
   width = 24,
