@@ -37,15 +37,6 @@ export const env = {
 
   /** Durasi sesi dalam detik (1 jam). */
   sessionMaxAge: 60 * 60,
-
-  /** Panjang kode OTP. */
-  otpLength: 6,
-
-  /** Kedaluwarsa OTP dalam menit. */
-  otpExpiryMinutes: 5,
-
-  /** Maksimal percobaan OTP. */
-  otpMaxAttempts: 3,
 } as const;
 
 /** Nama cookie sesi (ekspor terpisah agar mudah diimpor). */

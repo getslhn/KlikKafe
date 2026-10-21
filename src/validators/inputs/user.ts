@@ -51,18 +51,39 @@ export const validatePassword = (value: unknown): string | undefined => {
 };
 
 /**
- * Memeriksa kode OTP (6 digit angka).
+ * Memeriksa identifier login admin (username atau email).
+ *
+ * Nilai yang mengandung `@` dianggap email, selain itu username.
+ * Username hanya boleh huruf, angka, titik, garis bawah, dan strip.
  *
  * @param value - nilai mentah dari client.
  * @returns pesan galat, atau `undefined` bila valid.
  */
-export const validateOtpCode = (value: unknown): string | undefined => {
-  if (typeof value !== 'string') return 'Kode harus berupa angka.';
+export const validateIdentifier = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return 'Username atau email harus berupa teks.';
 
-  const otpLength = 6;
-  if (!/^\d{6}$/.test(value)) {
-    return `Kode verifikasi harus ${otpLength} digit angka.`;
+  const trimmed = value.trim();
+
+  if (trimmed.length === 0) return 'Username atau email wajib diisi.';
+
+  if (trimmed.includes('@')) {
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    if (!email.test(trimmed)) return 'Format email tidak valid (contoh: admin@klikkafe.id).';
+
+    if (trimmed.length > 150) return 'Email maksimal 150 karakter.';
+
+    return undefined;
   }
+
+  const username = /^[a-zA-Z0-9._-]+$/;
+
+  if (!username.test(trimmed)) {
+    return 'Format username tidak valid (huruf, angka, titik, garis bawah, atau strip).';
+  }
+
+  if (trimmed.length < 3) return 'Username minimal 3 karakter.';
+  if (trimmed.length > 50) return 'Username maksimal 50 karakter.';
 
   return undefined;
 };

@@ -1,14 +1,8 @@
 import { AppError } from '@/helpers/appError';
 
-import * as SharedInput from '@/validators/inputs/shared';
 import * as UserInput from '@/validators/inputs/user';
 
-import type {
-  AdminSignInInput,
-  CreateCustomerInput,
-  CustomerOtpRequestInput,
-  CustomerOtpVerifyInput,
-} from '@/@types/user';
+import type { AdminSignInInput, CreateCustomerInput, CustomerSignInInput } from '@/@types/user';
 
 /**
  * Memvalidasi input login admin dan hanya mengambil field yang diizinkan.
@@ -18,6 +12,34 @@ import type {
  * `AppError("VALIDATION")` dengan `fieldErrors` per field.
  */
 export const validateAdminSignIn = (input: unknown): AdminSignInInput => {
+  const source = (typeof input === 'object' && input !== null ? input : {}) as Record<
+    string,
+    unknown
+  >;
+
+  const fieldErrors: Record<string, string> = {};
+  const identifierError = UserInput.validateIdentifier(source['identifier']);
+  const passwordError = UserInput.validatePassword(source['password']);
+
+  if (identifierError) fieldErrors['identifier'] = identifierError;
+  if (passwordError) fieldErrors['password'] = passwordError;
+
+  if (Object.keys(fieldErrors).length > 0) throw new AppError('VALIDATION', fieldErrors);
+
+  return {
+    identifier: String(source['identifier']).trim(),
+    password: String(source['password']),
+  };
+};
+
+/**
+ * Memvalidasi input login pelanggan (nomor HP + password).
+ *
+ * @param input - nilai mentah.
+ * @returns input bersih bertipe `CustomerSignInInput`. Melempar
+ * `AppError("VALIDATION")`.
+ */
+export const validateCustomerSignIn = (input: unknown): CustomerSignInInput => {
   const source = (typeof input === 'object' && input !== null ? input : {}) as Record<
     string,
     unknown
@@ -35,57 +57,6 @@ export const validateAdminSignIn = (input: unknown): AdminSignInInput => {
   return {
     phone: String(source['phone']).trim(),
     password: String(source['password']),
-  };
-};
-
-/**
- * Memvalidasi request OTP pelanggan.
- *
- * @param input - nilai mentah.
- * @returns input bersih. Melempar `AppError("VALIDATION")`.
- */
-export const validateCustomerOtpRequest = (input: unknown): CustomerOtpRequestInput => {
-  const source = (typeof input === 'object' && input !== null ? input : {}) as Record<
-    string,
-    unknown
-  >;
-
-  const fieldErrors: Record<string, string> = {};
-  const phoneError = UserInput.validatePhone(source['phone']);
-
-  if (phoneError) fieldErrors['phone'] = phoneError;
-
-  if (Object.keys(fieldErrors).length > 0) throw new AppError('VALIDATION', fieldErrors);
-
-  return {
-    phone: String(source['phone']).trim(),
-  };
-};
-
-/**
- * Memvalidasi verifikasi OTP pelanggan.
- *
- * @param input - nilai mentah.
- * @returns input bersih. Melempar `AppError("VALIDATION")`.
- */
-export const validateCustomerOtpVerify = (input: unknown): CustomerOtpVerifyInput => {
-  const source = (typeof input === 'object' && input !== null ? input : {}) as Record<
-    string,
-    unknown
-  >;
-
-  const fieldErrors: Record<string, string> = {};
-  const phoneError = UserInput.validatePhone(source['phone']);
-  const codeError = SharedInput.validateOtpCode(source['code']);
-
-  if (phoneError) fieldErrors['phone'] = phoneError;
-  if (codeError) fieldErrors['code'] = codeError;
-
-  if (Object.keys(fieldErrors).length > 0) throw new AppError('VALIDATION', fieldErrors);
-
-  return {
-    phone: String(source['phone']).trim(),
-    code: String(source['code']).trim(),
   };
 };
 
