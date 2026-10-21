@@ -8,21 +8,24 @@ CREATE TABLE users (
     name VARCHAR(100) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'customer')),
+    username VARCHAR(50),
+    email VARCHAR(150),
     stamp_count INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Index for phone lookups (login)
+-- Index for phone lookups (login pelanggan)
 CREATE INDEX idx_users_phone ON users(phone);
 
--- Sessions table for rate limiting and OTP
+-- Identifier unik untuk login admin (username atau email, case-insensitive)
+CREATE UNIQUE INDEX idx_users_username ON users (LOWER(username)) WHERE username IS NOT NULL;
+CREATE UNIQUE INDEX idx_users_email ON users (LOWER(email)) WHERE email IS NOT NULL;
+
+-- Sessions table for tracking last login
 CREATE TABLE auth_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-    otp_code VARCHAR(64),
-    otp_expires_at TIMESTAMPTZ,
-    otp_attempts INTEGER NOT NULL DEFAULT 0,
     last_login_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

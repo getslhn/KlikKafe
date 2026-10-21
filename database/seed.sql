@@ -1,34 +1,44 @@
 -- Seed data untuk pengembangan lokal.
 --
 -- Akun admin bawaan (HAPUS/ganti kredensial sebelum production):
---   Nomor HP : 08123456789
+--   Username : admin
+--   Email    : admin@klikkafe.id
 --   Password : KlikKafe123
 --
 -- Jalankan setelah schema.sql. Perintah ini idempoten.
 
-INSERT INTO users (phone, name, password_hash, role)
+INSERT INTO users (phone, name, password_hash, role, username, email)
 VALUES (
     '08123456789',
     'Admin KlikKafe',
-    '$2b$10$5DzgqmCrCFXLYl8m5IFOw.gBfABD0eQpr6pP1M6AgBKhtIWpyo4i2',
-    'admin'
+    '$2b$10$is6oflDMzJqNkXjr672q4OV2S6rdaJoX8oI4.exxLu.GW4yg4sH6i',
+    'admin',
+    'admin',
+    'admin@klikkafe.id'
 )
 ON CONFLICT (phone) DO UPDATE
 SET name = EXCLUDED.name,
     password_hash = EXCLUDED.password_hash,
     role = EXCLUDED.role,
+    username = EXCLUDED.username,
+    email = EXCLUDED.email,
     updated_at = NOW();
 
--- Akun pelanggan contoh (login lewat OTP).
+-- Akun pelanggan contoh (login dengan nomor HP + password).
+--
+--   Nomor HP : 081298765432
+--   Password : KlikKafe123
+--
 INSERT INTO users (phone, name, password_hash, role)
 VALUES (
     '081298765432',
     'Budi Santoso',
-    '$2b$10$5DzgqmCrCFXLYl8m5IFOw.gBfABD0eQpr6pP1M6AgBKhtIWpyo4i2',
+    '$2b$10$Ak0x9fdpcZJR3sn8Gn//mOW1U5tpTOF0PbEsPdvFoJ1A6mGzc6HzG',
     'customer'
 )
 ON CONFLICT (phone) DO UPDATE
 SET name = EXCLUDED.name,
+    password_hash = EXCLUDED.password_hash,
     updated_at = NOW();
 
 -- Kategori menu
