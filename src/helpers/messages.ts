@@ -19,7 +19,7 @@ export const MESSAGES = {
   },
   INVALID_CREDENTIALS: {
     title: 'Gagal Masuk',
-    description: 'Nomor HP atau password salah.',
+    description: 'Data masuk atau password salah.',
     http: 401,
   },
   FORBIDDEN: {
@@ -61,30 +61,10 @@ export const MESSAGES = {
   },
 
   // Auth - Customer
-  OTP_SENT: {
-    title: 'Kode Terkirim',
-    description: 'Kode verifikasi telah dikirim ke nomor HP Anda.',
-    http: 200,
-  },
-  OTP_VERIFIED: {
+  CUSTOMER_SIGNED_IN: {
     title: 'Berhasil Masuk',
     description: 'Selamat datang di KlikKafe.',
     http: 200,
-  },
-  OTP_INVALID: {
-    title: 'Kode Tidak Valid',
-    description: 'Kode verifikasi salah atau sudah kedaluwarsa.',
-    http: 400,
-  },
-  OTP_EXPIRED: {
-    title: 'Kode Kedaluwarsa',
-    description: 'Kode verifikasi sudah kedaluwarsa. Minta kode baru.',
-    http: 400,
-  },
-  OTP_MAX_ATTEMPTS: {
-    title: 'Terlalu Banyak Percobaan',
-    description: 'Anda telah melebihi batas percobaan. Minta kode baru.',
-    http: 429,
   },
   CUSTOMER_SIGNED_OUT: {
     title: 'Berhasil Keluar',
