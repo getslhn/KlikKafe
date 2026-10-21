@@ -6,6 +6,7 @@ import toggleItemAvailabilityAction from '@/app/(business)/_actions/toggleItemAv
 import upsertMenuItemAction from '@/app/(business)/_actions/upsertMenuItem';
 
 import { CheckIcon, CoffeeIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/element/Icons';
+import Select from '@/components/ui/Select';
 import { formatRupiah } from '@/helpers/format';
 import { cn } from '@/helpers/utils';
 import { toToast } from '@/helpers/toast';
@@ -116,32 +117,17 @@ const AdminMenuClient = ({ items, categories }: AdminMenuClientProps): ReactElem
           <input type="hidden" name="isAvailable" value={String(isAvailable)} />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="menu-category"
-                className="font-body text-foreground mb-2 block text-sm font-medium"
-              >
-                Kategori
-              </label>
-              <select
-                id="menu-category"
-                name="categoryId"
-                value={categoryId}
-                onChange={(event) => setCategoryId(event.target.value)}
-                className="rounded-input border-border bg-surface text-foreground focus:ring-primary/20 w-full border p-3 text-sm focus:ring-2 focus:outline-none"
-              >
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-              {state?.fieldErrors?.['categoryId'] && (
-                <p className="text-danger mt-1 text-xs font-medium">
-                  {state.fieldErrors['categoryId']}
-                </p>
-              )}
-            </div>
+            <Select
+              label="Kategori"
+              name="categoryId"
+              value={categoryId}
+              onChange={(next): void => setCategoryId(next)}
+              error={state?.fieldErrors?.['categoryId']}
+              options={categories.map((category) => ({
+                value: category.id,
+                label: category.name,
+              }))}
+            />
 
             <div>
               <label
