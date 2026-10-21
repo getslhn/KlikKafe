@@ -2,8 +2,36 @@ import { pool } from '@/lib/pg';
 
 import type { UserData } from '@/@types/user';
 
+/** Kolom yang diambil untuk kebutuhan autentikasi. */
+const AUTH_COLUMNS =
+  'id, phone, name, password_hash, role, username, email, stamp_count, created_at, updated_at';
+
 /**
- * Mencari user berdasarkan nomor HP (untuk login/admin).
+ * Mencari user admin berdasarkan username ATAU email.
+ *
+ * Pencocokan bersifat case-insensitive dan hanya berlaku pada akun yang
+ * memiliki username atau email terisi.
+ *
+ * @param identifier - username atau email admin.
+ * @returns user data termasuk password_hash, atau `undefined`.
+ */
+export const findAuthByIdentifier = async (identifier: string): Promise<UserData | undefined> => {
+  const result = await pool.query<UserData>(
+    `
+    SELECT ${AUTH_COLUMNS}
+      FROM users
+     WHERE LOWER(username) = LOWER($1)
+        OR LOWER(email) = LOWER($1)
+     LIMIT 1
+    `,
+    [identifier],
+  );
+
+  return result.rows[0];
+};
+
+/**
+ * Mencari user berdasarkan nomor HP (login pelanggan).
  *
  * @param phone - nomor HP.
  * @returns user data termasuk password_hash, atau `undefined`.
@@ -11,7 +39,7 @@ import type { UserData } from '@/@types/user';
 export const findAuthByPhone = async (phone: string): Promise<UserData | undefined> => {
   const result = await pool.query<UserData>(
     `
-    SELECT id, phone, name, password_hash, role, stamp_count, created_at, updated_at
+    SELECT ${AUTH_COLUMNS}
       FROM users
      WHERE phone = $1
     `,
@@ -30,7 +58,7 @@ export const findAuthByPhone = async (phone: string): Promise<UserData | undefin
 export const findById = async (id: string): Promise<UserData | undefined> => {
   const result = await pool.query<UserData>(
     `
-    SELECT id, phone, name, password_hash, role, stamp_count, created_at, updated_at
+    SELECT ${AUTH_COLUMNS}
       FROM users
      WHERE id = $1
     `,
@@ -49,7 +77,7 @@ export const findById = async (id: string): Promise<UserData | undefined> => {
 export const findCustomerById = async (id: string): Promise<UserData | undefined> => {
   const result = await pool.query<UserData>(
     `
-    SELECT id, phone, name, password_hash, role, stamp_count, created_at, updated_at
+    SELECT ${AUTH_COLUMNS}
       FROM users
      WHERE id = $1 AND role = 'customer'
     `,
