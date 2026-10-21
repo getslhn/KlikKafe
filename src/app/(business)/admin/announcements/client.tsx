@@ -5,6 +5,7 @@ import { useActionState, useState } from 'react';
 import saveAnnouncementAction from '@/app/(business)/_actions/saveAnnouncement';
 
 import { BellIcon, EditIcon } from '@/components/element/Icons';
+import Select from '@/components/ui/Select';
 import { formatDateTime } from '@/helpers/format';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
@@ -94,26 +95,15 @@ const AdminAnnouncementsClient = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <div>
-              <label
-                htmlFor="announcement-target"
-                className="font-body text-foreground mb-2 block text-sm font-medium"
-              >
-                Sasaran
-              </label>
-              <select
-                id="announcement-target"
-                name="targetRole"
-                defaultValue={editing?.target_role ?? 'customer'}
-                className="rounded-input border-border bg-surface text-foreground focus:ring-primary/20 border p-3 text-sm focus:ring-2 focus:outline-none"
-              >
-                {Object.entries(ANNOUNCEMENT_TARGET_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="Sasaran"
+              name="targetRole"
+              defaultValue={editing?.target_role ?? 'customer'}
+              options={Object.entries(ANNOUNCEMENT_TARGET_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              }))}
+            />
 
             <label className="flex items-center gap-2 pt-7 text-sm font-medium">
               <input
