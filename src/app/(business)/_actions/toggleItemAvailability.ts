@@ -1,0 +1,49 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+
+import { ok, toActionResult } from '@/helpers/actionResult';
+import { requireRole } from '@/lib/session';
+import * as MenuQuery from '@/app/(business)/_queries/menu';
+
+import type { ActionResult } from '@/@types/globals';
+
+/**
+ * Mengubah ketersediaan item menu (tandai habis atau stok kembali).
+ *
+ * @param _prev - hasil sebelumnya (dipakai `useActionState`).
+ * @param formData - field `itemId` dan `isAvailable`.
+ * @returns sukses bila item berhasil diperbarui.
+ */
+const toggleItemAvailabilityAction = async (
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> => {
+  try {
+    await requireRole('admin');
+
+    const itemId = String(formData.get('itemId') ?? '');
+    const isAvailable = formData.get('isAvailable') === 'true';
+
+    if (!itemId) throw new Error('itemId wajib diisi');
+
+    const updated = await MenuQuery.setItemAvailability(itemId, isAvailable);
+
+    if (!updated) {
+      return {
+        status: 'error',
+        title: 'Menu Tidak Ditemukan',
+        message: 'Item menu yang dimaksud sudah tidak ada.',
+      };
+    }
+
+    revalidatePath('/admin/menu');
+    revalidatePath('/menu');
+
+    return ok('ITEM_AVAILABILITY_UPDATED');
+  } catch (err: unknown) {
+    return toActionResult(err);
+  }
+};
+
+export default toggleItemAvailabilityAction;
