@@ -9,6 +9,8 @@ export type PointTransaction = {
   points: number;
   description: string;
   order_id: string | null;
+  promo_id: string | null;
+  redemption_id: string | null;
   created_by: string | null;
   created_at: Date;
 };
