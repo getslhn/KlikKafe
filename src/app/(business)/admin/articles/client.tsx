@@ -5,6 +5,7 @@ import { useActionState, useState } from 'react';
 import saveArticleAction from '@/app/(business)/_actions/saveArticle';
 
 import { EditIcon, InfoIcon } from '@/components/element/Icons';
+import Select from '@/components/ui/Select';
 import { formatDate } from '@/helpers/format';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
@@ -72,26 +73,15 @@ const AdminArticlesClient = ({ articles }: AdminArticlesClientProps): ReactEleme
               )}
             </div>
 
-            <div>
-              <label
-                htmlFor="article-category"
-                className="font-body text-foreground mb-2 block text-sm font-medium"
-              >
-                Kategori
-              </label>
-              <select
-                id="article-category"
-                name="category"
-                defaultValue={editing?.category ?? 'INFO'}
-                className="rounded-input border-border bg-surface text-foreground focus:ring-primary/20 w-full border p-3 text-sm focus:ring-2 focus:outline-none"
-              >
-                {Object.entries(ARTICLE_CATEGORY_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="Kategori"
+              name="category"
+              defaultValue={editing?.category ?? 'INFO'}
+              options={Object.entries(ARTICLE_CATEGORY_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              }))}
+            />
           </div>
 
           <div>
@@ -114,26 +104,15 @@ const AdminArticlesClient = ({ articles }: AdminArticlesClientProps): ReactEleme
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="article-status"
-              className="font-body text-foreground mb-2 block text-sm font-medium"
-            >
-              Status
-            </label>
-            <select
-              id="article-status"
-              name="status"
-              defaultValue={editing?.status ?? 'draft'}
-              className="rounded-input border-border bg-surface text-foreground focus:ring-primary/20 w-full border p-3 text-sm focus:ring-2 focus:outline-none"
-            >
-              {Object.entries(ARTICLE_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Status"
+            name="status"
+            defaultValue={editing?.status ?? 'draft'}
+            options={Object.entries(ARTICLE_STATUS_LABELS).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+          />
 
           <div className="flex flex-wrap gap-2">
             <button
