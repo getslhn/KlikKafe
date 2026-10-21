@@ -972,6 +972,56 @@ import { ToastViewport } from '@/components/ui/Toast';
 Animasi `animate-slide-up` didaftarkan lewat token `--animate-*` di
 blok `@theme` (Bagian 9).
 
+**Select** — `components/ui/Select.tsx` (Headless UI `Listbox` mengurus
+fokus, navigasi keyboard, dan `aria-*`; satu komponen per berkas, jadi
+**default export**). Tampilan dropdown bawaan browser dilarang; seluruh
+pemilihan memakai primitif ini:
+
+```tsx
+import Select from '@/components/ui/Select';
+
+// Mode tak terkontrol: nilai awal dari server, form tetap terkirim.
+<Select
+  label="Kategori"
+  name="category"
+  defaultValue="INFO"
+  options={[
+    { value: 'INFO', label: 'Info' },
+    { value: 'TIPS', label: 'Tips' },
+  ]}
+/>
+
+// Mode terkontrol: nilai mengikuti state parent.
+<Select
+  label="Kategori"
+  name="categoryId"
+  value={categoryId}
+  onChange={(next): void => setCategoryId(next)}
+  error={state?.fieldErrors?.['categoryId']}
+  options={categories.map((category) => ({
+    value: category.id,
+    label: category.name,
+  }))}
+/>
+```
+
+Aturan pemakaian:
+
+- `name` wajib diisi bila nilainya ikut dikirim ke server; Headless UI
+  menyisipkan `input type="hidden"` berisi nilai terpilih ke dalam
+  formulir, sehingga Server Action dan form `GET` tetap bekerja tanpa
+  handler khusus.
+- `options` berisi `{ value, label, disabled? }`; `value` adalah isi
+  field yang dikirim, `label` hanya teks tampilan.
+- `value` + `onChange` dipakai untuk mode terkontrol; `defaultValue`
+  dipakai untuk mode tak terkontrol. Jangan mencampur keduanya.
+- `error` menampilkan pesan galat (warna `danger`) dan mengaitkannya
+  ke tombol lewat `aria-describedby`; `hint` menampilkan teks bantuan
+  saat tidak ada galat.
+- Warna memakai token tema (`rounded-input`, `bg-surface`,
+  `text-foreground`, `border-border`, `focus:ring-primary/20`), bukan
+  warna hard-coded.
+
 ---
 
 ## 7. State Global (Zustand)
