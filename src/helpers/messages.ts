@@ -135,6 +135,38 @@ export const MESSAGES = {
     http: 200,
   },
 
+  // Promo dan penukaran
+  PROMO_SAVED: {
+    title: 'Promo Disimpan',
+    description: 'Data promo berhasil disimpan.',
+    http: 200,
+  },
+  PROMO_REDEEMED: {
+    title: 'Promo Ditukar',
+    description: 'Promo berhasil ditukar dengan poin Anda.',
+    http: 201,
+  },
+  PROMO_UNAVAILABLE: {
+    title: 'Promo Tidak Tersedia',
+    description: 'Promo ini sedang tidak aktif.',
+    http: 400,
+  },
+  PROMO_OUT_OF_STOCK: {
+    title: 'Stok Promo Habis',
+    description: 'Stok promo sudah habis. Coba promo lain.',
+    http: 400,
+  },
+  INSUFFICIENT_POINTS: {
+    title: 'Poin Tidak Cukup',
+    description: 'Poin Anda belum cukup untuk menukar promo ini.',
+    http: 400,
+  },
+  REDEMPTION_STATUS_UPDATED: {
+    title: 'Status Penukaran Diperbarui',
+    description: 'Status penukaran promo berhasil diperbarui.',
+    http: 200,
+  },
+
   // Kelola katalog
   MENU_ITEM_SAVED: {
     title: 'Menu Disimpan',
