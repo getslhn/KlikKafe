@@ -1,0 +1,77 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+import {
+  HomeIcon,
+  UsersIcon,
+  TableIcon,
+  CoffeeIcon,
+  CalendarIcon,
+  PlusIcon,
+} from '@/components/element/Icons';
+
+import { cn } from '@/helpers/utils';
+
+import type { ReactElement } from 'react';
+
+const navItems = [
+  { href: '/admin', label: 'Dasbor', icon: HomeIcon },
+  { href: '/admin/orders', label: 'Pesanan', icon: CoffeeIcon },
+  { href: '/admin/manual-orders', label: 'Pesanan Manual', icon: PlusIcon },
+  { href: '/admin/customers', label: 'Pelanggan', icon: UsersIcon },
+  { href: '/admin/bookings', label: 'Booking', icon: CalendarIcon },
+  { href: '/admin/tables', label: 'Meja', icon: TableIcon },
+] as const;
+
+/**
+ * Sidebar admin.
+ * Client Component: butuh usePathname untuk highlight item aktif.
+ */
+const AdminSidebar = (): ReactElement => {
+  const pathname = usePathname();
+
+  return (
+    <aside className="bg-surface border-border sticky top-0 flex h-screen w-66 flex-col border-r">
+      {/* Logo */}
+      <div className="border-border flex h-18 items-center justify-center border-b">
+        <Link href="/admin" className="flex items-center gap-2">
+          <CoffeeIcon className="text-primary h-8 w-8" />
+          <span className="font-header text-foreground text-xl font-bold">KlikKafe</span>
+        </Link>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Navigasi admin">
+        {navItems.map((item) => {
+          const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'rounded-button flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-foreground/80 hover:bg-foreground/5 hover:text-foreground',
+              )}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Footer */}
+      <div className="border-border border-t p-4">
+        <p className="text-muted text-center text-xs font-medium">KlikKafe Admin v1.0</p>
+      </div>
+    </aside>
+  );
+};
+
+export default AdminSidebar;
