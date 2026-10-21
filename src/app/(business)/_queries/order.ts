@@ -1,6 +1,7 @@
 import { AppError } from '@/helpers/appError';
 import { pool, withTransaction } from '@/lib/pg';
 import { createOrder } from '@/lib/orders';
+import { awardOrderPoints } from '@/lib/pointLedger';
 
 import type { ManualOrderInput, Order, OrderItem, OrderStatus } from '@/@types/catalog';
 
@@ -83,7 +84,8 @@ export const listOrders = async (options: {
  * Mengubah status pesanan dan menandai lunas.
  *
  * Saat pesanan selesai dan pelanggannya ada, jumlah stamp pelanggan
- * bertambah satu.
+ * bertambah satu dan poin loyalitas diberikan sesuai aturan poin yang
+ * berlaku.
  *
  * @param orderId - ID pesanan.
  * @param status - status baru.
@@ -126,12 +128,23 @@ export const updateOrderStatus = async (
     if (!order) throw new AppError('INTERNAL');
 
     if (status === 'completed' && previous.status !== 'completed' && previous.customer_id) {
-      await client.query(
+      const stampResult = await client.query<{ stamp_count: number }>(
         `
-        UPDATE users SET stamp_count = stamp_count + 1, updated_at = NOW() WHERE id = $1
+        UPDATE users
+           SET stamp_count = stamp_count + 1,
+               updated_at = NOW()
+         WHERE id = $1
+         RETURNING stamp_count
         `,
         [previous.customer_id],
       );
+
+      await awardOrderPoints(client, {
+        userId: previous.customer_id,
+        orderId,
+        orderNumber: order.order_number,
+        stampCount: stampResult.rows[0]?.stamp_count ?? 0,
+      });
     }
 
     return order;
