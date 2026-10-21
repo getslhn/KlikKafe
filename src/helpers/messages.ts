@@ -123,6 +123,18 @@ export const MESSAGES = {
     http: 200,
   },
 
+  // Loyalitas poin
+  POINTS_ADJUSTED: {
+    title: 'Poin Diperbarui',
+    description: 'Perubahan poin pelanggan berhasil dicatat.',
+    http: 200,
+  },
+  POINT_RULE_UPDATED: {
+    title: 'Aturan Poin Diperbarui',
+    description: 'Nilai poin berhasil disimpan.',
+    http: 200,
+  },
+
   // Kelola katalog
   MENU_ITEM_SAVED: {
     title: 'Menu Disimpan',
