@@ -34,6 +34,7 @@ const config = {
         'commit-convention',
         'persona',
         'soul',
+        'prd',
         'structure',
       ],
     ],
