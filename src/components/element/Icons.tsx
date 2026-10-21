@@ -993,6 +993,27 @@ export const GiftIcon = ({ width = 24, height = 24, className }: IconProps): Rea
   </svg>
 );
 
+/** Ikon List/Daftar - outline */
+export const ListIcon = ({ width = 24, height = 24, className }: IconProps): React.JSX.Element => (
+  <svg
+    aria-hidden="true"
+    width={width}
+    height={height}
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 /** Ikon Loader/Spinner - solid */
 export const LoaderIcon = ({
   width = 24,
