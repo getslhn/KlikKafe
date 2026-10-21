@@ -6,7 +6,7 @@ import { verifyJwt } from '@/lib/jwt';
 import type { NextRequest } from 'next/server';
 
 /** Rute publik yang tidak butuh sesi. */
-const PUBLIC_PATHS = ['/signin', '/signup', '/forgot-password'];
+const PUBLIC_PATHS = ['/signin', '/signup', '/forgot-password', '/offline'];
 
 /**
  * Gerbang navigasi: tanpa sesi valid, alihkan ke halaman masuk.
@@ -67,9 +67,9 @@ export const config = {
      * Semua path kecuali:
      * - api/ (Route Handler punya guard sendiri)
      * - _next/static dan _next/image (aset build)
-     * - favicon.ico dan berkas aset lain
-     * - halaman publik (signin, signup, forgot-password)
+     * - favicon.ico dan berkas aset lain (manifest, service worker, ikon)
+     * - halaman publik (signin, signup, forgot-password, offline)
      */
-    '/((?!api/|_next/static|_next/image|favicon.ico|signin|signup|forgot-password).*)',
+    '/((?!api/|_next/static|_next/image|favicon.ico|manifest.json|sw.js|icons/|apple-touch-icon.png|signin|signup|forgot-password|offline).*)',
   ],
 };
