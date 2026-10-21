@@ -30,3 +30,80 @@ VALUES (
 ON CONFLICT (phone) DO UPDATE
 SET name = EXCLUDED.name,
     updated_at = NOW();
+
+-- Kategori menu
+INSERT INTO menu_categories (name, slug, sort_order)
+VALUES
+    ('Kopi', 'coffee', 1),
+    ('Non-Kopi', 'non-coffee', 2),
+    ('Makanan', 'food', 3)
+ON CONFLICT (slug) DO UPDATE
+SET name = EXCLUDED.name,
+    sort_order = EXCLUDED.sort_order;
+
+-- Item menu
+INSERT INTO menu_items (category_id, name, description, price, sort_order)
+SELECT c.id, v.name, v.description, v.price, v.sort_order
+  FROM (VALUES
+    ('coffee', 'Espresso', 'Kopi hitam pekat dengan crema kental', 18000, 1),
+    ('coffee', 'Cappuccino', 'Espresso, susu steamed, dan busa lembut', 25000, 2),
+    ('coffee', 'Cafe Latte', 'Espresso dengan susu dan busa tipis', 27000, 3),
+    ('coffee', 'Manual Brew', 'Kopi diseduh manual dengan teknik pour over', 32000, 4),
+    ('non-coffee', 'Matcha Latte', 'Matcha premium dengan susu segar', 29000, 1),
+    ('non-coffee', 'Cokelat Panas', 'Cokelat premium pekat, ukuran sedang', 25000, 2),
+    ('non-coffee', 'Teh Melati', 'Teh melati wangi pilihan', 15000, 3),
+    ('food', 'Croissant', 'Croissant mentega panggang setiap pagi', 22000, 1),
+    ('food', 'Nasi Goreng', 'Nasi goreng khas dengan saus dan telur', 32000, 2),
+    ('food', 'Roti Bakar Cokelat', 'Roti bakar dengan selai dan cokelat', 20000, 3)
+) AS v(category_slug, name, description, price, sort_order)
+  JOIN menu_categories c ON c.slug = v.category_slug
+ON CONFLICT DO NOTHING;
+
+-- Opsi item
+INSERT INTO menu_item_options (item_id, name, values, sort_order)
+SELECT i.id, v.option_name, v.option_values, v.sort_order
+  FROM (VALUES
+    ('Cappuccino', 'Ukuran', ARRAY['Single', 'Double'], 1),
+    ('Cappuccino', 'Suhu', ARRAY['Panas', 'Es'], 2),
+    ('Cafe Latte', 'Ukuran', ARRAY['Regular', 'Large'], 1),
+    ('Cafe Latte', 'Suhu', ARRAY['Panas', 'Es'], 2),
+    ('Matcha Latte', 'Suhu', ARRAY['Panas', 'Es'], 1),
+    ('Manual Brew', 'Metode', ARRAY['Pour Over', 'V60', 'Aeropress'], 1)
+  ) AS v(item_name, option_name, option_values, sort_order)
+  JOIN menu_items i ON i.name = v.item_name
+ON CONFLICT DO NOTHING;
+
+-- Meja
+INSERT INTO cafe_tables (code, capacity, status)
+VALUES
+    ('A1', 2, 'available'),
+    ('A2', 2, 'available'),
+    ('A3', 4, 'available'),
+    ('A4', 4, 'available'),
+    ('B1', 6, 'available'),
+    ('B2', 8, 'available')
+ON CONFLICT (code) DO UPDATE
+SET capacity = EXCLUDED.capacity,
+    updated_at = NOW();
+
+-- Pesanan contoh
+INSERT INTO orders (order_number, customer_id, customer_name, order_type, status, total, payment_method, is_paid)
+SELECT 'ORD-20241215-001', u.id, u.name, 'dine_in', 'ready', 73000, 'manual', FALSE
+  FROM users u
+ WHERE u.phone = '081298765432'
+ON CONFLICT (order_number) DO NOTHING;
+
+INSERT INTO order_items (order_id, item_id, name, price, quantity, options)
+SELECT o.id, i.id, 'Cappuccino', i.price, 2, '[{"name":"Ukuran","value":"Single"}]'::jsonb
+  FROM orders o
+  JOIN menu_items i ON i.name = 'Cappuccino'
+ WHERE o.order_number = 'ORD-20241215-001'
+ON CONFLICT DO NOTHING;
+
+-- Booking contoh
+INSERT INTO bookings (customer_id, customer_name, table_id, booking_date, booking_time, party_size, status)
+SELECT u.id, u.name, t.id, CURRENT_DATE, '18:30', 4, 'pending'
+  FROM users u
+  JOIN cafe_tables t ON t.code = 'A3'
+ WHERE u.phone = '081298765432'
+ON CONFLICT DO NOTHING;
