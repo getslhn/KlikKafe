@@ -36,3 +36,17 @@ export type CustomerOtpVerifyInput = {
 
 /** Kunci urutan yang boleh dikirim client untuk daftar pelanggan. */
 export type CustomerSortKey = 'created_at' | 'name' | 'phone';
+
+/** Data profil pelanggan yang aman ditampilkan ke pemiliknya. */
+export type CustomerProfile = {
+  /** ID pelanggan. */
+  id: string;
+  /** Nama lengkap pelanggan. */
+  name: string;
+  /** Nomor HP pelanggan. */
+  phone: string;
+  /** Jumlah stamp yang sudah terkumpul. */
+  stamp_count: number;
+  /** Tanggal pelanggan pertama kali terdaftar. */
+  created_at: Date;
+};
