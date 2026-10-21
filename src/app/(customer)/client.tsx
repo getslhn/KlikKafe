@@ -10,6 +10,7 @@ import {
   ArrowRightIcon,
   ArrowUpIcon,
   ClockIcon,
+  GiftIcon,
   UserIcon,
 } from '@/components/element/Icons';
 import { envClient } from '@/config/envClient';
@@ -68,6 +69,13 @@ const CustomerHomeClient = ({
       label: 'Pesanan Saya',
       description: 'Lacak status pesanan dan riwayat',
       icon: StampIcon,
+      variant: 'secondary' as const,
+    },
+    {
+      href: '/promos',
+      label: 'Tukar Promo',
+      description: 'Tukar poin loyalitas dengan promo',
+      icon: GiftIcon,
       variant: 'secondary' as const,
     },
   ] as const;
