@@ -44,6 +44,7 @@ const config = {
         'ui',
         'figma',
         'commit-convention',
+        'code-review',
         'persona',
         'soul',
         'prd',
