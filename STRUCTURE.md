@@ -10,8 +10,8 @@ Acuan penempatan berkas agar konsisten seiring pertumbuhan proyek.
 repo/
 ├── database/                        schema.sql + migrations/ (raw PostgreSQL)
 ├── public/                          Aset statis (favicon, ikon, logo)
-├── scripts/                         Skrip CLI repo (migrasi, seed, admin:create)
-│   └── lib/                         Helper bersama skrip (pembacaan env)
+├── scripts/                         Skrip CLI repo (migrasi, seed, db:drop, db:fresh, admin:create)
+│   └── lib/                         Helper bersama skrip (env, operasi database)
 └── src/
     ├── @types/                      Tipe global TypeScript
     ├── app/                         Routing dan halaman (App Router)
@@ -103,7 +103,7 @@ Aturan lapisan di bawah tetap berlaku.
 | Katalog pesan, `AppError`, builder `ActionResult`/respons API                                                   | `helpers/messages.ts`, `helpers/appError.ts`, `helpers/actionResult.ts`, `helpers/apiResponse.ts` |
 | Env dan konstanta env                                                                                           | `config/<nama>.ts`                                                                                |
 | Skema dan migrasi                                                                                               | `database/schema.sql`, `database/migrations/NNNN_nama.sql`                                        |
-| Skrip CLI repo (migrasi, seed, pembuatan akun admin)                                                            | `scripts/<nama>.mjs`, helper bersama di `scripts/lib/`                                            |
+| Skrip CLI repo (migrasi, seed, drop/create database, pembuatan akun admin)                                      | `scripts/<nama>.mjs`, helper bersama di `scripts/lib/`                                            |
 | Token tema (warna, radius, font)                                                                                | `styles/` (lihat `UI.md`)                                                                         |
 
 Prefix `_` di dalam `app/` = bukan route (Next.js mengabaikan).
