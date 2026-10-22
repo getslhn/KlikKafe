@@ -189,6 +189,8 @@ dengan pemakaian di kode.
 - [ ] Constraint: `NOT NULL`, `UNIQUE`, `FOREIGN KEY`, `CHECK`; tipe
       data sesuai (uang bukan `FLOAT`).
 - [ ] Index untuk kolom filter/join/order dan foreign key.
+- [ ] **Kolom waktu bertipe `timestamptz`**, bukan `timestamp` tanpa
+      zona waktu. Nilai tersimpan UTC.
 - [ ] **RLS** (jika Supabase/Postgres): aktif di semua tabel yang
       diakses dari sisi pengguna; policy tidak terlalu longgar
       (`USING (true)`); `service_role` tidak terpakai di jalur yang
@@ -205,6 +207,16 @@ dengan pemakaian di kode.
 - [ ] Pool/koneksi dikonfigurasi; tidak membuat koneksi baru tiap
       render/request tanpa dilepas.
 - [ ] Kredensial dari environment, tidak hardcoded.
+- [ ] `lib/` hanya berisi konfigurasi/instance library pihak ketiga
+      (`pg.ts`, `mysql.ts`, `mongoose.ts`, `axios.ts`,
+      `cloudinary.ts`, `mailer.ts`, `redis.ts`) dan fungsi yang
+      menyentuh instance tersebut (`session.ts`, `jwt.ts`,
+      `password.ts`, `rateLimit.ts`). **Fungsi murni generik di `lib/`
+      adalah penyimpangan** (`STRUCTURE.md`); catat di Catatan Legacy,
+      jangan ubah diam-diam.
+- [ ] Logika domain yang butuh akses database ada di `services/`, bukan
+      di `lib/` atau `_queries/`; setiap berkas di `services/` memakai
+      `import "server-only"`.
 
 ### 1.5 Konfigurasi & entry point (`next.config.*`, `proxy.ts`)
 
@@ -282,6 +294,12 @@ dengan pemakaian di kode.
 - [ ] Nilai aktual (hex, font, radius) sesuai Figma atau `PROJECT.md`.
       Jika `PROJECT.md` masih polosan padahal Figma ada, catat sebagai
       temuan Sedang (dokumen tidak dicerminkan) — bukan Kritikal.
+- [ ] **Ikon**: file SVG proyek di-parse JSX di
+      `components/element/Icons.tsx` (named export per ikon, tipe
+      `IconProps` bersama, `JSX.Element`, `aria-hidden` untuk
+      dekoratif, `viewBox` asli dipertahankan); tidak ada
+      `fill="#..."`/`stroke="#..."` hardcode; ikon library diimpor
+      langsung tanpa dibungkus ulang (`UI.md` §11.A).
 
 **Output wajib:** `audit/fase-1.md` berisi temuan kandidat per sub-bagian
 dan N/A beserta alasannya.
@@ -393,7 +411,8 @@ terjadi.
    hanya mengandalkan ID dari URL?
 5. **Field yang dikembalikan** — hanya field yang dibutuhkan; baris DB
    mentah tidak dikirim sebagai props Server→Client atau body respons
-   (hash password, token, kolom internal)?
+   (hash password, token, kolom internal)? Waktu dikirim sebagai ISO
+   string UTC, bukan `Date` mentah?
 6. **Caching** — data per-pengguna tidak ter-cache bersama pengguna
    lain (semantik versi terpasang, Fase 1.2)?
 7. **Anti-enumerasi** — resource milik pengguna lain dan resource yang
@@ -628,17 +647,29 @@ Sedang, bukan Kritikal).
       emoji sebagai ikon (`DESIGN.md` §11, `UI.md` §11).
 - [ ] **Ikon** — ikon SVG proyek di-parse JSX di
       `components/element/Icons.tsx` (named export per ikon, tipe
-      `IconProps` bersama, `JSX.Element`, `aria-hidden` untuk
+      `IconProps` bersama, `React.JSX.Element`, `aria-hidden` untuk
       dekoratif, `viewBox` asli dipertahankan); warna lewat
       `currentColor`; tidak ada `fill="#..."`/`stroke="#..."`
       hardcode; ikon dari library diimpor langsung tanpa dibungkus
       ulang (`UI.md` §11.A).
+- [ ] **Waktu** — kolom waktu di PostgreSQL bertipe `timestamptz`;
+      server tidak mengonversi ke zona waktu pengguna; props
+      Server → Client membawa ISO string UTC; konversi ke zona
+      perangkat dilakukan di client lewat `utils/datetime.ts`; tidak
+      ada offset hardcode (`+07:00`) (`UI.md` §11.B, `SKILL.md` 4.4).
+      Kolom `DATE` dikecualikan: dikirim sebagai teks `YYYY-MM-DD`
+      (`booking_date::text`), bukan objek `Date` UTC.
 - [ ] **Gambar & font** — `next/image` dipakai untuk gambar dengan
       `alt` sesuai konteks; font didaftarkan di `fonts.css`
       (`UI.md` §12).
 - [ ] **Status wajib** — layar yang menampilkan data punya state
       memuat/kosong/galat/terisi/edge case, bukan hanya "terisi
       penuh" (`DESIGN.md` §7, `UI.md` §13).
+- [ ] **Keterangan audit** — isi audit log ditampilkan sebagai kalimat
+      manusia yang bisa dibaca admin ("Meja A4 → Tersedia"), bukan kode
+      aksi teknis; keterangan dirakit lewat builder di
+      `helpers/auditDetail.ts` dan memakai label baku dari
+      `helpers/catalogStatus.ts` (`SKILL.md` 9.3).
 - [ ] **Responsif** — layout diuji di mobile/tablet/desktop;
       `useDevice` tidak dipakai untuk hal yang bisa diselesaikan
       dengan breakpoint Tailwind (`UI.md` §14).
@@ -694,6 +725,10 @@ boleh turun.
 - [ ] `PROJECT.md` masih polosan padahal Figma ada — sarankan
       mengisi `PROJECT.md` dari Figma sekali, agar sesi berikutnya
       tidak perlu membaca ulang Figma (`UI.md` §9).
+- [ ] Fungsi murni generik yang masih tertinggal di `lib/` atau
+      `helpers/` padahal seharusnya di `utils/`, atau logika domain
+      yang butuh database di `lib/` padahal seharusnya di `services/`
+      (`STRUCTURE.md`).
 - [ ] Kode mati: komponen/action/query tanpa pemanggil.
 
 Jika penyederhanaan membuat kode lebih singkat tapi lebih sulit
@@ -717,7 +752,8 @@ digabung, semua berstatus Opsional).
       pub/sub bersama (mis. Redis adapter), bukan hanya map di memory.
 - [ ] Health check atau mekanisme setara tersedia (jika deployment butuh).
 - [ ] Logging terstruktur tanpa PII.
-- [ ] Migrasi skema/data siap untuk database yang sudah berisi.
+- [ ] Migrasi skema/data siap untuk database yang sudah berisi
+      (termasuk kolom waktu baru bertipe `timestamptz`).
 - [ ] Test untuk **jalur kritis** (auth, uang/stok, otorisasi) ada dan lolos.
 - [ ] Metadata, manifest, dan halaman error final (bukan template default).
 - [ ] State memuat/kosong/galat tersedia pada layar yang menampilkan data.
