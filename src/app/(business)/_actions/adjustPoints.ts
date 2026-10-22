@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describePointsAdjustment } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
@@ -54,7 +55,7 @@ const adjustPointsAction = async (
       actor: admin,
       entityType: 'customer',
       entityId: input.userId,
-      detail: `${input.points > 0 ? '+' : ''}${input.points} poin - ${input.description}`,
+      detail: describePointsAdjustment(input.points, input.description),
     });
 
     return ok('POINTS_ADJUSTED');

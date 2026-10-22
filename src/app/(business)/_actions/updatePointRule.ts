@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describePointRule } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
@@ -55,7 +56,7 @@ const updatePointRuleAction = async (
       actor: admin,
       entityType: 'point_rule',
       entityId: rule.code,
-      detail: `${rule.label} -> ${rule.points} poin (${rule.is_active ? 'aktif' : 'nonaktif'})`,
+      detail: describePointRule(rule),
     });
 
     return ok('POINT_RULE_UPDATED', rule);

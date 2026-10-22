@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describePromo } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
@@ -73,7 +74,7 @@ const savePromoAction = async (
       actor: admin,
       entityType: 'promo',
       entityId: promo.id,
-      detail: `${promo.name} (${promo.points_cost} poin, stok ${promo.stock})`,
+      detail: describePromo(promo),
     });
 
     return ok('PROMO_SAVED', promo);

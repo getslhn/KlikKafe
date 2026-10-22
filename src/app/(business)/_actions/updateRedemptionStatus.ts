@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeRedemptionStatus } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { setRedemptionStatus as setRedemptionStatusService } from '@/lib/promos';
@@ -49,7 +50,7 @@ const updateRedemptionStatusAction = async (
       actor: admin,
       entityType: 'redemption',
       entityId: redemption.id,
-      detail: `${redemption.promo_name} -> ${redemption.status}`,
+      detail: describeRedemptionStatus(redemption),
     });
 
     return ok('REDEMPTION_STATUS_UPDATED', redemption);

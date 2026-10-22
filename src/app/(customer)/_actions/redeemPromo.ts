@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describePromoRedemption } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
@@ -43,7 +44,7 @@ const redeemPromoAction = async (
       actor: user,
       entityType: 'redemption',
       entityId: redemption.id,
-      detail: `${redemption.promo_name} (${redemption.points_cost} poin)`,
+      detail: describePromoRedemption(redemption),
     });
 
     return ok('PROMO_REDEEMED', redemption);
