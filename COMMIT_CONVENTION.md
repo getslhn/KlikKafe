@@ -38,13 +38,20 @@ lengkapi) dipakai di **deskripsi**, bukan sebagai tipe.
 Sesuaikan dengan struktur proyek (lihat `STRUCTURE.md`):
 
 **Scope layer** (infrastruktur/reusable, tidak terikat satu alur bisnis):
-`app`, `api`, `action`, `query`, `validator`, `input`, `lib`, `config`,
-`database`, `proxy`, `provider`, `hook`, `store`, `helper`, `type`,
-`template`, `component`, `layout`, `style`, `asset`, `docs`, `deps`.
+`app`, `api`, `action`, `query`, `validator`, `input`, `lib`, `utils`,
+`service`, `config`, `database`, `proxy`, `provider`, `hook`,
+`store`, `helper`, `type`, `template`, `component`, `layout`,
+`style`, `asset`, `docs`, `deps`.
 
 **Scope domain** (satu alur bisnis spesifik, sesuai entitas/peran
-proyek): `auth`, `user`, `admin`, `product`, dst — tambahkan sesuai
-domain proyek masing-masing.
+proyek): `auth`, `user`, `admin`, `customer`, `product`, `menu`,
+`table`, `booking`, `order`, `promo`, `points`, `stamp`,
+`article`, `announcement`, `redemption`, `leaderboard`, `audit`,
+`content`, `setting`, dst — tambahkan sesuai domain proyek
+masing-masing.
+
+Scope baru **wajib** ditambah lebih dulu ke enum `scope-enum` di
+`commitlint.config.mjs`, kalau tidak commit-nya ditolak linter.
 
 `proxy` adalah scope untuk `src/proxy.ts` (pengganti `middleware.ts`
 di Next.js 16). `validator` dipakai untuk perubahan di
@@ -56,11 +63,25 @@ tanpa database) — dua folder ini beda tanggung jawab (lihat
 menyentuh satu field di `inputs/` tidak disamakan dengan perubahan
 aturan domain.
 
+`lib` dipakai untuk perubahan di `lib/` (konfigurasi/instance library
+pihak ketiga: `pg.ts`, `mysql.ts`, `mongoose.ts`, `axios.ts`,
+`cloudinary.ts`, `mailer.ts`, `redis.ts`, plus sesi, token, password, dan
+rate limiter). `utils` dipakai untuk perubahan di `utils/` (fungsi murni
+generik: `datetime.ts`, `generator.ts`, `string.ts`). `helper` dipakai
+untuk perubahan di `helpers/` (fungsi murni yang mengenal domain:
+`messages.ts`, `appError.ts`, `actionResult.ts`, `apiResponse.ts`,
+`logger.ts`, `toast.ts`, `utils.ts`, `currency.ts`,
+`catalogStatus.ts`). `service` dipakai untuk perubahan di `services/`
+(logika domain lintas fitur yang butuh akses database: `audit.ts`,
+`promos.ts`, `pointLedger.ts`). Jangan tertukar: `lib` ≠ `utils` ≠
+`helper` ≠ `service`.
+
 ### Kapan pakai scope layer vs scope domain
 
 - **Scope layer** — perubahan infrastruktur/reusable yang tidak
   terikat satu alur bisnis spesifik (komponen `ui/` baru, helper
-  lintas fitur, konfigurasi `lib/`, perbaikan `proxy.ts`).
+  lintas fitur, konfigurasi `lib/`, perbaikan `proxy.ts`, helper
+  datetime di `utils/`).
 - **Scope domain** — perubahan yang tentang satu alur bisnis
   spesifik, walau menyentuh banyak layer sekaligus (query + action +
   halaman untuk fitur yang sama). Scope tetap satu nama domain, bukan
@@ -83,6 +104,7 @@ fix(app): perbaiki layout dashboard yang overflow di mobile (business)
 fix(app): perbaiki halaman verifikasi yang salah baca cookie session (auth)
 feat(component): tambah komponen Toast dengan tiga varian
 feat(component): tambah komponen Sidebar untuk navigasi menu dashboard (business)
+feat(component): tambah komponen Icons untuk ikon SVG proyek
 feat(query): tambah query getProducts dengan join kategori dan stok (business)
 feat(action): implementasi addProductAction dengan transaksi atomic (business)
 feat(product): tambah fitur ubah stok produk dari query hingga halaman (business)
@@ -92,6 +114,12 @@ feat(input): tambah validasi format nomor telepon untuk entitas user
 feat(config): tambah boolean turunan isProduction/isDevelopment di env
 fix(proxy): perbaiki pengalihan yang lolos untuk sesi kedaluwarsa
 feat(lib): tambah helper withTransaction di pg
+feat(lib): tambah instance axios dengan baseURL dan interceptor
+feat(utils): tambah fungsi formatLocal untuk konversi waktu ke zona perangkat
+feat(utils): tambah fungsi generator slug untuk judul cerita
+feat(helper): tambah katalog pesan untuk fitur pembelian
+refactor(helper): satukan ActionResult jadi satu generic type
+refactor(helper): pindah formatDate dari helpers ke utils
 feat(database): tambah migrasi 0003 untuk kolom stok produk
 refactor(helper): tambah anotasi return type eksplisit di query (auth)
 refactor(type): satukan ActionResult jadi satu generic type
@@ -105,25 +133,30 @@ docs(soul): tambah prinsip pemisahan baca dan tulis
 Untuk dokumentasi, scope mengikuti nama berkas (huruf kecil):
 `docs(readme)`, `docs(soul)`, `docs(contributing)`,
 `docs(commit-convention)`, `docs(structure)`, `docs(skill)`,
-`docs(ui)`, `docs(design)`, `docs(project)`.
+`docs(ui)`.
 
 ## Urutan Commit (hulu ke hilir)
 
 Commit modul fondasi dulu agar tiap commit bisa berdiri sendiri:
 
 ```
-config → styles → database/schema → types → lib → helpers →
-validators (input lalu domain) → providers → stores atau hooks →
-proxy → components → app (manifest, layout) → api → fitur per peran
-(queries → actions → page/client)
+config → styles → database/schema → types → lib → utils → helpers →
+validators (input lalu domain) → services → providers → stores atau
+hooks → proxy → components → app (manifest, layout) → api → fitur per
+peran (queries → actions → page/client)
 ```
 
-`validators` ditaruh sebelum `providers`/`components` karena murni
-fungsi tanpa ketergantungan ke UI; di dalamnya, `input` (per-field)
-dulu baru `validator` (domain), karena domain memanggil ke `inputs/`
-di baliknya, bukan sebaliknya. Di dalam satu fitur, urutannya juga
-hulu ke hilir: `_queries` dan `_actions` dulu, baru `page.tsx`
-dan `client.tsx` yang memakainya.
+`lib` (konfigurasi/instance library) dan `utils` (fungsi murni
+generik) ditaruh **sebelum** `helpers` (fungsi murni yang mengenal
+domain), karena `helpers` biasanya bergantung pada tipe domain yang
+sudah mapan, bukan sebaliknya. `services` (logika domain yang butuh
+database) ditaruh setelah `helpers`, karena layanan-layanannya memakai
+label serta aturan domain yang sudah mapan. `validators` ditaruh sebelum
+`providers`/`components` karena murni fungsi tanpa ketergantungan ke
+UI; di dalamnya, `input` (per-field) dulu baru `validator` (domain),
+karena domain memanggil ke `inputs/` di baliknya, bukan sebaliknya. Di
+dalam satu fitur, urutannya juga hulu ke hilir: `_queries` dan
+`_actions` dulu, baru `page.tsx` dan `client.tsx` yang memakainya.
 
 ## Larangan
 
@@ -131,3 +164,8 @@ dan `client.tsx` yang memakainya.
 - Satu commit berisi banyak perubahan tak berhubungan.
 - Scope layer dipakai padahal perubahannya sebenarnya spesifik satu
   domain bisnis (pilih scope domain supaya commit log informatif).
+- Scope `lib` dipakai untuk fungsi murni generik (pakai `utils`), atau
+  scope `utils` dipakai untuk konfigurasi/instance library (pakai
+  `lib`).
+- Scope yang belum ada di enum `commitlint.config.mjs` (commit ditolak
+  linter), atau scope yang tidak ada di daftar di atas.
