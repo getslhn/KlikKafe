@@ -69,6 +69,7 @@ group (`@/app/(user)/stories/_actions/deleteStory`).
    | Waktu dan zona waktu di UI                           | 11.B     |
    | Tombol, tautan, dan efek hover                       | 11.C     |
    | Normalisasi gaya bawaan browser                      | 11.D     |
+   | Perataan isi dan header tabel                        | 11.E     |
    | Gambar & font                                        | 12       |
    | Error boundary, loading skeleton, not-found          | 13       |
    | Responsif (mobile/tablet/desktop)                    | 14       |
@@ -1632,6 +1633,26 @@ lewat utility proyek di `@layer utilities`:
 
 ---
 
+### 11.E Tabel
+
+- **Header tabel wajib rata tengah.** Setiap `<th>` memakai
+  `text-center`. Header rata kiri tidak boleh dipakai.
+- **Isi tabel rata tengah secara default.** Elemen `<table>` memakai
+  `text-center`, sehingga seluruh sel mewarisi perataan tengah tanpa
+  perlu menulis ulang di setiap sel.
+- **Kolom teks panjang boleh rata kiri.** Kolom yang isinya kalimat
+  panjang (deskripsi, keterangan, ringkasan pengumuman) boleh memakai
+  `text-left` pada selnya. Kolom pendek (nama, tanggal, angka, status,
+  badge, tombol aksi) wajib rata tengah.
+- **Sel tetap boleh membungkus baris.** Teks panjang tidak dipaksa
+  satu baris; pakai `line-clamp-*` kalau yang ditampilkan hanya
+  ringkasan.
+- **Struktur tabel tetap semantik.** `thead`/`tbody` dipakai, `th`
+  memakai `scope="col"`, dan tabel dibungkus `div` dengan
+  `overflow-x-auto` supaya aman di layar sempit.
+
+---
+
 ## 12. Gambar dan Font
 
 - **`next/image` wajib** untuk gambar (dengan `width`/`height` atau
@@ -1785,6 +1806,9 @@ ditulis "N/A", bukan dilewati.
       (`gray-*`, `red-*`, `blue-*`) sebagai pengganti token.
 - [ ] Varian opasitas (`hover:bg-primary/90`) tidak dipakai sebagai efek
       hover; pakai token `*-hover` (`UI.md` Bagian 11.C).
+- [ ] Header tabel rata tengah (`text-center` di setiap `<th>`); isi
+      tabel rata tengah, kecuali kolom teks panjang yang memakai
+      `text-left` (`UI.md` Bagian 11.E).
 - [ ] Responsif diuji di mobile, tablet, desktop; pakai breakpoint
       Tailwind; `useDevice` hanya untuk yang tidak bisa CSS, dan
       tidak merender elemen berbeda berbasis `useDevice` di komponen
