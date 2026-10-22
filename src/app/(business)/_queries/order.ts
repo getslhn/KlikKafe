@@ -1,7 +1,7 @@
 import { AppError } from '@/helpers/appError';
 import { pool, withTransaction } from '@/lib/pg';
-import { createOrder } from '@/lib/orders';
-import { awardOrderPoints } from '@/lib/pointLedger';
+import { createOrder } from '@/services/orders';
+import { awardOrderPoints } from '@/services/pointLedger';
 
 import type { ManualOrderInput, Order, OrderItem, OrderStatus } from '@/@types/catalog';
 

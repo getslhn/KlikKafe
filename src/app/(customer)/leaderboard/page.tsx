@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 
-import { getLeaderboard } from '@/lib/leaderboard';
+import { getLeaderboard } from '@/services/leaderboard';
 import { getSession } from '@/lib/session';
-import { isLeaderboardVisible } from '@/lib/settings';
+import { isLeaderboardVisible } from '@/services/settings';
 
 import CustomerLeaderboardClient from './client';
 

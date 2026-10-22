@@ -2,7 +2,7 @@ import 'server-only';
 
 import { AppError } from '@/helpers/appError';
 import { withTransaction } from '@/lib/pg';
-import { addPointTransaction } from '@/lib/pointLedger';
+import { addPointTransaction } from '@/services/pointLedger';
 
 import type { Redemption, RedemptionStatus } from '@/@types/promo';
 

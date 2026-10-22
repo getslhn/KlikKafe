@@ -5,8 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { describePromoRedemption } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
-import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
-import { redeemPromo as redeemPromoService } from '@/lib/promos';
+import { AUDIT_ACTIONS, logAudit } from '@/services/audit';
+import { redeemPromo as redeemPromoService } from '@/services/promos';
 import { requireRole } from '@/lib/session';
 import * as UserInput from '@/validators/inputs/user';
 

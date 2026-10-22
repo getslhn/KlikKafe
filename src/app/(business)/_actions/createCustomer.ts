@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { describeCustomer } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
-import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
+import { AUDIT_ACTIONS, logAudit } from '@/services/audit';
 import { pool } from '@/lib/pg';
 import { hashPassword } from '@/lib/password';
 import { requireRole } from '@/lib/session';

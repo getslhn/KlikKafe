@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { describeManualOrder } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
-import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
+import { AUDIT_ACTIONS, logAudit } from '@/services/audit';
 import { requireRole } from '@/lib/session';
 import * as OrderQuery from '@/app/(business)/_queries/order';
 import * as CatalogValidator from '@/validators/catalog';

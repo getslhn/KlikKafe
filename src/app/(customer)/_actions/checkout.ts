@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { ok, toActionResult } from '@/helpers/actionResult';
-import { createOrder } from '@/lib/orders';
+import { createOrder } from '@/services/orders';
 import { requireRole } from '@/lib/session';
 import * as CatalogValidator from '@/validators/catalog';
 
