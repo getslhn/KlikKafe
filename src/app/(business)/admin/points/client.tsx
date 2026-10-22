@@ -283,7 +283,7 @@ const AdminPointsClient = ({
                     <td className="font-body text-foreground px-4 py-3 font-medium">
                       {transaction.customer_name}
                     </td>
-                    <td className="font-body text-muted px-4 py-3 text-left">
+                    <td className="font-body text-muted px-4 py-3">
                       {transaction.description || '-'}
                     </td>
                     <td className="font-body text-muted px-4 py-3">
