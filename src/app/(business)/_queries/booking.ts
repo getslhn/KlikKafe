@@ -28,7 +28,8 @@ export const listBookings = async (options: {
   const result = await pool.query<Booking>(
     `
     SELECT b.id, b.customer_id, b.customer_name, b.table_id, t.code AS table_code,
-           b.booking_date, b.booking_time, b.party_size, b.status, b.notes, b.created_at
+           b.booking_date::text AS booking_date, b.booking_time, b.party_size, b.status, b.notes,
+           b.created_at
       FROM bookings b
       LEFT JOIN cafe_tables t ON t.id = b.table_id
       ${where}
@@ -112,7 +113,8 @@ export const updateBookingStatus = async (
          SET status = $2, updated_at = NOW()
        WHERE id = $1
        RETURNING id, customer_id, customer_name, table_id, NULL::text AS table_code,
-                 booking_date, booking_time, party_size, status, notes, created_at
+                 booking_date::text AS booking_date, booking_time, party_size, status, notes,
+                 created_at
       `,
       [bookingId, status],
     );

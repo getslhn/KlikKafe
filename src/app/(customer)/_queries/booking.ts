@@ -129,7 +129,8 @@ export const createBooking = async (params: {
       )
       VALUES ($1, $2, $3, $4, $5, $6, 'pending', $7)
       RETURNING id, customer_id, customer_name, table_id, $8::text AS table_code,
-                booking_date, booking_time, party_size, status, notes, created_at
+                booking_date::text AS booking_date, booking_time, party_size, status, notes,
+                created_at
     `,
       [
         params.customerId,
@@ -161,7 +162,8 @@ export const listMyBookings = async (customerId: string): Promise<Booking[]> => 
   const result = await pool.query<Booking>(
     `
     SELECT b.id, b.customer_id, b.customer_name, b.table_id, t.code AS table_code,
-           b.booking_date, b.booking_time, b.party_size, b.status, b.notes, b.created_at
+           b.booking_date::text AS booking_date, b.booking_time, b.party_size, b.status, b.notes,
+           b.created_at
       FROM bookings b
       LEFT JOIN cafe_tables t ON t.id = b.table_id
      WHERE b.customer_id = $1
