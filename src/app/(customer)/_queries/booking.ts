@@ -1,18 +1,24 @@
 import { AppError } from '@/helpers/appError';
-import { pool } from '@/lib/pg';
+import { pool, withTransaction } from '@/lib/pg';
 
 import type { Booking, CafeTable } from '@/@types/catalog';
 
 /**
- * Mengambil seluruh meja cafe untuk keperluan pelanggan (mis. memilih
+ * Mengambil meja cafe yang masih bisa dipilih pelanggan (mis. memilih
  * meja saat checkout).
+ *
+ * Meja berstatus `reserved` (Dipesan) dan `occupied` (Terisi) tidak
+ * ditampilkan karena sedang dipakai.
  *
  * @returns daftar meja terurut per kapasitas.
  */
 export const listTables = async (): Promise<CafeTable[]> => {
   const result = await pool.query<CafeTable>(
     `
-    SELECT id, code, capacity, status FROM cafe_tables ORDER BY capacity, code
+    SELECT id, code, capacity, status
+      FROM cafe_tables
+     WHERE status = 'available'
+     ORDER BY capacity, code
     `,
   );
 
@@ -22,8 +28,10 @@ export const listTables = async (): Promise<CafeTable[]> => {
 /**
  * Mengambil meja yang tersedia untuk tanggal dan jam tertentu.
  *
- * Meja yang sudah dibooking (status pending/confirmed) pada slot yang
- * sama dikecualikan, dan kapasitasnya harus cukup untuk jumlah orang.
+ * Meja harus berstatus `available` (Tersedia): meja yang sudah Dipesan
+ * atau Terisi tidak bisa dipilih. Meja yang sudah dibooking (status
+ * pending/confirmed) pada slot yang sama juga dikecualikan, dan
+ * kapasitasnya harus cukup untuk jumlah orang.
  *
  * @param date - tanggal booking (YYYY-MM-DD).
  * @param time - jam booking (HH:MM).
@@ -40,6 +48,7 @@ export const listAvailableTables = async (
     SELECT t.id, t.code, t.capacity, t.status
       FROM cafe_tables t
      WHERE t.capacity >= $3
+       AND t.status = 'available'
        AND NOT EXISTS (
          SELECT 1
            FROM bookings b
@@ -71,45 +80,75 @@ export const createBooking = async (params: {
   partySize: number;
   notes: string;
 }): Promise<Booking> => {
-  const table = await pool.query<CafeTable>(
-    `
-    SELECT id, code, capacity, status FROM cafe_tables WHERE id = $1
+  return withTransaction(async (client) => {
+    const table = await client.query<CafeTable>(
+      `
+      SELECT id, code, capacity, status FROM cafe_tables WHERE id = $1 FOR UPDATE
+      `,
+      [params.tableId],
+    );
+
+    const selectedTable = table.rows[0];
+
+    if (!selectedTable) throw new AppError('NOT_FOUND');
+
+    if (selectedTable.capacity < params.partySize) {
+      throw new AppError('VALIDATION', { tableId: 'Kapasitas meja tidak cukup.' });
+    }
+
+    // Meja yang sudah Dipesan atau Terisi tidak bisa dipesan lagi.
+    if (selectedTable.status !== 'available') {
+      throw new AppError('CONFLICT', {
+        tableId: 'Meja ini sudah tidak tersedia. Silakan pilih meja lain.',
+      });
+    }
+
+    const clash = await client.query(
+      `
+      SELECT 1
+        FROM bookings
+       WHERE table_id = $1
+         AND booking_date = $2
+         AND booking_time = $3
+         AND status IN ('pending', 'confirmed')
+       LIMIT 1
+      `,
+      [params.tableId, params.date, params.time],
+    );
+
+    if (clash.rowCount && clash.rowCount > 0) {
+      throw new AppError('CONFLICT', {
+        tableId: 'Meja ini sudah dipesan pada jam tersebut. Pilih jam atau meja lain.',
+      });
+    }
+
+    const result = await client.query<Booking>(
+      `
+      INSERT INTO bookings (
+        customer_id, customer_name, table_id, booking_date, booking_time, party_size, status, notes
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, 'pending', $7)
+      RETURNING id, customer_id, customer_name, table_id, $8::text AS table_code,
+                booking_date, booking_time, party_size, status, notes, created_at
     `,
-    [params.tableId],
-  );
+      [
+        params.customerId,
+        params.customerName,
+        params.tableId,
+        params.date,
+        params.time,
+        params.partySize,
+        params.notes,
+        selectedTable.code,
+      ],
+    );
 
-  const selectedTable = table.rows[0];
+    const booking = result.rows[0];
 
-  if (!selectedTable) throw new AppError('NOT_FOUND');
+    if (!booking) throw new AppError('INTERNAL');
 
-  if (selectedTable.capacity < params.partySize) throw new AppError('VALIDATION');
-
-  const result = await pool.query<Booking>(
-    `
-    INSERT INTO bookings (
-      customer_id, customer_name, table_id, booking_date, booking_time, party_size, status, notes
-    )
-    VALUES ($1, $2, $3, $4, $5, $6, 'pending', $7)
-    RETURNING id, customer_id, customer_name, table_id, $8::text AS table_code,
-              booking_date, booking_time, party_size, status, notes, created_at
-    `,
-    [
-      params.customerId,
-      params.customerName,
-      params.tableId,
-      params.date,
-      params.time,
-      params.partySize,
-      params.notes,
-      selectedTable.code,
-    ],
-  );
-
-  const booking = result.rows[0];
-
-  if (!booking) throw new AppError('INTERNAL');
-
-  return booking;
+    return booking;
+  });
 };
 
 /**
