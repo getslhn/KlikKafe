@@ -10,7 +10,8 @@ import {
   CoffeeIcon,
   StampIcon,
 } from '@/components/element/Icons';
-import { formatDateTime, formatRupiah } from '@/helpers/format';
+import { formatRupiah } from '@/helpers/currency';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 
 import type { ReactElement } from 'react';
@@ -134,7 +135,7 @@ const OrderCard = ({ order }: OrderCardProps): ReactElement => {
               {order.order_number}
             </p>
             <p className="font-body text-muted text-xs font-medium">
-              {formatDateTime(order.created_at)}
+              {Datetime.formatDateTime(order.created_at)}
             </p>
           </div>
           <span

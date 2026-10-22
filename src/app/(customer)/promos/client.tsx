@@ -6,7 +6,7 @@ import { useActionState } from 'react';
 import redeemPromoAction from '@/app/(customer)/_actions/redeemPromo';
 
 import { ArrowLeftIcon, GiftIcon, StampIcon } from '@/components/element/Icons';
-import { formatDateTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 import { REDEMPTION_STATUS_LABELS } from '@/lib/promoStatus';
@@ -170,7 +170,8 @@ const CustomerPromosClient = ({
                     {redemption.promo_name}
                   </p>
                   <p className="font-body text-muted mt-1 text-xs font-medium">
-                    {formatDateTime(redemption.created_at)} • -{redemption.points_cost} poin
+                    {Datetime.formatDateTime(redemption.created_at)} • -{redemption.points_cost}{' '}
+                    poin
                   </p>
                 </div>
 

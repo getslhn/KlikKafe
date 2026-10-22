@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import checkoutAction from '@/app/(customer)/_actions/checkout';
 
 import { CartIcon, CheckIcon, CoffeeIcon, TrashIcon } from '@/components/element/Icons';
-import { formatRupiah } from '@/helpers/format';
+import { formatRupiah } from '@/helpers/currency';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 import useCartStore, { optionsKey } from '@/stores/useCartStore';

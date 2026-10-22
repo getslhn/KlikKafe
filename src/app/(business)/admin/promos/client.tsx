@@ -5,7 +5,7 @@ import { useActionState, useState } from 'react';
 import savePromoAction from '@/app/(business)/_actions/savePromo';
 
 import { EditIcon, GiftIcon } from '@/components/element/Icons';
-import { formatDate } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 
@@ -229,7 +229,7 @@ const AdminPromosClient = ({ promos }: AdminPromosClientProps): ReactElement => 
                       </span>
                     </td>
                     <td className="font-body text-muted px-4 py-3">
-                      {formatDate(promo.created_at)}
+                      {Datetime.formatDate(promo.created_at)}
                     </td>
                     <td className="px-4 py-3">
                       <button

@@ -5,7 +5,7 @@ import { useActionState, useMemo, useState } from 'react';
 import createCustomerAction from '@/app/(business)/_actions/createCustomer';
 
 import { PhoneIcon, PlusIcon, SearchIcon, UserIcon, UsersIcon } from '@/components/element/Icons';
-import { formatDate } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 
@@ -223,7 +223,7 @@ const AdminCustomersClient = ({ customers, total }: AdminCustomersClientProps): 
                     </span>
                   </td>
                   <td className="font-body text-muted px-4 py-3">
-                    {formatDate(customer.created_at)}
+                    {Datetime.formatDate(customer.created_at)}
                   </td>
                 </tr>
               ))}

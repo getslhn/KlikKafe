@@ -6,7 +6,7 @@ import { useActionState } from 'react';
 import markAnnouncementReadAction from '@/app/(customer)/_actions/markAnnouncementRead';
 
 import { ArrowLeftIcon, BellIcon, CheckIcon } from '@/components/element/Icons';
-import { formatDateTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 
@@ -91,7 +91,7 @@ const AnnouncementItem = ({ announcement }: AnnouncementItemProps): ReactElement
           {announcement.body}
         </p>
         <p className="font-body text-muted mt-2 text-xs font-medium">
-          {formatDateTime(announcement.created_at)}
+          {Datetime.formatDateTime(announcement.created_at)}
         </p>
 
         {!announcement.is_read ? (

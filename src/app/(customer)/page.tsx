@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { toIsoDate } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { getSession } from '@/lib/session';
 import * as AnnouncementQuery from '@/app/(customer)/_queries/announcement';
 import * as BookingQuery from '@/app/(customer)/_queries/booking';
@@ -29,7 +29,7 @@ const CustomerHomePage = async (): Promise<ReactElement> => {
     AnnouncementQuery.countUnreadAnnouncements(user.id, 'customer'),
   ]);
 
-  const today = toIsoDate(new Date());
+  const today = Datetime.toIsoDate(new Date());
 
   const upcomingBooking = bookings.find(
     (booking) =>

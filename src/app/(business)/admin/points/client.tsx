@@ -6,7 +6,7 @@ import adjustPointsAction from '@/app/(business)/_actions/adjustPoints';
 import updatePointRuleAction from '@/app/(business)/_actions/updatePointRule';
 
 import { CheckCircleIcon, StampIcon, UsersIcon } from '@/components/element/Icons';
-import { formatDateTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 import { POINT_TYPE_LABELS } from '@/lib/points';
@@ -299,7 +299,7 @@ const AdminPointsClient = ({
                       {transaction.points}
                     </td>
                     <td className="font-body text-muted px-4 py-3">
-                      {formatDateTime(transaction.created_at)}
+                      {Datetime.formatDateTime(transaction.created_at)}
                     </td>
                   </tr>
                 );

@@ -6,7 +6,7 @@ import saveArticleAction from '@/app/(business)/_actions/saveArticle';
 
 import { EditIcon, InfoIcon } from '@/components/element/Icons';
 import Select from '@/components/ui/Select';
-import { formatDate } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 import { ARTICLE_CATEGORY_LABELS, ARTICLE_STATUS_LABELS } from '@/lib/content';
@@ -193,7 +193,7 @@ const AdminArticlesClient = ({ articles }: AdminArticlesClientProps): ReactEleme
                       </span>
                     </td>
                     <td className="font-body text-muted px-4 py-3">
-                      {article.published_at ? formatDate(article.published_at) : '-'}
+                      {article.published_at ? Datetime.formatDate(article.published_at) : '-'}
                     </td>
                     <td className="px-4 py-3">
                       <button

@@ -7,7 +7,7 @@ import upsertMenuItemAction from '@/app/(business)/_actions/upsertMenuItem';
 
 import { CheckIcon, CoffeeIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/element/Icons';
 import Select from '@/components/ui/Select';
-import { formatRupiah } from '@/helpers/format';
+import { formatRupiah } from '@/helpers/currency';
 import { cn } from '@/helpers/utils';
 import { toToast } from '@/helpers/toast';
 import useActionToast from '@/hooks/useActionToast';

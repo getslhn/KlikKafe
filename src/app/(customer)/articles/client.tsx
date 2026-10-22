@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import { ArrowLeftIcon, ArrowRightIcon, InfoIcon } from '@/components/element/Icons';
-import { formatDate } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { ARTICLE_CATEGORY_LABELS } from '@/lib/content';
 
 import type { ReactElement } from 'react';
@@ -62,7 +62,7 @@ const CustomerArticlesClient = ({ articles }: CustomerArticlesClientProps): Reac
 
               <div className="mt-3 flex items-center justify-between">
                 <span className="font-body text-muted text-xs font-medium">
-                  {article.published_at ? formatDate(article.published_at) : '-'}
+                  {article.published_at ? Datetime.formatDate(article.published_at) : '-'}
                 </span>
                 <span className="text-primary font-button inline-flex items-center gap-1 text-xs font-semibold">
                   Baca

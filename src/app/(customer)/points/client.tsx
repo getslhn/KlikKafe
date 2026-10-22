@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import { ArrowLeftIcon, ArrowRightIcon, StampIcon } from '@/components/element/Icons';
-import { formatDateTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { POINT_TYPE_LABELS } from '@/lib/points';
 
 import type { ReactElement } from 'react';
@@ -91,7 +91,7 @@ const CustomerPointsClient = ({
                     </p>
                     <p className="font-body text-muted mt-1 text-xs font-medium">
                       {POINT_TYPE_LABELS[transaction.type]} •{' '}
-                      {formatDateTime(transaction.created_at)}
+                      {Datetime.formatDateTime(transaction.created_at)}
                     </p>
                   </div>
 

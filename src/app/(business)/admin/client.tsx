@@ -11,7 +11,8 @@ import {
   ArrowRightIcon,
 } from '@/components/element/Icons';
 
-import { formatDateTime, formatRupiah } from '@/helpers/format';
+import { formatRupiah } from '@/helpers/currency';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 
 import type { ReactElement } from 'react';
@@ -170,7 +171,7 @@ const AdminDashboardClient = ({ stats, recentOrders }: AdminDashboardClientProps
                     {order.order_number}
                   </p>
                   <p className="font-body text-muted mt-0.5 text-xs font-medium">
-                    {order.customer_name} • {formatDateTime(order.created_at)}
+                    {order.customer_name} • {Datetime.formatDateTime(order.created_at)}
                   </p>
                 </div>
 

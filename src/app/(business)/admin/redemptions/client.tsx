@@ -5,7 +5,7 @@ import { useActionState } from 'react';
 import updateRedemptionStatusAction from '@/app/(business)/_actions/updateRedemptionStatus';
 
 import { CheckIcon, GiftIcon, XIcon } from '@/components/element/Icons';
-import { formatDateTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 import { REDEMPTION_STATUS_LABELS, isRedemptionProcessable } from '@/lib/promoStatus';
@@ -60,7 +60,9 @@ const RedemptionRow = ({ redemption }: RedemptionRowProps): ReactElement => {
           {REDEMPTION_STATUS_LABELS[redemption.status]}
         </span>
       </td>
-      <td className="font-body text-muted px-4 py-3">{formatDateTime(redemption.created_at)}</td>
+      <td className="font-body text-muted px-4 py-3">
+        {Datetime.formatDateTime(redemption.created_at)}
+      </td>
       <td className="px-4 py-3">
         {isProcessable ? (
           <div className="flex flex-wrap gap-2">

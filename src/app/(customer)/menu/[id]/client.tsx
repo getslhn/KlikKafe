@@ -11,7 +11,7 @@ import {
   CoffeeIcon,
   PlusIcon,
 } from '@/components/element/Icons';
-import { formatRupiah } from '@/helpers/format';
+import { formatRupiah } from '@/helpers/currency';
 import { cn } from '@/helpers/utils';
 import useToast from '@/hooks/useToast';
 import useCartStore from '@/stores/useCartStore';

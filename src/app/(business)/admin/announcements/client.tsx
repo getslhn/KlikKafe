@@ -6,7 +6,7 @@ import saveAnnouncementAction from '@/app/(business)/_actions/saveAnnouncement';
 
 import { BellIcon, EditIcon } from '@/components/element/Icons';
 import Select from '@/components/ui/Select';
-import { formatDateTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 import { ANNOUNCEMENT_TARGET_LABELS } from '@/lib/content';
@@ -202,7 +202,7 @@ const AdminAnnouncementsClient = ({
                       </span>
                     </td>
                     <td className="font-body text-muted px-4 py-3">
-                      {formatDateTime(announcement.created_at)}
+                      {Datetime.formatDateTime(announcement.created_at)}
                     </td>
                     <td className="px-4 py-3">
                       <button

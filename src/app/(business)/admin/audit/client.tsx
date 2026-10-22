@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { InfoIcon } from '@/components/element/Icons';
 import Select from '@/components/ui/Select';
 import { humanizeAuditDetail } from '@/helpers/auditDetail';
-import { formatDateTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { AUDIT_ACTION_LABELS } from '@/lib/content';
 
 import type { ReactElement } from 'react';
@@ -107,7 +107,7 @@ const AdminAuditClient = ({
               {logs.map((log) => (
                 <tr key={log.id}>
                   <td className="font-body text-muted px-4 py-3 whitespace-nowrap">
-                    {formatDateTime(log.created_at)}
+                    {Datetime.formatDateTime(log.created_at)}
                   </td>
                   <td className="font-body text-foreground px-4 py-3 font-medium">
                     {AUDIT_ACTION_LABELS[log.action] ?? log.action}

@@ -8,7 +8,7 @@
  * Modul ini murni teks sehingga aman dipakai di server maupun client component.
  */
 
-import { formatDateOnly, formatTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import {
   ARTICLE_CATEGORY_LABELS,
   ARTICLE_STATUS_LABELS,
@@ -47,7 +47,7 @@ export const describeBookingStatus = (booking: {
   booking_time: string;
   status: BookingStatus;
 }): string =>
-  `Booking ${booking.customer_name} (${formatDateOnly(booking.booking_date)}, ${formatTime(
+  `Booking ${booking.customer_name} (${Datetime.formatDateOnly(booking.booking_date)}, ${Datetime.formatTime(
     booking.booking_time,
   )}) → ${BOOKING_STATUS_LABELS[booking.status]}`;
 

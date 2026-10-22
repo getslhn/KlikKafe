@@ -10,7 +10,8 @@ import {
   ClockIcon,
   CoffeeIcon,
 } from '@/components/element/Icons';
-import { formatDateTime, formatRupiah } from '@/helpers/format';
+import { formatRupiah } from '@/helpers/currency';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import { toToast } from '@/helpers/toast';
 import useToast from '@/hooks/useToast';
@@ -170,7 +171,7 @@ const OrderRow = ({ order }: OrderRowProps): ReactElement => {
               {order.order_number}
             </p>
             <p className="font-body text-muted mt-0.5 text-xs font-medium">
-              {order.customer_name} • {formatDateTime(order.created_at)}
+              {order.customer_name} • {Datetime.formatDateTime(order.created_at)}
             </p>
           </div>
 

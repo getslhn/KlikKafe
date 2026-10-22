@@ -4,7 +4,7 @@ import Link from 'next/link';
 import * as ArticleQuery from '@/app/(customer)/_queries/article';
 import { getSession } from '@/lib/session';
 import { ARTICLE_CATEGORY_LABELS } from '@/lib/content';
-import { formatDate } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 
 import { ArrowLeftIcon } from '@/components/element/Icons';
 
@@ -54,7 +54,7 @@ const CustomerArticleDetailPage = async ({
         <h2 className="font-header text-foreground mt-3 text-xl font-bold">{article.title}</h2>
 
         <p className="font-body text-muted mt-1 text-xs font-medium">
-          {article.published_at ? formatDate(article.published_at) : '-'}
+          {article.published_at ? Datetime.formatDate(article.published_at) : '-'}
         </p>
 
         <p className="font-body text-foreground mt-4 text-sm leading-relaxed font-medium whitespace-pre-line">

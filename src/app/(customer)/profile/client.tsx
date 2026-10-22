@@ -12,7 +12,7 @@ import {
   UserIcon,
 } from '@/components/element/Icons';
 import SignOutButton from '@/components/ui/SignOutButton';
-import { formatDate } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 
 import type { ReactElement } from 'react';
 
@@ -83,7 +83,7 @@ const ProfileClient = ({
               {phone}
             </p>
             <p className="font-body text-muted mt-0.5 text-xs font-medium">
-              Member sejak {formatDate(createdAt)}
+              Member sejak {Datetime.formatDate(createdAt)}
             </p>
           </div>
         </div>

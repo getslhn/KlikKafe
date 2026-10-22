@@ -13,7 +13,7 @@ import {
   LoaderIcon,
   TableIcon,
 } from '@/components/element/Icons';
-import { formatDateOnly, formatTime } from '@/helpers/format';
+import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 
@@ -321,7 +321,7 @@ const BookingClient = ({ bookings }: BookingClientProps): ReactElement => {
               <div className="flex justify-between">
                 <dt className="font-body text-muted font-medium">Tanggal</dt>
                 <dd className="font-body text-foreground font-semibold">
-                  {formatDateOnly(selectedDate)}
+                  {Datetime.formatDateOnly(selectedDate)}
                 </dd>
               </div>
               <div className="flex justify-between">
@@ -438,12 +438,12 @@ const BookingClient = ({ bookings }: BookingClientProps): ReactElement => {
                     <div>
                       <p className="font-header text-foreground flex items-center gap-1.5 text-sm font-semibold">
                         <CalendarIcon className="text-muted h-4 w-4" aria-hidden="true" />
-                        {formatDateOnly(booking.booking_date)}
+                        {Datetime.formatDateOnly(booking.booking_date)}
                       </p>
                       <p className="font-body text-muted mt-1 flex items-center gap-1.5 text-xs font-medium">
                         <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatTime(booking.booking_time)} • {booking.party_size} orang • Meja{' '}
-                        {booking.table_code ?? '-'}
+                        {Datetime.formatTime(booking.booking_time)} • {booking.party_size} orang •
+                        Meja {booking.table_code ?? '-'}
                       </p>
                     </div>
 
