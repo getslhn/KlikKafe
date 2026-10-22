@@ -3,7 +3,7 @@
  * Murni per-field: tidak menyentuh database.
  */
 
-import type { BookingStatus, OrderStatus } from '@/@types/catalog';
+import type { BookingStatus, OrderStatus, TableStatus } from '@/@types/catalog';
 
 /**
  * Memeriksa catatan bebas (catatan item, catatan pesanan).
@@ -130,6 +130,22 @@ export const validateBookingStatus = (value: unknown): string | undefined => {
 
   if (typeof value !== 'string' || !allowed.includes(value as BookingStatus)) {
     return 'Status booking tidak valid.';
+  }
+
+  return undefined;
+};
+
+/**
+ * Memeriksa status meja.
+ *
+ * @param value - nilai mentah dari client.
+ * @returns pesan galat, atau `undefined` bila valid.
+ */
+export const validateTableStatus = (value: unknown): string | undefined => {
+  const allowed: TableStatus[] = ['available', 'reserved', 'occupied'];
+
+  if (typeof value !== 'string' || !allowed.includes(value as TableStatus)) {
+    return 'Status meja tidak valid.';
   }
 
   return undefined;

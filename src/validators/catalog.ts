@@ -12,6 +12,7 @@ import type {
   MenuItemInput,
   OrderStatusInput,
   TableInput,
+  TableStatusInput,
 } from '@/@types/catalog';
 
 /** Batas panjang catatan umum pesanan. */
@@ -376,6 +377,35 @@ export const validateBookingStatusInput = (input: unknown): BookingStatusInput =
   return {
     bookingId,
     status: source['status'] as BookingStatusInput['status'],
+  };
+};
+
+/**
+ * Memvalidasi input ubah status meja oleh admin.
+ *
+ * @param input - nilai mentah.
+ * @returns input bersih bertipe `TableStatusInput`. Melempar `AppError("VALIDATION")`.
+ */
+export const validateTableStatusInput = (input: unknown): TableStatusInput => {
+  const source = (typeof input === 'object' && input !== null ? input : {}) as Record<
+    string,
+    unknown
+  >;
+
+  const fieldErrors: Record<string, string> = {};
+
+  const tableId = String(source['tableId'] ?? '');
+  const tableIdError = UserInput.validateId(tableId);
+  const statusError = CatalogInput.validateTableStatus(source['status']);
+
+  if (tableIdError) fieldErrors['tableId'] = tableIdError;
+  if (statusError) fieldErrors['status'] = statusError;
+
+  if (Object.keys(fieldErrors).length > 0) throw new AppError('VALIDATION', fieldErrors);
+
+  return {
+    tableId,
+    status: source['status'] as TableStatusInput['status'],
   };
 };
 
