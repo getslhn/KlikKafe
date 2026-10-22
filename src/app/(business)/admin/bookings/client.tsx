@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from 'react';
 
 import updateBookingStatusAction from '@/app/(business)/_actions/updateBookingStatus';
+import updateTableStatusAction from '@/app/(business)/_actions/updateTableStatus';
 
 import { CalendarIcon, CheckCircleIcon, ClockIcon, UsersIcon } from '@/components/element/Icons';
 import { formatDateOnly } from '@/helpers/format';
@@ -52,7 +53,7 @@ const AdminBookingsClient = ({ bookings }: AdminBookingsClientProps): ReactEleme
       <header>
         <h1 className="font-header text-foreground text-2xl font-bold">Booking</h1>
         <p className="font-body text-muted mt-1 text-sm font-medium">
-          Konfirmasi atau tolak permintaan booking meja
+          Konfirmasi, tandai meja terpakai, atau tolak permintaan booking meja
         </p>
       </header>
 
@@ -120,6 +121,29 @@ const BookingRow = ({ booking }: BookingRowProps): ReactElement => {
     startTransition((): void => {
       void (async (): Promise<void> => {
         const result = await updateBookingStatusAction(null, formData);
+
+        pushToast(toToast(result));
+      })();
+    });
+  };
+
+  /**
+   * Menandai meja yang dipakai pelanggan (`occupied`) atau dikosongkan
+   * kembali (`available`) setelah pelanggan pergi.
+   *
+   * @param nextStatus - status baru meja.
+   */
+  const updateTable = (nextStatus: 'occupied' | 'available'): void => {
+    if (!booking.table_id) return;
+
+    const formData = new FormData();
+
+    formData.set('tableId', booking.table_id);
+    formData.set('status', nextStatus);
+
+    startTransition((): void => {
+      void (async (): Promise<void> => {
+        const result = await updateTableStatusAction(null, formData);
 
         pushToast(toToast(result));
       })();
@@ -194,10 +218,22 @@ const BookingRow = ({ booking }: BookingRowProps): ReactElement => {
             <>
               <button
                 type="button"
+                disabled={pending || !booking.table_id}
+                onClick={(): void => updateTable('occupied')}
+                className="rounded-button border-border bg-surface text-foreground font-button hover:bg-foreground/5 inline-flex items-center gap-1.5 border px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
+                aria-label={`Tandai meja ${booking.table_code ?? ''} sedang dipakai`}
+              >
+                <UsersIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Tandai Terisi
+              </button>
+              <button
+                type="button"
                 disabled={pending}
                 onClick={(): void => update('completed')}
-                className="rounded-button bg-primary text-surface font-button hover:bg-primary/90 px-3 py-2 text-xs font-semibold disabled:opacity-50"
+                className="rounded-button bg-primary text-surface font-button hover:bg-primary/90 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
+                aria-label="Tandai booking selesai dan kosongkan meja"
               >
+                <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 Tandai Selesai
               </button>
               <button
