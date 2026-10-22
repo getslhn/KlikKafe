@@ -68,6 +68,7 @@ group (`@/app/(user)/stories/_actions/deleteStory`).
    | Aksesibilitas, tag semantik, ikon                    | 11, 11.A |
    | Waktu dan zona waktu di UI                           | 11.B     |
    | Tombol, tautan, dan efek hover                       | 11.C     |
+   | Normalisasi gaya bawaan browser                      | 11.D     |
    | Gambar & font                                        | 12       |
    | Error boundary, loading skeleton, not-found          | 13       |
    | Responsif (mobile/tablet/desktop)                    | 14       |
@@ -297,6 +298,12 @@ sesuai. Ringkas:
 - Server Action tidak boleh dipanggil dari Server Component untuk
   mutasi data saat render. Mutasi hanya dari event handler di client
   atau dari form submission.
+- **Kontrol form bawaan browser** tidak dipakai apa adanya;
+  semuanya dinormalisasi (Bagian 11.D). `<select>` selalu lewat
+  komponen `components/ui/Select.tsx`; `<input type="date">` dipakai
+  di form booking dengan ikon kalender proyek; `<input type="number">`
+  memakai spinner yang disembunyikan; `<input type="time">` dan
+  `<input type="file">` tidak dipakai di proyek ini.
 
 ---
 
@@ -1133,6 +1140,7 @@ Struktur yang diharapkan (contoh bentuk; nilai menunggu Figma/
   /* Radius — peran elemen (DESIGN.md §5) */
   --radius-card: …;
   --radius-button: …;
+  --radius-input: …;
   --radius-pill: …;
   --radius-modal: …;
   --radius-avatar: …;
@@ -1200,6 +1208,11 @@ Aturan:
   dasar utility mengalahkan varian `hover:*` dari Tailwind sehingga
   efek hover tidak pernah aktif. Utility `cursor-pointer` proyek
   wajib memakai `@layer utilities` (lihat Bagian 11.C).
+- **Radius input** boleh punya token sendiri (`--radius-input`) bila
+  proyek membedakan radius input dari tombol/kartu; kalau tidak, pakai
+  `--radius-button` atau `--radius-card` yang sudah ada. Jangan memakai
+  nama token yang belum terdefinisi di `@theme` — kelas `rounded-*` yang
+  tidak punya token tidak resolve.
 
 ---
 
@@ -1375,7 +1388,7 @@ punya variasi yang perlu diseragamkan. Aturan:
 - **Satu `<path>` dengan banyak `M...Z`** (mis. ikon grid) dibiarkan
   utuh; jangan dipecah per sub-path.
 - **Tipe return** `React.JSX.Element` (bukan `JSX.Element`); jangan
-  impor `JSX` dari `react/jsx-runtime`.
+  impor `JSX` dari `react/jsx-runtime` (impor dari `react` sah).
 - **`IconProps` bersama** di `@types/icon.ts`; `width`/`height`
   opsional dengan default 24 (`<Icon />` tanpa props tetap jalan).
 - **`aria-hidden="true"`** untuk ikon dekoratif (ikon di dalam
@@ -1560,6 +1573,65 @@ menjadi tangan dan ada perubahan visual saat hover.
 
 ---
 
+### 11.D Normalisasi Gaya Bawaan Browser
+
+Kontrol dan elemen bawaan browser punya gaya yang tidak konsisten antar
+peramban (dan sering berbahasa Inggris atau berwarna netral bawaan).
+Semua **wajib dinormalisasi** supaya tampilan mengikuti token tema
+proyek.
+
+**Kontrol form bawaan di proyek ini:**
+
+| Kontrol bawaan            | Cara menangani                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `<select>`                | Selalu lewat komponen `components/ui/Select.tsx` (Headless UI `Listbox`); `<select>` native dilarang.       |
+| `<input type="date">`     | Dipakai di form booking; ikon picker bawaan disembunyikan dan ikon kalender proyek dipakai lewat `<label>`. |
+| `<input type="number">`   | Spinner bawaan disembunyikan lewat normalisasi global di `src/styles/global.css`.                           |
+| `<input type="checkbox">` | Boleh native, tapi tampilannya harus seragam dengan token tema di semua form admin.                         |
+| `<input type="time">`     | Tidak dipakai; jam booking dipilih dari komponen `Select` (slot waktu).                                     |
+| `<input type="file">`     | Tidak dipakai; gambar produk, artikel, dan profil diisi lewat URL.                                          |
+| `<input type="range">`    | Tidak dipakai di proyek ini.                                                                                |
+
+**Nilai form di kontrol kustom.** Komponen `Select` meneruskan prop
+`name` ke `Listbox` Headless UI sehingga nilainya ikut terkirim sebagai
+field formulir. Bila komponen kustom lain tidak mendukung `name`,
+sertakan `<input type="hidden" name={name} value={value} />` di dalam
+komponen — pilih satu pola dan konsisten.
+
+**Scrollbar.** Scrollbar bawaan tebal dan berwarna netral. Normalisasi
+lewat utility proyek di `@layer utilities`:
+
+- Scrollbar tipis berwarna token: `::-webkit-scrollbar` (lebar 8px),
+  `scrollbar-width: thin`, thumb memakai token `border`.
+- Area yang memang tidak butuh scrollbar (panel picker, dropdown):
+  utility `no-scrollbar` (`scrollbar-width: none` +
+  `::-webkit-scrollbar { display: none }`) di `@layer utilities`.
+- Jangan memakai `!important` di utility proyek; bungkus dengan
+  `@layer utilities` (sama seperti `cursor-pointer` di Bagian 11.C).
+
+**Fokus, seleksi, placeholder, autofill.** Atur sekali di
+`src/styles/global.css`:
+
+- `::selection` → warna seleksi teks memakai token aksen (`primary`)
+  dengan teks `surface`.
+- `::placeholder` → memakai token `muted`.
+- `:autofill` → override latar kuning bawaan Chrome dengan token
+  `surface` dan `foreground`.
+- `outline` fokus → jangan dihapus tanpa pengganti; pakai
+  `focus-visible:ring-2 focus-visible:ring-primary` (Bagian 11).
+
+**Larangan:**
+
+- Memakai warna bawaan Tailwind (`gray-*`, `red-*`, `blue-*`, dst.)
+  sebagai pengganti token tema. Semua warna dari `@theme`.
+- Memakai `<select>` native, serta `<input type="date">`,
+  `<input type="time">`, `<input type="file">` tanpa normalisasi gaya.
+- Memakai varian opasitas (`bg-primary/20`, `hover:bg-primary/40`)
+  sebagai efek hover; pakai token hover (Bagian 11.C).
+- Menghapus `outline` tanpa pengganti fokus yang terlihat.
+
+---
+
 ## 12. Gambar dan Font
 
 - **`next/image` wajib** untuk gambar (dengan `width`/`height` atau
@@ -1703,6 +1775,16 @@ ditulis "N/A", bukan dilewati.
       perangkat lewat `utils/datetime.ts` (`formatLocal`); tidak ada
       `toLocaleString()` langsung di komponen; tidak ada offset
       hardcode (`+07:00`).
+- [ ] **Gaya bawaan browser dinormalisasi** (`UI.md` Bagian 11.D):
+      `<select>` tidak dipakai langsung (lewat `components/ui/Select.tsx`);
+      `<input type="date">`, `<input type="number">`, dan
+      `<input type="checkbox">` mengikuti normalisasi di
+      `src/styles/global.css`; scrollbar memakai utility proyek di
+      `@layer utilities`; `::selection`, `::placeholder`, `:autofill`
+      diatur di `global.css`; tidak ada warna bawaan Tailwind
+      (`gray-*`, `red-*`, `blue-*`) sebagai pengganti token.
+- [ ] Varian opasitas (`hover:bg-primary/90`) tidak dipakai sebagai efek
+      hover; pakai token `*-hover` (`UI.md` Bagian 11.C).
 - [ ] Responsif diuji di mobile, tablet, desktop; pakai breakpoint
       Tailwind; `useDevice` hanya untuk yang tidak bisa CSS, dan
       tidak merender elemen berbeda berbasis `useDevice` di komponen
