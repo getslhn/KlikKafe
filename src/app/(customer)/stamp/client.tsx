@@ -82,7 +82,7 @@ const StampClient = ({ stampCount }: StampClientProps): ReactElement => {
                 className={cn(
                   'flex aspect-square items-center justify-center rounded-full border-2 transition-colors',
                   isFilled
-                    ? 'border-primary bg-primary text-surface'
+                    ? 'border-primary bg-primary text-surface hover:bg-primary-hover'
                     : 'border-border bg-surface text-muted',
                 )}
                 aria-label={`Stamp ${index + 1} ${isFilled ? 'terisi' : 'kosong'}`}

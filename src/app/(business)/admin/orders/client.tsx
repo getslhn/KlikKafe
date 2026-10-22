@@ -81,7 +81,7 @@ const AdminOrdersClient = ({ orders }: AdminOrdersClientProps): ReactElement => 
             className={cn(
               'rounded-pill px-4 py-2 text-sm font-semibold transition-colors',
               filter === entry.value
-                ? 'bg-primary text-surface'
+                ? 'bg-primary text-surface hover:bg-primary-hover'
                 : 'bg-surface text-muted hover:bg-foreground/5 hover:text-foreground border-border border',
             )}
           >

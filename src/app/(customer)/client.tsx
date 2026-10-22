@@ -204,7 +204,7 @@ const CustomerHomeClient = ({
                 className={cn(
                   'flex h-12 w-12 items-center justify-center rounded-full',
                   feature.variant === 'primary'
-                    ? 'bg-primary text-surface'
+                    ? 'bg-primary text-surface hover:bg-primary-hover'
                     : 'bg-primary/10 text-primary',
                 )}
               >
@@ -222,7 +222,7 @@ const CustomerHomeClient = ({
                 className={cn(
                   'absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold',
                   feature.variant === 'primary'
-                    ? 'bg-primary text-surface'
+                    ? 'bg-primary text-surface hover:bg-primary-hover'
                     : 'bg-muted text-foreground',
                 )}
               >

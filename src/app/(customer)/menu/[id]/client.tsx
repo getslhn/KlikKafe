@@ -141,7 +141,7 @@ const MenuDetailClient = ({ item }: MenuDetailClientProps): ReactElement => {
                       className={cn(
                         'rounded-pill px-4 py-2 text-sm font-semibold transition-colors',
                         current === value
-                          ? 'bg-primary text-surface'
+                          ? 'bg-primary text-surface hover:bg-primary-hover'
                           : 'border-border bg-surface text-muted hover:text-foreground border',
                       )}
                     >

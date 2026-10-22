@@ -205,7 +205,7 @@ const CartClient = ({ tables }: CartClientProps): ReactElement => {
                 className={cn(
                   'rounded-button px-4 py-3 text-sm font-semibold transition-colors',
                   orderType === option.value
-                    ? 'bg-primary text-surface'
+                    ? 'bg-primary text-surface hover:bg-primary-hover'
                     : 'border-border bg-surface text-muted hover:text-foreground border',
                 )}
               >

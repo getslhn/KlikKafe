@@ -99,7 +99,7 @@ const MenuClient = ({ categories, items }: MenuClientProps): ReactElement => {
           className={cn(
             'rounded-pill px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
             activeCategory === 'all'
-              ? 'bg-primary text-surface'
+              ? 'bg-primary text-surface hover:bg-primary-hover'
               : 'bg-surface text-muted hover:bg-foreground/5 hover:text-foreground',
           )}
         >
@@ -115,7 +115,7 @@ const MenuClient = ({ categories, items }: MenuClientProps): ReactElement => {
             className={cn(
               'rounded-pill px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
               activeCategory === category.slug
-                ? 'bg-primary text-surface'
+                ? 'bg-primary text-surface hover:bg-primary-hover'
                 : 'bg-surface text-muted hover:bg-foreground/5 hover:text-foreground',
             )}
           >
