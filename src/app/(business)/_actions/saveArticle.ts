@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeArticle } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AppError } from '@/helpers/appError';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
@@ -99,7 +100,7 @@ const saveArticleAction = async (
       actor: admin,
       entityType: 'article',
       entityId: article.id,
-      detail: `${article.title} (${article.status})`,
+      detail: describeArticle(article),
     });
 
     return ok('ARTICLE_SAVED', article);

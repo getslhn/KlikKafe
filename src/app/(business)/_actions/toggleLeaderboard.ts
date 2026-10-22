@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeLeaderboard } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { SETTING_KEYS, setSetting } from '@/lib/settings';
@@ -35,7 +36,7 @@ const toggleLeaderboardAction = async (
       actor: admin,
       entityType: 'setting',
       entityId: SETTING_KEYS.leaderboardVisible,
-      detail: isVisible ? 'Papan peringkat ditampilkan' : 'Papan peringkat disembunyikan',
+      detail: describeLeaderboard(isVisible),
     });
 
     return ok('LEADERBOARD_UPDATED', isVisible);
