@@ -194,6 +194,14 @@ export interface BookingStatusInput {
   status: BookingStatus;
 }
 
+/** Input ubah status meja oleh admin. */
+export interface TableStatusInput {
+  /** ID meja. */
+  tableId: string;
+  /** Status baru. */
+  status: TableStatus;
+}
+
 /** Input booking dari pelanggan. */
 export interface BookingInput {
   /** ID meja. */
