@@ -2,15 +2,19 @@
  * Membuat akun admin baru di database KlikKafe.
  *
  * Cara pakai:
- *   npm run admin:create -- identifier="asep@gmail.com" password="rahasia123"
- *   npm run admin:create -- --identifier asep@gmail.com --password "rahasia123"
- *   npm run admin:create -- asep@gmail.com "rahasia123"
+ *   npm run admin:create identifier="asep@gmail.com" password="rahasia123"
+ *   npm run admin:create identifier="asep@gmail.com" password="rahasia123" name="Asep"
+ *   node scripts/create-admin.mjs --identifier asep@gmail.com --password "rahasia123"
  *
  * `identifier` boleh berupa username atau email. Nilai yang mengandung
- * `@` dianggap email, selain itu username. Opsi tambahan: `--name`
- * (nama tampilan), `--phone` (nomor HP), `--username`, dan `--email`.
- * Bila `--email` dipakai tanpa `--username`, username diturunkan dari
+ * `@` dianggap email, selain itu username. Opsi tambahan: `name`
+ * (nama tampilan), `phone` (nomor HP), `username`, dan `email`.
+ * Bila `email` dipakai tanpa `username`, username diturunkan dari
  * bagian lokal email bila valid.
+ *
+ * Catatan: `npm run` menolak flag tak dikenal, jadi lewat `npm run`
+ * gunakan bentuk `kunci=nilai`. Bentuk `--kunci nilai` hanya berlaku
+ * saat skrip dipanggil langsung lewat `node`.
  *
  * Nomor HP dibuat otomatis sebagai placeholder unik bila tidak
  * diberikan, karena kolom `users.phone` wajib terisi dan unik. Login
@@ -251,10 +255,10 @@ const main = async () => {
         'Membuat akun admin baru di database KlikKafe.',
         '',
         'Cara pakai:',
-        '  npm run admin:create -- identifier="admin@klikkafe.id" password="rahasia123"',
-        '  npm run admin:create -- --identifier admin --password "rahasia123" --name "Admin"',
+        '  npm run admin:create identifier="admin@klikkafe.id" password="rahasia123"',
+        '  npm run admin:create identifier="admin@klikkafe.id" password="rahasia123" name="Admin"',
         '',
-        'Opsi:',
+        'Opsi (bentuk kunci=nilai):',
         '  identifier  Username atau email untuk login admin (wajib).',
         '  password    Password admin, minimal 6 karakter (wajib).',
         '  name        Nama tampilan, bawaan "Admin KlikKafe".',

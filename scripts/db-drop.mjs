@@ -3,12 +3,12 @@
  *
  * Cara pakai:
  *   npm run db:drop klikkafe_db
- *   npm run db:drop -- --database klikkafe_db --confirm
+ *   npm run db:drop klikkafe_db --confirm
  *
  * Nama database diambil dari argumen posisi; bila tidak diisi, dipakai
  * nama database pada `DATABASE_URL`. Tindakan ini merusak seluruh data,
  * jadi nama database harus diketik ulang sebagai konfirmasi (bisa
- * dilewati dengan `--confirm`).
+ * dilewati dengan env `DB_CONFIRM=1`).
  *
  * Koneksi dibaca dari `DATABASE_URL`. Bila variabel itu belum ada di
  * environment, nilainya diambil dari berkas `.env.local` atau `.env`.

@@ -3,16 +3,17 @@
  *
  * Cara pakai:
  *   npm run db:fresh klikkafe_db
- *   npm run db:fresh -- --database klikkafe_db --seed --confirm
+ *   npm run db:fresh klikkafe_db seed
  *
  * Urutan langkah: drop database bila ada, buat database baru, lalu
- * jalankan `database/schema.sql`. Opsi `--seed` menambah data seed
- * dari `database/seed.sql` (akun admin bawaan dan data contoh).
+ * jalankan `database/schema.sql`. Tambahkan kata `seed` (atau env
+ * `DB_SEED=1`) untuk ikut menjalankan `database/seed.sql` berisi akun
+ * admin bawaan dan data contoh.
  *
  * Nama database diambil dari argumen posisi; bila tidak diisi, dipakai
  * nama database pada `DATABASE_URL`. Tindakan ini menghapus seluruh
  * data lama, jadi nama database harus diketik ulang sebagai konfirmasi
- * (bisa dilewati dengan `--confirm`).
+ * (bisa dilewati dengan env `DB_CONFIRM=1`).
  *
  * Koneksi dibaca dari `DATABASE_URL`. Bila variabel itu belum ada di
  * environment, nilainya diambil dari berkas `.env.local` atau `.env`.
@@ -42,7 +43,7 @@ const main = async () => {
   const argv = process.argv.slice(2);
   const connectionString = await resolveDatabaseUrl();
   const name = parseDatabaseName(argv, databaseNameFromUrl(connectionString));
-  const withSeed = argv.includes('--seed');
+  const withSeed = argv.includes('--seed') || argv.includes('seed') || process.env.DB_SEED === '1';
 
   const confirmed = await confirmDatabaseAction(name, 'dihapus lalu dibuat ulang');
 
