@@ -155,22 +155,22 @@ const AdminAnnouncementsClient = ({
           </article>
         ) : (
           <div className="rounded-card border-border shadow-card overflow-x-auto border bg-white">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-center text-sm">
               <thead className="bg-muted/10 text-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Pengumuman
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Sasaran
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Status
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Dibuat
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Aksi
                   </th>
                 </tr>
@@ -178,7 +178,7 @@ const AdminAnnouncementsClient = ({
               <tbody className="divide-border divide-y">
                 {announcements.map((announcement) => (
                   <tr key={announcement.id}>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 text-left">
                       <p className="font-body text-foreground font-semibold">
                         {announcement.title}
                       </p>
