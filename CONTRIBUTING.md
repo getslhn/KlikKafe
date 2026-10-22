@@ -20,6 +20,44 @@ Nama branch huruf kecil + hubung (`feat/halaman-absensi`).
 
 ---
 
+## Setup Database dan Akun Admin
+
+Prasyarat: PostgreSQL aktif dan `DATABASE_URL` terisi di `.env.local`.
+
+| Perintah                      | Fungsi                                                            |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `npm run db:migrate`          | Menjalankan seluruh migrasi di `database/migrations` (idempoten). |
+| `npm run db:seed`             | Migrasi + data seed, termasuk akun admin bawaan.                  |
+| `npm run admin:create -- ...` | Membuat akun admin baru tanpa data seed.                          |
+
+Akun admin bawaan dari `database/seed.sql` (ganti sebelum production):
+
+- Identifier : `admin` atau `admin@klikkafe.id`
+- Password : `KlikKafe123`
+
+Database yang benar-benar fresh cukup `npm run db:migrate`; akun admin
+lalu dibuat sendiri lewat `admin:create`:
+
+```bash
+npm run admin:create -- identifier="asep@klikkafe.id" password="rahasia123" --name "Asep"
+```
+
+Opsi yang tersedia:
+
+- `identifier` (wajib): username atau email untuk login admin. Nilai yang
+  mengandung `@` dianggap email, selain itu username.
+- `password` (wajib): minimal 6 karakter.
+- `--name`: nama tampilan, bawaan `Admin KlikKafe`.
+- `--phone`: nomor HP, bawaan placeholder unik (kolom `users.phone` wajib
+  terisi dan unik). Admin login memakai identifier, bukan nomor HP.
+- `--username` / `--email`: identifier terpisah bila identifier utama
+  hanya salah satu jenis.
+
+Opsi boleh ditulis `kunci=nilai` atau `--kunci nilai`, dan `npm run`
+meneruskan argumen setelah nama skrip.
+
+---
+
 ## Standar Kode
 
 ### TypeScript
