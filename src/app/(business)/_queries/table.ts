@@ -1,7 +1,7 @@
 import { AppError } from '@/helpers/appError';
-import { pool } from '@/lib/pg';
+import { pool, withTransaction } from '@/lib/pg';
 
-import type { CafeTable } from '@/@types/catalog';
+import type { CafeTable, TableStatus } from '@/@types/catalog';
 
 /**
  * Mengambil seluruh meja cafe.
@@ -55,4 +55,66 @@ export const upsertTable = async (input: {
   if (!table) throw new AppError('CONFLICT');
 
   return table;
+};
+
+/**
+ * Mengubah status meja secara manual oleh admin.
+ *
+ * Meja berstatus `reserved` atau `occupied` tidak bisa dipilih pelanggan,
+ * sehingga status meja menentukan Availability meja. Meja yang masih
+ * punya booking aktif tidak boleh dikembalikan menjadi `available`.
+ *
+ * @param tableId - ID meja.
+ * @param status - status baru.
+ * @returns meja yang diperbarui.
+ */
+export const updateTableStatus = async (
+  tableId: string,
+  status: TableStatus,
+): Promise<CafeTable> => {
+  return withTransaction(async (client) => {
+    const current = await client.query<{ id: string }>(
+      `
+      SELECT id FROM cafe_tables WHERE id = $1 FOR UPDATE
+      `,
+      [tableId],
+    );
+
+    if (!current.rows[0]) throw new AppError('NOT_FOUND');
+
+    if (status === 'available') {
+      const active = await client.query(
+        `
+        SELECT 1
+          FROM bookings
+         WHERE table_id = $1
+           AND status IN ('pending', 'confirmed')
+         LIMIT 1
+        `,
+        [tableId],
+      );
+
+      if (active.rowCount && active.rowCount > 0) {
+        throw new AppError('CONFLICT', {
+          status: 'Meja masih punya booking aktif. Selesaikan bookingnya dulu.',
+        });
+      }
+    }
+
+    const result = await client.query<CafeTable>(
+      `
+      UPDATE cafe_tables
+         SET status = $2, updated_at = NOW()
+       WHERE id = $1
+       RETURNING id, code, capacity, status
+      `,
+      [tableId, status],
+    );
+
+    const table = result.rows[0];
+
+    if (!table) throw new AppError('INTERNAL');
+
+    return table;
+  });
 };
