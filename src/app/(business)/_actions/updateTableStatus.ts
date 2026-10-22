@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeTableStatus } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
@@ -41,7 +42,7 @@ const updateTableStatusAction = async (
       actor: admin,
       entityType: 'table',
       entityId: table.id,
-      detail: `${table.code} -> ${table.status}`,
+      detail: describeTableStatus(table),
     });
 
     revalidatePath('/admin/tables');

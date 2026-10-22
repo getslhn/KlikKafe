@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeBookingStatus } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
@@ -37,7 +38,7 @@ const updateBookingStatusAction = async (
       actor: admin,
       entityType: 'booking',
       entityId: booking.id,
-      detail: `${booking.customer_name} -> ${booking.status} (${booking.booking_date} ${booking.booking_time})`,
+      detail: describeBookingStatus(booking),
     });
 
     revalidatePath('/admin/bookings');

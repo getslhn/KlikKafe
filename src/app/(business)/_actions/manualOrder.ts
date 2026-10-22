@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeManualOrder } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
@@ -50,7 +51,7 @@ const manualOrderAction = async (
       actor: admin,
       entityType: 'order',
       entityId: order.id,
-      detail: `${order.order_number} (${order.customer_name})`,
+      detail: describeManualOrder(order),
     });
 
     revalidatePath('/admin/manual-orders');

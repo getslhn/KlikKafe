@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeOrderStatus } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
@@ -38,7 +39,7 @@ const updateOrderStatusAction = async (
       actor: admin,
       entityType: 'order',
       entityId: order.id,
-      detail: `${order.order_number} -> ${order.status}${order.is_paid ? ' (lunas)' : ''}`,
+      detail: describeOrderStatus(order),
     });
 
     revalidatePath('/admin/orders');

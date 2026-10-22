@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeCustomer } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { pool } from '@/lib/pg';
@@ -63,7 +64,7 @@ const createCustomerAction = async (
       actor: admin,
       entityType: 'customer',
       entityId: customer.id,
-      detail: `${customer.name} (${customer.phone})`,
+      detail: describeCustomer(customer),
     });
 
     revalidatePath('/admin/customers');

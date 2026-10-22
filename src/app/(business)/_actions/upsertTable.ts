@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeTable } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
@@ -38,7 +39,7 @@ const upsertTableAction = async (
       actor: admin,
       entityType: 'table',
       entityId: table.id,
-      detail: `Meja ${table.code} (${table.capacity} kursi)`,
+      detail: describeTable(table),
     });
 
     revalidatePath('/admin/tables');
