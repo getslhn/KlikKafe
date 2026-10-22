@@ -32,7 +32,7 @@ const Button = ({
   ...props
 }: ButtonProps): React.JSX.Element => {
   const baseStyles =
-    'inline-flex items-center justify-center gap-2 font-button rounded-button min-h-11 px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50';
+    'inline-flex cursor-pointer items-center justify-center gap-2 font-button rounded-button min-h-11 px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50';
 
   const variantStyles: Record<NonNullable<ButtonProps['variant']>, string> = {
     primary: 'bg-primary text-surface hover:bg-primary/90 focus-visible:outline-primary',
