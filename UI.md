@@ -66,6 +66,8 @@ group (`@/app/(user)/stories/_actions/deleteStory`).
    | Optimasi hook (useMemo/useCallback/useRef/useEffect) | 8        |
    | Tema Tailwind (`@theme`), tipografi, warna           | 9, 10    |
    | Aksesibilitas, tag semantik, ikon                    | 11, 11.A |
+   | Waktu dan zona waktu di UI                           | 11.B     |
+   | Tombol, tautan, dan efek hover                       | 11.C     |
    | Gambar & font                                        | 12       |
    | Error boundary, loading skeleton, not-found          | 13       |
    | Responsif (mobile/tablet/desktop)                    | 14       |
@@ -85,6 +87,7 @@ group (`@/app/(user)/stories/_actions/deleteStory`).
      — cek nama field aktual (`openModal`, `closeModal`, `pushToast`,
      `dismissToast`).
    - `cn()` dari `@/helpers/utils`.
+   - `formatLocal`/`toIsoUtc` dari `@/utils/datetime` (Bagian 11.B).
    - Ikon dari `lucide-react` atau SVG proyek di
      `components/element/` (Bagian 11.A).
 4. Template bukan izin melewati checkpoint `AGENT.md` Bagian 10:
@@ -161,7 +164,8 @@ Pemecahan berkas mengikuti `STRUCTURE.md`:
   `_queries/` atau `pool` dari komponen client (`STRUCTURE.md` Aturan
   Umum 6).
 - Props Server → Client hanya field yang dipakai UI (Bagian 3).
-  Jangan kirim baris DB mentah yang memuat kolom internal.
+  Jangan kirim baris DB mentah yang memuat kolom internal. Waktu
+  dikirim sebagai **ISO string UTC** (Bagian 11.B).
 
 ---
 
@@ -972,56 +976,6 @@ import { ToastViewport } from '@/components/ui/Toast';
 Animasi `animate-slide-up` didaftarkan lewat token `--animate-*` di
 blok `@theme` (Bagian 9).
 
-**Select** — `components/ui/Select.tsx` (Headless UI `Listbox` mengurus
-fokus, navigasi keyboard, dan `aria-*`; satu komponen per berkas, jadi
-**default export**). Tampilan dropdown bawaan browser dilarang; seluruh
-pemilihan memakai primitif ini:
-
-```tsx
-import Select from '@/components/ui/Select';
-
-// Mode tak terkontrol: nilai awal dari server, form tetap terkirim.
-<Select
-  label="Kategori"
-  name="category"
-  defaultValue="INFO"
-  options={[
-    { value: 'INFO', label: 'Info' },
-    { value: 'TIPS', label: 'Tips' },
-  ]}
-/>
-
-// Mode terkontrol: nilai mengikuti state parent.
-<Select
-  label="Kategori"
-  name="categoryId"
-  value={categoryId}
-  onChange={(next): void => setCategoryId(next)}
-  error={state?.fieldErrors?.['categoryId']}
-  options={categories.map((category) => ({
-    value: category.id,
-    label: category.name,
-  }))}
-/>
-```
-
-Aturan pemakaian:
-
-- `name` wajib diisi bila nilainya ikut dikirim ke server; Headless UI
-  menyisipkan `input type="hidden"` berisi nilai terpilih ke dalam
-  formulir, sehingga Server Action dan form `GET` tetap bekerja tanpa
-  handler khusus.
-- `options` berisi `{ value, label, disabled? }`; `value` adalah isi
-  field yang dikirim, `label` hanya teks tampilan.
-- `value` + `onChange` dipakai untuk mode terkontrol; `defaultValue`
-  dipakai untuk mode tak terkontrol. Jangan mencampur keduanya.
-- `error` menampilkan pesan galat (warna `danger`) dan mengaitkannya
-  ke tombol lewat `aria-describedby`; `hint` menampilkan teks bantuan
-  saat tidak ada galat.
-- Warna memakai token tema (`rounded-input`, `bg-surface`,
-  `text-foreground`, `border-border`, `focus:ring-primary/20`), bukan
-  warna hard-coded.
-
 ---
 
 ## 7. State Global (Zustand)
@@ -1169,7 +1123,7 @@ Struktur yang diharapkan (contoh bentuk; nilai menunggu Figma/
   --color-border: …;
   --color-backdrop: …; /* latar modal, mis. black/30 atau setara */
 
-  /* Warna hover — tombol berwarna gelap dibuat lebih terang saat hover */
+  /* Warna hover — tombol berwarna pekat dibuat lebih terang saat hover */
   --color-primary-hover: …;
   --color-accent-hover: …;
   --color-success-hover: …;
@@ -1237,17 +1191,15 @@ Aturan:
   memakai warna teks gelap, bukan putih.
 - **Status tidak hanya warna** (`DESIGN.md` §4.4): selalu dampingi
   dengan ikon atau label teks.
-- **Warna hover memakai token.** Setiap warna aksi punya pasangan
-  token hover, misalnya `--color-primary` dengan `--color-primary-hover`.
+- **Warna hover memakai token.** Setiap warna aksi punya pasangan token
+  hover, misalnya `--color-primary` dengan `--color-primary-hover`.
   Varian opasitas seperti `hover:bg-primary/90` **dilarang** dipakai
-  sebagai efek hover tombol karena perubahannya nyaris tidak terlihat
-  oleh pengguna. Detail konvensinya di Bagian 11.B.
-- **Utility kustom wajib ditulis di dalam `@layer utilities`.**
-  Kalau utility proyek (mis. `.bg-primary`) ditulis di luar layer,
-  aturan dasar itu mengalahkan varian `hover:*` dari Tailwind
-  sehingga efek hover tidak pernah aktif. Utility proyek ditulis di
-  `@layer utilities` agar berada pada layer yang sama dengan utility
-  bawaan Tailwind.
+  sebagai efek hover tombol karena perubahannya nyaris tidak terlihat.
+- **Utility proyek ditulis di dalam `@layer utilities`.** Kalau utility
+  proyek ditulis di luar lapisan itu atau memakai `!important`, aturan
+  dasar utility mengalahkan varian `hover:*` dari Tailwind sehingga
+  efek hover tidak pernah aktif. Utility `cursor-pointer` proyek
+  wajib memakai `@layer utilities` (lihat Bagian 11.C).
 
 ---
 
@@ -1405,7 +1357,7 @@ import { Trash2 } from 'lucide-react';
 Ikon di dalam tombol ikon tetap butuh `aria-label` di `<button>`,
 bukan di SVG-nya (Bagian 11).
 
-**Normalisasi SVG saat di-parse.** File SVG dari desainer/`svgrepo`/`fontaweo`
+**Normalisasi SVG saat di-parse.** File SVG dari desainer/`svgrepo`
 punya variasi yang perlu diseragamkan. Aturan:
 
 - **`viewBox` dipertahankan** dari file asli; jangan diseragamkan ke
@@ -1444,7 +1396,9 @@ export const DangerIcon = ({ width, height, className }: Props): JSX.Element => 
     </svg>
   );
 };
+```
 
+```tsx
 // SESUDAH — dinormalisasi
 import type { IconProps } from '@/@types/icon';
 
@@ -1466,20 +1420,122 @@ export const DangerIcon = ({
 );
 ```
 
-### 11.B Tombol, Tautan, dan Efek Hover
+Warna ikon diatur dari `className` di titik pemakaian
+(`text-danger`, `text-primary`, dst.), bukan dari dalam SVG.
 
-Semua elemen yang bisa diklik harus terasa **jelas** saat disentuh:
-kursor berubah menjadi tangan dan ada perubahan visual yang mudah
-dibaca pengguna.
+### 11.B Waktu dan Zona Waktu di UI
 
-- **Kursor pointer wajib.** Tombol, tautan, item navigasi, kartu yang
-  diklik, serta kolom picker (tanggal dan jam) memakai
-  `cursor-pointer`. Elemen yang dinonaktifkan memakai
-  `cursor-not-allowed`. Aturan global ini sudah ada di
-  `src/styles/global.css`.
+Server mengirim waktu sebagai **ISO string UTC** (mis.
+`"2026-10-22T03:15:00.000Z"`). Konversi ke zona waktu perangkat
+dilakukan **di client**, bukan di server.
+
+- **`utils/datetime.ts`** menyediakan fungsi murni:
+  - `now(): Date` — waktu sekarang di server.
+  - `toIsoUtc(date: Date): string` — ISO string UTC untuk props
+    Server → Client.
+  - `formatLocal(iso: string, options?): string` — format tanggal
+    sesuai zona waktu perangkat. **Tanpa** `timeZone` eksplisit =
+    zona perangkat; **jangan** menulis offset hardcode (`+07:00`).
+  - `formatLocalWithZone(iso: string, timeZone: string): string` —
+    untuk kasus yang memang butuh zona tertentu (mis. laporan
+    internal).
+  - `formatDateOnly(value: string | Date): string` — tanggal saja
+    untuk kolom `DATE`.
+  - `formatTime(value: string): string` — jam `HH:MM` dari
+    `HH:MM:SS`.
+  - `toIsoDate(date: Date): string` — tanggal `YYYY-MM-DD` sesuai
+    waktu lokal.
+- **Kolom `DATE` adalah pengecualian.** Tanggal tanpa jam (mis.
+  `booking_date`) tidak punya zona waktu, jadi query mengambilnya
+  sebagai teks `YYYY-MM-DD` (`booking_date::text`) dan client
+  membacanya lewat `formatDateOnly`. Pencarian tanggal memakai
+  `toIsoDate` (waktu lokal), supaya tanggal tidak bergeser satu
+  hari. Jangan mengubah kolom `DATE` menjadi objek `Date` UTC.
+- **Jangan** memakai `new Date().toLocaleString()` langsung di
+  komponen; panggil `formatLocal` dari `utils/datetime.ts` supaya
+  format konsisten dan mudah diuji.
+- **Server Action / Route Handler** mengembalikan `toIsoUtc(...)`,
+  bukan `Date` mentah (Date tidak terserialisasi lintas RSC dengan
+  baik).
+- **Jangan** memakai `moment`/`dayjs` untuk konversi zona waktu
+  kecuali proyek sudah memakainya; `Intl.DateTimeFormat` bawaan
+  Node/browser cukup untuk kebutuhan umum.
+- **Format tanggal** mengikuti bahasa utama proyek (`id-ID`, `en-US`,
+  dst.). Bahasa diambil dari `PROJECT.md`/`PRD.md`; kalau tidak ada,
+  tanya pengguna.
+
+Contoh:
+
+```ts
+// utils/datetime.ts
+/**
+ * Mengembalikan waktu sekarang.
+ * @returns `Date` waktu sekarang.
+ */
+export const now = (): Date => new Date();
+
+/**
+ * Mengubah waktu menjadi ISO string UTC.
+ * @param value - waktu sumber.
+ * @returns ISO string berakhiran `Z`.
+ */
+export const toIsoUtc = (value: Date | string): string => {
+  const date = typeof value === 'string' ? new Date(value) : value;
+
+  if (Number.isNaN(date.getTime())) return '';
+
+  return date.toISOString();
+};
+
+/** Opsi bawaan untuk tanggal dan jam. */
+const LOCAL_DATE_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+};
+
+/**
+ * Memformat waktu sesuai zona waktu perangkat pengguna.
+ * @param value - waktu sumber.
+ * @param options - opsi `Intl.DateTimeFormat`.
+ * @returns string tanggal sesuai zona perangkat.
+ */
+export const formatLocal = (
+  value: string | Date,
+  options: Intl.DateTimeFormatOptions = LOCAL_DATE_TIME_OPTIONS,
+): string => {
+  const date = typeof value === 'string' ? new Date(value) : value;
+
+  if (Number.isNaN(date.getTime())) return '-';
+
+  return date.toLocaleString('id-ID', options);
+};
+```
+
+```tsx
+// komponen client
+import * as Datetime from '@/utils/datetime';
+
+<p>{Datetime.formatLocal(item.created_at)}</p>;
+```
+
+### 11.C Tombol, Tautan, dan Efek Hover
+
+Semua elemen yang bisa diklik **wajib** terlihat bisa diklik: kursor
+menjadi tangan dan ada perubahan visual saat hover.
+
+- **Kursor pointer wajib.** Tombol, tautan, item menu, tab, dan pilihan
+  aktif memakai `cursor-pointer`. Elemen yang dinonaktifkan
+  (`cursor-not-allowed` atau `disabled`) dikecualikan. Utility
+  `cursor-pointer` proyek ditulis di `src/styles/global.css` **di
+  dalam blok `@layer utilities`**; kalau ditulis di luar lapisan itu,
+  aturan dasar utility mengalahkan varian `hover:*` dari Tailwind
+  sehingga efek hover tidak pernah aktif.
 - **Arah efek hover mengikuti berat tombol.** Tombol berwarna pekat
   dibuat **lebih terang** saat hover; tombol terang atau beroutline
-  dibuat **lebih gelap**:
+  dibuat **lebih gelap** saat hover.
 
   | Jenis tombol           | Contoh kelas dasar        | Efek hover                                        |
   | ---------------------- | ------------------------- | ------------------------------------------------- |
@@ -1491,19 +1547,16 @@ dibaca pengguna.
 - **Varian opasitas dilarang** dipakai sebagai efek hover tombol
   (`hover:bg-primary/90`). Perubahan sepuluh persen tidak terbaca;
   pakai token warna hover yang memang dirancang untuk keadaan itu.
-
-- **Transisi wajib** memakai `transition-colors` untuk tombol dan
-  `transition-all` atau `transition-shadow` untuk kartu, supaya
-  perubahan terasa halus dan bukan melompat.
+- **Transisi halus** pada elemen yang berubah warna saat hover
+  (`transition-colors`).
 - **Kartu yang bisa diklik** memakai `hover:shadow-card-hover` dengan
   token `--shadow-card-hover` supaya terasa terangkat.
-- **Aksi destruktif wajib dikonfirmasi.** Tombol keluar, hapus, atau
-  membatalkan status membuka modal varian `danger` terlebih dahulu
-  (varian modal di Bagian 6.2), tidak langsung mengubah data.
+- **Aksi destruktif** (keluar, hapus, batalkan pesanan) memakai warna
+  `danger`; konfirmasi lewat modal varian `danger` (Bagian 6.2).
 - **Ikon keluar** memakai `SignOutIcon` dari
   `components/element/Icons.tsx` (di-parse dari
-  `svgs/solid/arrow-right-from-bracket.svg`), bukan gambar SVG
-  mentah.
+  `svgs/solid/arrow-right-from-bracket.svg`), bukan gambar
+  acak dari mana saja.
 
 ---
 
@@ -1646,6 +1699,10 @@ ditulis "N/A", bukan dilewati.
       `@font-face` lokal di `assets/fonts/`).
 - [ ] `loading.tsx` (skeleton), `error.tsx`, `not-found.tsx` ada di
       route penting; error tidak membocorkan stack.
+- [ ] Waktu dari server berupa ISO string UTC; konversi ke zona
+      perangkat lewat `utils/datetime.ts` (`formatLocal`); tidak ada
+      `toLocaleString()` langsung di komponen; tidak ada offset
+      hardcode (`+07:00`).
 - [ ] Responsif diuji di mobile, tablet, desktop; pakai breakpoint
       Tailwind; `useDevice` hanya untuk yang tidak bisa CSS, dan
       tidak merender elemen berbeda berbasis `useDevice` di komponen
@@ -1653,7 +1710,3 @@ ditulis "N/A", bukan dilewati.
 - [ ] Tidak ada `console.log`, `any`, emoji, hex literal tersebar,
       atau teks UI hardcode di luar katalog.
 - [ ] `tsc --noEmit`, lint, dan test relevan lolos.
-
-```
-
-```
