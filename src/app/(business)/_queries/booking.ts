@@ -1,7 +1,8 @@
 import { AppError } from '@/helpers/appError';
 import { pool, withTransaction } from '@/lib/pg';
 
-import type { Booking, BookingStatus } from '@/@types/catalog';
+import type { PoolClient } from 'pg';
+import type { Booking, BookingStatus, TableStatus } from '@/@types/catalog';
 
 /**
  * Mengambil daftar booking untuk admin.
@@ -41,7 +42,41 @@ export const listBookings = async (options: {
 };
 
 /**
+ * Memeriksa apakah meja masih dipakai booking lain yang aktif.
+ *
+ * @param client - client transaksi database.
+ * @param tableId - ID meja.
+ * @param excludeBookingId - booking yang sedang diproses (diabaikan).
+ * @returns `true` bila ada booking `pending` atau `confirmed` lain.
+ */
+const hasOtherActiveBooking = async (
+  client: PoolClient,
+  tableId: string,
+  excludeBookingId: string,
+): Promise<boolean> => {
+  const result = await client.query(
+    `
+    SELECT 1
+      FROM bookings
+     WHERE table_id = $1
+       AND id <> $2
+       AND status IN ('pending', 'confirmed')
+     LIMIT 1
+    `,
+    [tableId, excludeBookingId],
+  );
+
+  return Boolean(result.rowCount && result.rowCount > 0);
+};
+
+/**
  * Mengubah status booking dan menyesuaikan status meja.
+ *
+ * Status meja mengikuti status booking: booking yang dikonfirmasi membuat
+ * meja `reserved` (Dipesan), booking yang selesai mengosongkan kembali
+ * meja menjadi `available` (Tersedia) supaya bisa dipesan lagi. Booking
+ * yang ditolak atau dibatalkan hanya melepas reservasi; meja yang sedang
+ * `occupied` (Terisi) tidak ikut dikosongkan.
  *
  * @param bookingId - ID booking.
  * @param status - status baru.
@@ -52,9 +87,17 @@ export const updateBookingStatus = async (
   status: BookingStatus,
 ): Promise<Booking> => {
   return withTransaction(async (client) => {
-    const current = await client.query<{ table_id: string | null; status: BookingStatus }>(
+    const current = await client.query<{
+      table_id: string | null;
+      status: BookingStatus;
+      table_status: TableStatus | null;
+    }>(
       `
-      SELECT table_id, status FROM bookings WHERE id = $1 FOR UPDATE
+      SELECT b.table_id, b.status, t.status AS table_status
+        FROM bookings b
+        LEFT JOIN cafe_tables t ON t.id = b.table_id
+       WHERE b.id = $1
+       FOR UPDATE OF b
       `,
       [bookingId],
     );
@@ -79,7 +122,22 @@ export const updateBookingStatus = async (
     if (!booking) throw new AppError('INTERNAL');
 
     if (previous.table_id) {
-      const tableStatus = status === 'confirmed' ? 'reserved' : 'available';
+      let tableStatus: TableStatus = 'available';
+
+      if (status === 'confirmed') {
+        tableStatus = 'reserved';
+      } else if (status !== 'completed' && previous.table_status === 'occupied') {
+        // Pelanggan masih memakai meja; pembatalan booking tidak boleh
+        // membuat meja terlihat tersedia.
+        tableStatus = 'occupied';
+      }
+
+      if (
+        tableStatus === 'available' &&
+        (await hasOtherActiveBooking(client, previous.table_id, bookingId))
+      ) {
+        tableStatus = 'reserved';
+      }
 
       await client.query(
         `
