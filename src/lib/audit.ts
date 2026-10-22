@@ -16,6 +16,7 @@ export const AUDIT_ACTIONS = {
   customerCreated: 'customer.created',
   menuItemSaved: 'menu.item_saved',
   tableSaved: 'table.saved',
+  tableStatusUpdated: 'table.status_updated',
   bookingStatusUpdated: 'booking.status_updated',
   itemAvailabilityToggled: 'menu.availability_toggled',
   pointsAdjusted: 'points.adjusted',

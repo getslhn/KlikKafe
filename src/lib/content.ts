@@ -41,6 +41,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'menu.item_saved': 'Item menu disimpan',
   'menu.availability_toggled': 'Ketersediaan menu diubah',
   'table.saved': 'Meja disimpan',
+  'table.status_updated': 'Status meja diperbarui',
   'booking.status_updated': 'Status booking diubah',
   'points.adjusted': 'Poin pelanggan disesuaikan',
   'points.rule_updated': 'Aturan poin diperbarui',

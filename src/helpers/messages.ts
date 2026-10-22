@@ -205,6 +205,11 @@ export const MESSAGES = {
     description: 'Data meja berhasil disimpan.',
     http: 200,
   },
+  TABLE_STATUS_UPDATED: {
+    title: 'Status Meja Diperbarui',
+    description: 'Status meja berhasil diperbarui.',
+    http: 200,
+  },
   TABLES_LOADED: {
     title: 'Meja Tersedia',
     description: 'Daftar meja tersedia berhasil dimuat.',
