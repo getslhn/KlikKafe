@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { describeItemAvailability } from '@/helpers/auditDetail';
 import { ok, toActionResult } from '@/helpers/actionResult';
 import { AUDIT_ACTIONS, logAudit } from '@/lib/audit';
 import { requireRole } from '@/lib/session';
@@ -28,9 +29,9 @@ const toggleItemAvailabilityAction = async (
 
     if (!itemId) throw new Error('itemId wajib diisi');
 
-    const updated = await MenuQuery.setItemAvailability(itemId, isAvailable);
+    const itemName = await MenuQuery.setItemAvailability(itemId, isAvailable);
 
-    if (!updated) {
+    if (!itemName) {
       return {
         status: 'error',
         title: 'Menu Tidak Ditemukan',
@@ -46,7 +47,7 @@ const toggleItemAvailabilityAction = async (
       actor: admin,
       entityType: 'menu_item',
       entityId: itemId,
-      detail: `Ketersediaan item -> ${isAvailable ? 'tersedia' : 'habis'}`,
+      detail: describeItemAvailability(itemName, isAvailable),
     });
 
     return ok('ITEM_AVAILABILITY_UPDATED');

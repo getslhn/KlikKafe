@@ -165,18 +165,19 @@ export const upsertMenuItem = async (input: {
  *
  * @param itemId - ID item.
  * @param isAvailable - `false` berarti ditandai habis.
- * @returns `true` bila item ditemukan dan diubah.
+ * @returns nama item bila item ditemukan dan diubah, `null` bila tidak ada.
  */
 export const setItemAvailability = async (
   itemId: string,
   isAvailable: boolean,
-): Promise<boolean> => {
-  const result = await pool.query(
+): Promise<string | null> => {
+  const result = await pool.query<{ name: string }>(
     `
     UPDATE menu_items SET is_available = $2, updated_at = NOW() WHERE id = $1
+    RETURNING name
     `,
     [itemId, isAvailable],
   );
 
-  return (result.rowCount ?? 0) > 0;
+  return result.rows[0]?.name ?? null;
 };
