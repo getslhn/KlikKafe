@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { InfoIcon } from '@/components/element/Icons';
 import Select from '@/components/ui/Select';
+import { humanizeAuditDetail } from '@/helpers/auditDetail';
 import { formatDateTime } from '@/helpers/format';
 import { AUDIT_ACTION_LABELS } from '@/lib/content';
 
@@ -114,7 +115,9 @@ const AdminAuditClient = ({
                   <td className="font-body text-muted px-4 py-3 whitespace-nowrap">
                     {log.actor_name || '-'}
                   </td>
-                  <td className="font-body text-muted px-4 py-3">{log.detail || '-'}</td>
+                  <td className="font-body text-foreground px-4 py-3">
+                    {humanizeAuditDetail(log.action, log.detail) || '-'}
+                  </td>
                 </tr>
               ))}
             </tbody>
