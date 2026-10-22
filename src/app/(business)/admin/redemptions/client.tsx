@@ -8,7 +8,7 @@ import { CheckIcon, GiftIcon, XIcon } from '@/components/element/Icons';
 import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
-import { REDEMPTION_STATUS_LABELS, isRedemptionProcessable } from '@/lib/promoStatus';
+import { REDEMPTION_STATUS_LABELS, isRedemptionProcessable } from '@/helpers/promoStatus';
 
 import type { ReactElement } from 'react';
 import type { ActionResult } from '@/@types/globals';

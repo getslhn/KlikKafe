@@ -9,7 +9,7 @@ import Select from '@/components/ui/Select';
 import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
-import { ANNOUNCEMENT_TARGET_LABELS } from '@/lib/content';
+import { ANNOUNCEMENT_TARGET_LABELS } from '@/helpers/content';
 
 import type { ReactElement } from 'react';
 import type { ActionResult } from '@/@types/globals';

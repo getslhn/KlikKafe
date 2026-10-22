@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { ArrowLeftIcon, ArrowRightIcon, InfoIcon } from '@/components/element/Icons';
 import * as Datetime from '@/utils/datetime';
-import { ARTICLE_CATEGORY_LABELS } from '@/lib/content';
+import { ARTICLE_CATEGORY_LABELS } from '@/helpers/content';
 
 import type { ReactElement } from 'react';
 import type { Article } from '@/@types/article';

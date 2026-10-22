@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { ArrowLeftIcon, ArrowRightIcon, StampIcon } from '@/components/element/Icons';
 import * as Datetime from '@/utils/datetime';
-import { POINT_TYPE_LABELS } from '@/lib/points';
+import { POINT_TYPE_LABELS } from '@/helpers/points';
 
 import type { ReactElement } from 'react';
 import type { PointTransaction } from '@/@types/loyalty';

@@ -9,7 +9,7 @@ import { CheckCircleIcon, StampIcon, UsersIcon } from '@/components/element/Icon
 import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
-import { POINT_TYPE_LABELS } from '@/lib/points';
+import { POINT_TYPE_LABELS } from '@/helpers/points';
 
 import type { ReactElement } from 'react';
 import type { ActionResult } from '@/@types/globals';

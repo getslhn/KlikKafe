@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import * as ArticleQuery from '@/app/(customer)/_queries/article';
 import { getSession } from '@/lib/session';
-import { ARTICLE_CATEGORY_LABELS } from '@/lib/content';
+import { ARTICLE_CATEGORY_LABELS } from '@/helpers/content';
 import * as Datetime from '@/utils/datetime';
 
 import { ArrowLeftIcon } from '@/components/element/Icons';

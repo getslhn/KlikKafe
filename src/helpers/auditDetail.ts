@@ -13,13 +13,13 @@ import {
   ARTICLE_CATEGORY_LABELS,
   ARTICLE_STATUS_LABELS,
   ANNOUNCEMENT_TARGET_LABELS,
-} from '@/lib/content';
+} from '@/helpers/content';
 import {
   BOOKING_STATUS_LABELS,
   ORDER_STATUS_LABELS,
   TABLE_STATUS_LABELS,
-} from '@/lib/catalogStatus';
-import { REDEMPTION_STATUS_LABELS } from '@/lib/promoStatus';
+} from '@/helpers/catalogStatus';
+import { REDEMPTION_STATUS_LABELS } from '@/helpers/promoStatus';
 
 import type { AnnouncementTarget } from '@/@types/announcement';
 import type { ArticleCategory, ArticleStatus } from '@/@types/article';

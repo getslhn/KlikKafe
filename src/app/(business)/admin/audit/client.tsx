@@ -6,7 +6,7 @@ import { InfoIcon } from '@/components/element/Icons';
 import Select from '@/components/ui/Select';
 import { humanizeAuditDetail } from '@/helpers/auditDetail';
 import * as Datetime from '@/utils/datetime';
-import { AUDIT_ACTION_LABELS } from '@/lib/content';
+import { AUDIT_ACTION_LABELS } from '@/helpers/content';
 
 import type { ReactElement } from 'react';
 import type { AuditLog } from '@/@types/audit';

@@ -1,5 +1,5 @@
 import { AppError } from '@/helpers/appError';
-import { isPointRuleCode } from '@/lib/points';
+import { isPointRuleCode } from '@/helpers/points';
 import * as UserInput from '@/validators/inputs/user';
 
 import type { AdjustPointsInput, PointRuleInput } from '@/@types/loyalty';

@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { ArrowLeftIcon, CoffeeIcon, StampIcon } from '@/components/element/Icons';
 import { cn } from '@/helpers/utils';
-import { STAMP_GOAL, STAMP_REWARD, stampProgress } from '@/lib/stamps';
+import { STAMP_GOAL, STAMP_REWARD, stampProgress } from '@/helpers/stamps';
 
 import type { ReactElement } from 'react';
 

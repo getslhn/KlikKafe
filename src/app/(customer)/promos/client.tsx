@@ -9,7 +9,7 @@ import { ArrowLeftIcon, GiftIcon, StampIcon } from '@/components/element/Icons';
 import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
-import { REDEMPTION_STATUS_LABELS } from '@/lib/promoStatus';
+import { REDEMPTION_STATUS_LABELS } from '@/helpers/promoStatus';
 
 import type { ReactElement } from 'react';
 import type { ActionResult } from '@/@types/globals';

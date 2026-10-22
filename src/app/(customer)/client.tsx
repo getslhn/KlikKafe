@@ -20,7 +20,7 @@ import { envClient } from '@/config/envClient';
 import { formatRupiah } from '@/helpers/currency';
 import * as Datetime from '@/utils/datetime';
 import { cn } from '@/helpers/utils';
-import { STAMP_GOAL, stampProgress } from '@/lib/stamps';
+import { STAMP_GOAL, stampProgress } from '@/helpers/stamps';
 
 import type { ReactElement } from 'react';
 import type { Booking, Order } from '@/@types/catalog';

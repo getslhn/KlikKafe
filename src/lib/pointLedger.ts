@@ -1,10 +1,10 @@
 import 'server-only';
 
-import { POINT_RULE_CODES } from '@/lib/points';
-import { STAMP_GOAL } from '@/lib/stamps';
+import { POINT_RULE_CODES } from '@/helpers/points';
+import { STAMP_GOAL } from '@/helpers/stamps';
 
 import type { PoolClient } from 'pg';
-import type { PointRuleCode } from '@/lib/points';
+import type { PointRuleCode } from '@/helpers/points';
 import type { PointTransactionType } from '@/@types/loyalty';
 
 /**
