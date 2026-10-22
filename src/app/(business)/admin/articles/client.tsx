@@ -150,22 +150,22 @@ const AdminArticlesClient = ({ articles }: AdminArticlesClientProps): ReactEleme
           </article>
         ) : (
           <div className="rounded-card border-border shadow-card overflow-x-auto border bg-white">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-center text-sm">
               <thead className="bg-muted/10 text-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Judul
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Kategori
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Status
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Ditayangkan
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">
                     Aksi
                   </th>
                 </tr>
@@ -173,7 +173,7 @@ const AdminArticlesClient = ({ articles }: AdminArticlesClientProps): ReactEleme
               <tbody className="divide-border divide-y">
                 {articles.map((article) => (
                   <tr key={article.id}>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 text-left">
                       <p className="font-body text-foreground font-semibold">{article.title}</p>
                       <p className="font-body text-muted text-xs font-medium">/{article.slug}</p>
                     </td>
