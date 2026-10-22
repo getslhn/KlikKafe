@@ -94,6 +94,7 @@ Aturan lapisan di bawah tetap berlaku.
 | Fungsi murni generik (datetime, generator, string, number)                                                      | `utils/<nama>.ts`                                                                                 |
 | Fungsi murni yang mengenal domain/proyek (pesan, error, logger, toast)                                          | `helpers/<nama>.ts`                                                                               |
 | Logika domain lintas fitur yang butuh akses database                                                            | `services/<nama>.ts`                                                                              |
+| Pencatatan audit (mutasi penting)                                                                               | `services/audit.ts`, `helpers/auditDetail.ts`                                                     |
 | Helper `cn()` untuk menggabungkan kelas Tailwind                                                                | `helpers/utils.ts`                                                                                |
 | Format Rupiah                                                                                                   | `helpers/currency.ts`                                                                             |
 | Label dan konstanta domain (status meja, status promo, poin, stamp, konten)                                     | `helpers/<nama>.ts`                                                                               |
