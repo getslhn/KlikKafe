@@ -368,14 +368,28 @@ pending  →  confirmed  →  completed
 rejected    cancelled
 ```
 
+| Status      | Arti                                            | Tampilan admin | Tampilan pelanggan  |
+| ----------- | ----------------------------------------------- | -------------- | ------------------- |
+| `pending`   | Menunggu keputusan admin.                       | Menunggu       | Menunggu Konfirmasi |
+| `confirmed` | Booking disetujui, meja ditandai `reserved`.    | Dikonfirmasi   | Dikonfirmasi        |
+| `completed` | Pelanggan selesai, meja kembali ke `available`. | Selesai        | Selesai             |
+| `rejected`  | Admin menolak permintaan.                       | Ditolak        | Ditolak             |
+| `cancelled` | Booking dibatalkan.                             | Dibatalkan     | Dibatalkan          |
+
 ### Aturan
 
-- Satu meja tidak boleh punya booking aktif pada tanggal dan jam yang sama.
+- Satu meja tidak boleh punya booking aktif (`pending` atau `confirmed`) pada tanggal dan jam yang sama; meja yang bentrok tidak ditampilkan saat pelanggan memilih meja.
+- Hanya meja berstatus `available` yang dapat dipilih pelanggan. Meja `reserved` atau `occupied` terkunci dan tidak bisa dipesan.
 - Booking `pending` menunggu konfirmasi admin; pelanggan sekadar melihat
   status berubah menjadi `confirmed`.
+- Konfirmasi admin membuat status meja menjadi `reserved`. Admin lalu
+  dapat menandai meja `occupied` saat pelanggan datang, dan menandai
+  booking `completed` yang mengembalikan meja ke `available`.
 - Pembatalan oleh pelanggan maupun admin dibedakan melalui status
   `cancelled`; penolakan admin memakai `rejected`.
 - Booking yang berstatus `confirmed` dapat ditautkan ke pesanan dine-in.
+- Tanggal dan jam booking selalu ditampilkan dalam format lokal yang
+  mudah dibaca, misalnya `23 Okt 2026, 19:00`.
 
 ---
 
@@ -389,8 +403,17 @@ Admin mengelola meja cafe.
 | `capacity` | Kapasitas orang.                     |
 | `status`   | `available`, `reserved`, `occupied`. |
 
-Status meja bersifat informatif untuk denah; penentuan status tetap
-menggantung pada keputusan admin, bukan mengunci pesanan.
+| Status      | Tampilan | Arti                                                        |
+| ----------- | -------- | ----------------------------------------------------------- |
+| `available` | Tersedia | Meja kosong dan bisa dipesan pelanggan.                     |
+| `reserved`  | Dipesan  | Meja diblokir untuk booking yang menunggu atau masih aktif. |
+| `occupied`  | Terisi   | Pelanggan sedang memakai meja.                              |
+
+Status meja menentukan ketersediaan booking: hanya meja `available` yang
+dapat dipilih pelanggan, dan pembatalan booking tidak boleh membuat meja
+yang sedang dipakai terlihat tersedia. Admin dapat mengubah status meja
+secara manual dari panel Meja, dan setiap perubahan status tercatat pada
+audit log.
 
 ---
 
@@ -753,6 +776,16 @@ leaderboard.toggled
   (`/admin/audit?action=...`).
 - Catatan bersifat append-only: perubahan data tidak pernah menghapus
   riwayat.
+- **Keterangan ditulis dalam bahasa manusia.** Isi kolom `detail` memakai
+  kalimat yang mudah dibaca admin, bukan kode program. Contoh:
+  `Meja A4 → Terisi`, `Booking Budi Santoso (23 Okt 2026, 19:00) → Dikonfirmasi`,
+  atau `Promo "Kopi Gratis" ditukar dengan 100 poin`. Penyusun keterangan
+  berada di `src/helpers/auditDetail.ts`, sedangkan label baku status
+  meja, booking, dan pesanan berada di `src/lib/catalogStatus.ts` agar
+  istilah yang dipakai konsisten.
+- Catatan lama yang masih memakai kode program dibaca ulang menjadi
+  kalimat manusia saat ditampilkan, sehingga riwayat lama tidak perlu
+  dimigrasi.
 
 ---
 
