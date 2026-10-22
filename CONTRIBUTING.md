@@ -24,11 +24,34 @@ Nama branch huruf kecil + hubung (`feat/halaman-absensi`).
 
 Prasyarat: PostgreSQL aktif dan `DATABASE_URL` terisi di `.env.local`.
 
-| Perintah                      | Fungsi                                                            |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `npm run db:migrate`          | Menjalankan seluruh migrasi di `database/migrations` (idempoten). |
-| `npm run db:seed`             | Migrasi + data seed, termasuk akun admin bawaan.                  |
-| `npm run admin:create -- ...` | Membuat akun admin baru tanpa data seed.                          |
+| Perintah                       | Fungsi                                                               |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `npm run db:migrate`           | Menjalankan seluruh migrasi di `database/migrations` (idempoten).    |
+| `npm run db:seed`              | Migrasi + data seed, termasuk akun admin bawaan.                     |
+| `npm run db:fresh klikkafe_db` | Buat ulang database dari nol: drop → create → `database/schema.sql`. |
+| `npm run db:drop klikkafe_db`  | Hapus seluruh database beserta datanya.                              |
+| `npm run admin:create -- ...`  | Membuat akun admin baru tanpa data seed.                             |
+
+`db:fresh` dan `db:drop` adalah tindakan merusak. Nama database dibaca
+dari argumen posisi (bila kosong, dari nama database pada
+`DATABASE_URL`) dan harus diketik ulang sebagai konfirmasi:
+
+```bash
+npm run db:fresh klikkafe_db --seed    # buat ulang + data seed
+npm run db:drop klikkafe_db            # konfirmasi: ketik "klikkafe_db"
+```
+
+Konfirmasi bisa dilewati dengan env `DB_CONFIRM=1` (PowerShell:
+`$env:DB_CONFIRM='1'; npm run db:drop klikkafe_db`). Flag `--confirm`
+hanya berlaku saat skrip dipanggil langsung lewat `node`, karena `npm
+run` menolak flag tak dikenal.
+
+Catatan skema: `db:fresh` menjalankan `database/schema.sql` (skema
+penuh dalam satu berkas), sedangkan `db:migrate` menjalankan berkas di
+`database/migrations/`. Hasil keduanya identik (tabel, kolom, dan index
+sama), tapi `db:migrate` tetap dipakai untuk menerapkan perubahan skema
+ke database yang sudah ada. `db:migrate` tidak menjalankan
+`database/schema.sql`.
 
 Akun admin bawaan dari `database/seed.sql` (ganti sebelum production):
 
