@@ -233,7 +233,7 @@ const BookingClient = ({ bookings }: BookingClientProps): ReactElement => {
                 </label>
                 <div className="relative">
                   <CalendarIcon
-                    className="text-muted absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2"
+                    className="text-muted pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
