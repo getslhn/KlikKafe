@@ -124,25 +124,25 @@ const AdminRedemptionsClient = ({ redemptions }: AdminRedemptionsClientProps): R
       </article>
     ) : (
       <div className="rounded-card border-border shadow-card overflow-x-auto border bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-center text-sm">
           <thead className="bg-muted/10 text-muted">
             <tr>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className="px-4 py-3 text-center font-semibold">
                 Pelanggan
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className="px-4 py-3 text-center font-semibold">
                 Promo
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className="px-4 py-3 text-center font-semibold">
                 Poin
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className="px-4 py-3 text-center font-semibold">
                 Status
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className="px-4 py-3 text-center font-semibold">
                 Waktu
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className="px-4 py-3 text-center font-semibold">
                 Aksi
               </th>
             </tr>
