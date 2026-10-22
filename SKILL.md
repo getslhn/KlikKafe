@@ -52,6 +52,10 @@ pertentangannya ke pengguna (lihat `AGENT.md` Bagian 8).
    - Validasi: contoh memakai fungsi TypeScript biasa. Jika
      `package.json` sudah punya library validasi (zod, valibot, dll.),
      pakai itu.
+   - Waktu: server mengembalikan ISO string UTC; client mengonversi ke
+     zona perangkat lewat `utils/datetime.ts` (`UI.md` Bagian 11.B).
+   - Audit: mutasi penting dicatat lewat `services/audit.ts`, keterangan
+     berupa kalimat manusia dari builder di `helpers/auditDetail.ts`.
    - Contoh memakai domain `story` (cerita milik pengguna) dengan
      route group `(user)`. Perbedaan bila memakai Supabase/Prisma ada di
      5.6.
@@ -68,6 +72,7 @@ konsumen kemudian.
 
 1. **Skema** — perubahan tabel: `database/schema.sql` + file migrasi
    baru berurutan. _Checkpoint: tanya pengguna sebelum mengubah skema._
+   Kolom waktu wajib `timestamptz`, bukan `timestamp`.
 2. **Tipe** — tipe baris dan tipe input (nama field = nama kolom):
    `@types/` bila lintas fitur, `_@types/` bila khusus fitur.
 3. **Query baca** — `_queries/<entitas>.ts` (read-only). Helper
@@ -81,7 +86,8 @@ konsumen kemudian.
    `_queries/`; `client.tsx`/`_components/` memanggil action. Detail
    komponen di `UI.md`.
 7. **Route Handler** — hanya bila Server Action tidak cocok (Bagian 8).
-8. **Test** — logika murni (validator, helper, kalkulasi).
+8. **Test** — logika murni (validator, helper, kalkulasi,
+   `utils/datetime.ts`).
 9. **Verifikasi** — `tsc --noEmit`, lint, test, lalu checklist Bagian 11.
 
 ---
@@ -133,17 +139,20 @@ konsumen kemudian.
 
 ## 3. Aturan Per Lapisan
 
-| Lapisan                       | Tugas                                                            | Tidak boleh                                          |
-| ----------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
-| `proxy.ts`                    | Gerbang navigasi: verifikasi sesi, alihkan ke login              | Otorisasi resource, aturan bisnis                    |
-| `page.tsx` / Server Component | Guard sesi, panggil `_queries/`, render                          | Mutasi data, memanggil `pool` langsung               |
-| `client.tsx` / `"use client"` | Interaktivitas; memanggil Server Action                          | Mengimpor modul server, memanggil `_queries/`/`pool` |
-| `_queries/`                   | Baca data, scoping `user_id`, kolom spesifik                     | INSERT/UPDATE/DELETE; keputusan boleh/tidak          |
-| `_actions/`                   | Guard, validasi, otorisasi, aturan bisnis, SQL tulis, invalidasi | Mengembalikan error mentah; teks UI hardcode         |
-| `validators/inputs/`          | Cek bentuk/format per field (murni)                              | Akses database, side effect                          |
-| `validators/<domain>.ts`      | Menggabungkan field jadi satu keputusan; boleh cek ke database   | Membentuk `ActionResult` sendiri                     |
-| `lib/`                        | Koneksi, sesi, rate limiter                                      | Aturan bisnis                                        |
-| `app/api/**/route.ts`         | Webhook, konsumen eksternal; guard + validasi + panggil fungsi   | Logika bisnis yang diduplikasi dari action           |
+| Lapisan                       | Tugas                                                                  | Tidak boleh                                          |
+| ----------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| `proxy.ts`                    | Gerbang navigasi: verifikasi sesi, alihkan ke login                    | Otorisasi resource, aturan bisnis                    |
+| `page.tsx` / Server Component | Guard sesi, panggil `_queries/`, render                                | Mutasi data, memanggil `pool` langsung               |
+| `client.tsx` / `"use client"` | Interaktivitas; memanggil Server Action                                | Mengimpor modul server, memanggil `_queries/`/`pool` |
+| `_queries/`                   | Baca data, scoping `user_id`, kolom spesifik                           | INSERT/UPDATE/DELETE; keputusan boleh/tidak          |
+| `_actions/`                   | Guard, validasi, otorisasi, aturan bisnis, SQL tulis, invalidasi       | Mengembalikan error mentah; teks UI hardcode         |
+| `validators/inputs/`          | Cek bentuk/format per field (murni)                                    | Akses database, side effect                          |
+| `validators/<domain>.ts`      | Menggabungkan field jadi satu keputusan; boleh cek ke database         | Membentuk `ActionResult` sendiri                     |
+| `lib/`                        | Konfigurasi/instance library pihak ketiga; koneksi, sesi, rate limiter | Aturan bisnis; fungsi murni generik                  |
+| `utils/`                      | Fungsi murni generik (datetime, generator)                             | Impor `lib/`, `helpers/`, atau `@types` domain       |
+| `helpers/`                    | Fungsi murni yang mengenal domain (pesan, error, logger, `cn`)         | Koneksi/instance library                             |
+| `services/`                   | Logika domain lintas fitur yang butuh akses database                   | Tanpa `server-only`; aturan milik satu fitur         |
+| `app/api/**/route.ts`         | Webhook, konsumen eksternal; guard + validasi + panggil fungsi         | Logika bisnis yang diduplikasi dari action           |
 
 Konvensi kode (rinci di `AGENT.md` 4.1 dan 4.3, `STRUCTURE.md`):
 
@@ -154,6 +163,8 @@ Konvensi kode (rinci di `AGENT.md` 4.1 dan 4.3, `STRUCTURE.md`):
 - Alias `@/` untuk semua impor; tanpa ekstensi berkas.
 - `_queries/` dan `validators/` diimpor sebagai namespace PascalCase
   (`import * as StoryQuery from "@/app/(user)/stories/_queries/story"`).
+- `utils/` yang mengekspor beberapa fungsi diimpor sebagai namespace
+  (`import * as Datetime from "@/utils/datetime"`).
 - Server Action diimpor sebagai default
   (`import deleteStoryAction from "@/app/(user)/stories/_actions/deleteStory"`).
 - Komponen diimpor sebagai default bila berkasnya berisi satu
@@ -191,12 +202,12 @@ dipakai validator dan `lib/` (lapisan global), jadi ditaruh di
 /** Identitas pengguna hasil verifikasi sesi. Hanya identitas inti, tanpa konteks yang bisa basi. */
 export interface AuthUser {
   id: string;
-  role: "user" | "admin";
+  role: 'user' | 'admin';
 }
 
 /** Hasil seragam setiap Server Action. */
 export type ActionResult<T = undefined> = {
-  status: "success" | "error";
+  status: 'success' | 'error';
   title: string;
   message: string;
   data?: T;
@@ -224,7 +235,7 @@ export type CreateStoryInput = {
 };
 
 /** Kunci urutan yang boleh dikirim client untuk daftar cerita. */
-export type StorySortKey = "created_at" | "title";
+export type StorySortKey = 'created_at' | 'title';
 ```
 
 ### 4.2 Pesan, Error, dan Builder Hasil — `helpers/`
@@ -245,70 +256,70 @@ export type MessageEntry = {
 export const MESSAGES = {
   // Umum
   VALIDATION: {
-    title: "Input Tidak Valid",
-    description: "Periksa kembali isian Anda.",
+    title: 'Input Tidak Valid',
+    description: 'Periksa kembali isian Anda.',
     http: 400,
   },
   UNAUTHENTICATED: {
-    title: "Tidak Terautentikasi",
-    description: "Sesi tidak valid. Silakan masuk kembali.",
+    title: 'Tidak Terautentikasi',
+    description: 'Sesi tidak valid. Silakan masuk kembali.',
     http: 401,
   },
   INVALID_CREDENTIALS: {
-    title: "Gagal Masuk",
-    description: "Email atau password salah.",
+    title: 'Gagal Masuk',
+    description: 'Email atau password salah.',
     http: 401,
   },
   FORBIDDEN: {
-    title: "Akses Ditolak",
-    description: "Anda tidak memiliki akses untuk aksi ini.",
+    title: 'Akses Ditolak',
+    description: 'Anda tidak memiliki akses untuk aksi ini.',
     http: 403,
   },
   NOT_FOUND: {
-    title: "Tidak Ditemukan",
-    description: "Data tidak ditemukan.",
+    title: 'Tidak Ditemukan',
+    description: 'Data tidak ditemukan.',
     http: 404,
   },
   CONFLICT: {
-    title: "Terjadi Konflik",
-    description: "Data bertentangan dengan data yang sudah ada.",
+    title: 'Terjadi Konflik',
+    description: 'Data bertentangan dengan data yang sudah ada.',
     http: 409,
   },
   RATE_LIMITED: {
-    title: "Terlalu Banyak Percobaan",
-    description: "Silakan coba lagi beberapa saat lagi.",
+    title: 'Terlalu Banyak Percobaan',
+    description: 'Silakan coba lagi beberapa saat lagi.',
     http: 429,
   },
   INTERNAL: {
-    title: "Terjadi Kesalahan",
-    description: "Terjadi kesalahan. Silakan coba lagi.",
+    title: 'Terjadi Kesalahan',
+    description: 'Terjadi kesalahan. Silakan coba lagi.',
     http: 500,
   },
   // Fitur story
   STORY_CREATED: {
-    title: "Berhasil",
-    description: "Cerita berhasil dibuat.",
+    title: 'Berhasil',
+    description: 'Cerita berhasil dibuat.',
     http: 201,
   },
   STORY_DELETED: {
-    title: "Berhasil",
-    description: "Cerita berhasil dihapus.",
+    title: 'Berhasil',
+    description: 'Cerita berhasil dihapus.',
     http: 200,
   },
   STORY_FETCHED: {
-    title: "Berhasil",
-    description: "Cerita berhasil diambil.",
+    title: 'Berhasil',
+    description: 'Cerita berhasil diambil.',
     http: 200,
   },
   // Fitur pembelian
   INSUFFICIENT_BALANCE: {
-    title: "Saldo Tidak Cukup",
-    description: "Saldo tidak mencukupi.",
+    title: 'Saldo Tidak Cukup',
+    description: 'Saldo tidak mencukupi.',
     http: 409,
   },
   ITEM_PURCHASED: {
-    title: "Berhasil",
-    description: "Pembelian berhasil.",
+    title: 'Berhasil',
+    description: 'Pembelian berhasil.',
     http: 200,
   },
 } as const satisfies Record<string, MessageEntry>;
@@ -318,7 +329,7 @@ export type MessageCode = keyof typeof MESSAGES;
 
 ```ts
 // helpers/appError.ts
-import type { MessageCode } from "@/helpers/messages";
+import type { MessageCode } from '@/helpers/messages';
 
 /** Kegagalan yang diketahui: membawa kode katalog, bukan teks UI. */
 export class AppError extends Error {
@@ -331,7 +342,7 @@ export class AppError extends Error {
    */
   constructor(code: MessageCode, fieldErrors?: Record<string, string>) {
     super(code);
-    this.name = "AppError";
+    this.name = 'AppError';
     this.code = code;
     if (fieldErrors) this.fieldErrors = fieldErrors;
   }
@@ -340,14 +351,14 @@ export class AppError extends Error {
 
 ```ts
 // helpers/actionResult.ts
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow } from 'next/navigation';
 
-import { AppError } from "@/helpers/appError";
-import { logError } from "@/helpers/logger";
-import { MESSAGES } from "@/helpers/messages";
+import { AppError } from '@/helpers/appError';
+import { logError } from '@/helpers/logger';
+import { MESSAGES } from '@/helpers/messages';
 
-import type { ActionResult } from "@/@types/globals";
-import type { MessageCode } from "@/helpers/messages";
+import type { ActionResult } from '@/@types/globals';
+import type { MessageCode } from '@/helpers/messages';
 
 /**
  * Membentuk hasil sukses dari katalog pesan.
@@ -356,11 +367,8 @@ import type { MessageCode } from "@/helpers/messages";
  * @param data - payload opsional.
  * @returns `ActionResult` bersatus `success`.
  */
-export const ok = <T = undefined>(
-  code: MessageCode,
-  data?: T,
-): ActionResult<T> => ({
-  status: "success",
+export const ok = <T = undefined>(code: MessageCode, data?: T): ActionResult<T> => ({
+  status: 'success',
   title: MESSAGES[code].title,
   message: MESSAGES[code].description,
   ...(data !== undefined ? { data } : {}),
@@ -373,11 +381,8 @@ export const ok = <T = undefined>(
  * @param fieldErrors - pesan per-field opsional.
  * @returns `ActionResult` bersatus `error`.
  */
-export const fail = (
-  code: MessageCode,
-  fieldErrors?: Record<string, string>,
-): ActionResult => ({
-  status: "error",
+export const fail = (code: MessageCode, fieldErrors?: Record<string, string>): ActionResult => ({
+  status: 'error',
   title: MESSAGES[code].title,
   message: MESSAGES[code].description,
   ...(fieldErrors ? { fieldErrors } : {}),
@@ -397,23 +402,23 @@ export const toActionResult = (err: unknown): ActionResult => {
 
   if (err instanceof AppError) return fail(err.code, err.fieldErrors);
 
-  logError("server-action", err);
+  logError('server-action', err);
 
-  return fail("INTERNAL");
+  return fail('INTERNAL');
 };
 ```
 
 ```ts
 // helpers/apiResponse.ts — padanan untuk Route Handler
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-import { AppError } from "@/helpers/appError";
-import { logError } from "@/helpers/logger";
-import { MESSAGES } from "@/helpers/messages";
+import { AppError } from '@/helpers/appError';
+import { logError } from '@/helpers/logger';
+import { MESSAGES } from '@/helpers/messages';
 
-import type { MessageCode } from "@/helpers/messages";
+import type { MessageCode } from '@/helpers/messages';
 
-const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" } as const;
+const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store' } as const;
 
 /**
  * Respons sukses Route Handler.
@@ -422,10 +427,7 @@ const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" } as const;
  * @param data - payload opsional.
  * @returns respons JSON dengan status HTTP dari katalog.
  */
-export const jsonOk = <T = undefined>(
-  code: MessageCode,
-  data?: T,
-): NextResponse =>
+export const jsonOk = <T = undefined>(code: MessageCode, data?: T): NextResponse =>
   NextResponse.json(
     {
       title: MESSAGES[code].title,
@@ -442,17 +444,15 @@ export const jsonOk = <T = undefined>(
  * @returns respons JSON; error tak terduga menjadi 500 generik.
  */
 export const jsonError = (err: unknown): NextResponse => {
-  const code: MessageCode = err instanceof AppError ? err.code : "INTERNAL";
+  const code: MessageCode = err instanceof AppError ? err.code : 'INTERNAL';
 
-  if (!(err instanceof AppError)) logError("route-handler", err);
+  if (!(err instanceof AppError)) logError('route-handler', err);
 
   return NextResponse.json(
     {
       title: MESSAGES[code].title,
       message: MESSAGES[code].description,
-      ...(err instanceof AppError && err.fieldErrors
-        ? { fieldErrors: err.fieldErrors }
-        : {}),
+      ...(err instanceof AppError && err.fieldErrors ? { fieldErrors: err.fieldErrors } : {}),
     },
     { status: MESSAGES[code].http, headers: PRIVATE_HEADERS },
   );
@@ -468,15 +468,15 @@ Guard memverifikasi identitas dari **cookie sesi di server**, bukan dari
 argumen. Kunci algoritma yang diizinkan.
 
 ```ts
-import "server-only";
+import 'server-only';
 
-import { jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { jwtVerify } from 'jose';
+import { cookies } from 'next/headers';
 
-import { env, SESSION_COOKIE } from "@/config/env";
-import { AppError } from "@/helpers/appError";
+import { env, SESSION_COOKIE } from '@/config/env';
+import { AppError } from '@/helpers/appError';
 
-import type { AuthUser } from "@/@types/globals";
+import type { AuthUser } from '@/@types/globals';
 
 const key = new TextEncoder().encode(env.jwtSecret);
 
@@ -493,13 +493,13 @@ export const getSession = async (): Promise<AuthUser | undefined> => {
   if (!token) return undefined;
 
   try {
-    const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, key, { algorithms: ['HS256'] });
 
-    if (typeof payload.sub !== "string") return undefined;
+    if (typeof payload.sub !== 'string') return undefined;
 
     return {
       id: payload.sub,
-      role: payload["role"] === "admin" ? "admin" : "user",
+      role: payload['role'] === 'admin' ? 'admin' : 'user',
     };
   } catch {
     // Token rusak/kedaluwarsa diperlakukan sama dengan tanpa sesi.
@@ -516,7 +516,7 @@ export const getSession = async (): Promise<AuthUser | undefined> => {
 export const requireUser = async (): Promise<AuthUser> => {
   const user = await getSession();
 
-  if (!user) throw new AppError("UNAUTHENTICATED");
+  if (!user) throw new AppError('UNAUTHENTICATED');
 
   return user;
 };
@@ -527,12 +527,10 @@ export const requireUser = async (): Promise<AuthUser> => {
  * @param roles - peran yang diizinkan.
  * @returns identitas pengguna. Melempar `AppError("FORBIDDEN")`.
  */
-export const requireRole = async (
-  ...roles: AuthUser["role"][]
-): Promise<AuthUser> => {
+export const requireRole = async (...roles: AuthUser['role'][]): Promise<AuthUser> => {
   const user = await requireUser();
 
-  if (!roles.includes(user.role)) throw new AppError("FORBIDDEN");
+  if (!roles.includes(user.role)) throw new AppError('FORBIDDEN');
 
   return user;
 };
@@ -554,22 +552,33 @@ Yang ditiru:
 - Nama kolom dinamis (urutan) **dipetakan lewat allowlist** konstan.
 - `_queries/` murni baca dan tidak melempar `AppError`; keputusan 404
   ada di pemanggil.
+- **Waktu disimpan UTC, ditampilkan lokal.** Kolom waktu di PostgreSQL
+  bertipe `timestamptz` (UTC). Query mengembalikan `Date` apa adanya;
+  jangan mengonversi di query atau di service. Server Action dan Route
+  Handler mengembalikan waktu sebagai **ISO string UTC**
+  (`date.toISOString()`). Konversi ke zona waktu perangkat dilakukan
+  di client lewat `utils/datetime.ts` (`UI.md` Bagian 11.B).
+- **Kolom `DATE` dikecualikan.** Tanggal tanpa jam (mis.
+  `booking_date`) tidak punya zona waktu, jadi query mengambilnya sebagai
+  teks `YYYY-MM-DD` (`booking_date::text`) dan client membacanya lewat
+  `Datetime.formatDateOnly`. Pencarian tanggal memakai
+  `Datetime.toIsoDate` (waktu lokal), supaya tanggal tidak bergeser
+  karena zona waktu.
 
 ```ts
 // lib/pg.ts
-import "server-only";
+import 'server-only';
 
-import { Pool } from "pg";
+import { Pool } from 'pg';
 
-import { env } from "@/config/env";
+import { env } from '@/config/env';
 
-import type { PoolClient } from "pg";
+import type { PoolClient } from 'pg';
 
 const globalForPg = globalThis as unknown as { pgPool?: Pool };
 
 /** Satu pool per proses; di dev di-cache di `globalThis` agar HMR tidak menumpuk koneksi. */
-export const pool: Pool =
-  globalForPg.pgPool ?? new Pool({ connectionString: env.databaseUrl });
+export const pool: Pool = globalForPg.pgPool ?? new Pool({ connectionString: env.databaseUrl });
 
 if (!env.isProduction) globalForPg.pgPool = pool;
 
@@ -581,21 +590,19 @@ if (!env.isProduction) globalForPg.pgPool = pool;
  * dalamnya WAJIB memakai client ini, bukan `pool`.
  * @returns nilai kembalian `work`.
  */
-export const withTransaction = async <T>(
-  work: (client: PoolClient) => Promise<T>,
-): Promise<T> => {
+export const withTransaction = async <T>(work: (client: PoolClient) => Promise<T>): Promise<T> => {
   const client = await pool.connect();
 
   try {
-    await client.query("BEGIN");
+    await client.query('BEGIN');
 
     const result = await work(client);
 
-    await client.query("COMMIT");
+    await client.query('COMMIT');
 
     return result;
   } catch (err: unknown) {
-    await client.query("ROLLBACK");
+    await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
@@ -605,16 +612,16 @@ export const withTransaction = async <T>(
 
 ```ts
 // app/(user)/_queries/story.ts
-import "server-only";
+import 'server-only';
 
-import { pool } from "@/lib/pg";
+import { pool } from '@/lib/pg';
 
-import type { StoryData, StorySortKey } from "@/@types/story";
+import type { StoryData, StorySortKey } from '@/@types/story';
 
 /** Kolom yang boleh dipakai untuk pengurutan; kunci = nilai dari client, nilai = nama kolom asli. */
 const SORTABLE_COLUMNS: Record<StorySortKey, string> = {
-  created_at: "created_at",
-  title: "title",
+  created_at: 'created_at',
+  title: 'title',
 };
 
 /**
@@ -653,13 +660,13 @@ export const listByOwner = async (
     limit: number;
     offset: number;
     sortBy: StorySortKey;
-    direction: "asc" | "desc";
+    direction: 'asc' | 'desc';
   },
 ): Promise<StoryData[]> => {
   // Nama kolom/arah TIDAK boleh berasal langsung dari input: dipetakan
   // lewat allowlist. Semua NILAI tetap lewat placeholder.
   const column = SORTABLE_COLUMNS[options.sortBy];
-  const direction = options.direction === "asc" ? "ASC" : "DESC";
+  const direction = options.direction === 'asc' ? 'ASC' : 'DESC';
 
   const result = await pool.query<StoryData>(
     `
@@ -698,11 +705,11 @@ Yang ditiru:
  * @returns pesan galat, atau `undefined` bila valid.
  */
 export const validateTitle = (value: unknown): string | undefined => {
-  if (typeof value !== "string") return "Judul harus berupa teks.";
+  if (typeof value !== 'string') return 'Judul harus berupa teks.';
 
   const length = value.trim().length;
 
-  if (length < 3 || length > 120) return "Judul harus 3–120 karakter.";
+  if (length < 3 || length > 120) return 'Judul harus 3–120 karakter.';
 
   return undefined;
 };
@@ -714,11 +721,11 @@ export const validateTitle = (value: unknown): string | undefined => {
  * @returns pesan galat, atau `undefined` bila valid.
  */
 export const validateContent = (value: unknown): string | undefined => {
-  if (typeof value !== "string") return "Isi harus berupa teks.";
+  if (typeof value !== 'string') return 'Isi harus berupa teks.';
 
   const length = value.trim().length;
 
-  if (length < 1 || length > 20000) return "Isi harus 1–20.000 karakter.";
+  if (length < 1 || length > 20000) return 'Isi harus 1–20.000 karakter.';
 
   return undefined;
 };
@@ -730,10 +737,9 @@ export const validateContent = (value: unknown): string | undefined => {
  * @returns pesan galat, atau `undefined` bila valid.
  */
 export const validateId = (value: unknown): string | undefined => {
-  const uuid =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  if (typeof value !== "string" || !uuid.test(value)) return "ID tidak valid.";
+  if (typeof value !== 'string' || !uuid.test(value)) return 'ID tidak valid.';
 
   return undefined;
 };
@@ -741,10 +747,10 @@ export const validateId = (value: unknown): string | undefined => {
 
 ```ts
 // validators/story.ts
-import { AppError } from "@/helpers/appError";
-import * as StoryInput from "@/validators/inputs/story";
+import { AppError } from '@/helpers/appError';
+import * as StoryInput from '@/validators/inputs/story';
 
-import type { CreateStoryInput, StorySortKey } from "@/@types/story";
+import type { CreateStoryInput, StorySortKey } from '@/@types/story';
 
 /**
  * Memvalidasi input pembuatan cerita dan hanya mengambil field yang
@@ -755,23 +761,23 @@ import type { CreateStoryInput, StorySortKey } from "@/@types/story";
  * `AppError("VALIDATION")` dengan `fieldErrors` per field.
  */
 export const validateCreate = (input: unknown): CreateStoryInput => {
-  const source = (
-    typeof input === "object" && input !== null ? input : {}
-  ) as Record<string, unknown>;
+  const source = (typeof input === 'object' && input !== null ? input : {}) as Record<
+    string,
+    unknown
+  >;
 
   const fieldErrors: Record<string, string> = {};
-  const titleError = StoryInput.validateTitle(source["title"]);
-  const contentError = StoryInput.validateContent(source["content"]);
+  const titleError = StoryInput.validateTitle(source['title']);
+  const contentError = StoryInput.validateContent(source['content']);
 
-  if (titleError) fieldErrors["title"] = titleError;
-  if (contentError) fieldErrors["content"] = contentError;
+  if (titleError) fieldErrors['title'] = titleError;
+  if (contentError) fieldErrors['content'] = contentError;
 
-  if (Object.keys(fieldErrors).length > 0)
-    throw new AppError("VALIDATION", fieldErrors);
+  if (Object.keys(fieldErrors).length > 0) throw new AppError('VALIDATION', fieldErrors);
 
   return {
-    title: String(source["title"]).trim(),
-    content: String(source["content"]).trim(),
+    title: String(source['title']).trim(),
+    content: String(source['content']).trim(),
   };
 };
 
@@ -789,24 +795,23 @@ export const validateList = (
   limit: number;
   offset: number;
   sortBy: StorySortKey;
-  direction: "asc" | "desc";
+  direction: 'asc' | 'desc';
 } => {
-  const source = (
-    typeof query === "object" && query !== null ? query : {}
-  ) as Record<string, unknown>;
+  const source = (typeof query === 'object' && query !== null ? query : {}) as Record<
+    string,
+    unknown
+  >;
 
   const toInt = (value: unknown, fallback: number): number => {
-    const parsed =
-      typeof value === "string" ? Number.parseInt(value, 10) : Number.NaN;
+    const parsed = typeof value === 'string' ? Number.parseInt(value, 10) : Number.NaN;
 
     return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
   };
 
-  const limit = Math.min(toInt(source["limit"], 20), 100);
-  const page = Math.max(toInt(source["page"], 1), 1);
-  const sortBy: StorySortKey =
-    source["sortBy"] === "title" ? "title" : "created_at";
-  const direction = source["direction"] === "asc" ? "asc" : "desc";
+  const limit = Math.min(toInt(source['limit'], 20), 100);
+  const page = Math.max(toInt(source['page'], 1), 1);
+  const sortBy: StorySortKey = source['sortBy'] === 'title' ? 'title' : 'created_at';
+  const direction = source['direction'] === 'asc' ? 'asc' : 'desc';
 
   return { limit, offset: (page - 1) * limit, sortBy, direction };
 };
@@ -828,17 +833,17 @@ Dua bentuk signature:
 
 ```ts
 // app/(user)/stories/_actions/createStory.ts — bentuk form
-"use server";
+'use server';
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
 
-import { ok, toActionResult } from "@/helpers/actionResult";
-import { pool } from "@/lib/pg";
-import { requireUser } from "@/lib/session";
-import * as StoryValidator from "@/validators/story";
+import { ok, toActionResult } from '@/helpers/actionResult';
+import { pool } from '@/lib/pg';
+import { requireUser } from '@/lib/session';
+import * as StoryValidator from '@/validators/story';
 
-import type { ActionResult } from "@/@types/globals";
-import type { StoryData } from "@/@types/story";
+import type { ActionResult } from '@/@types/globals';
+import type { StoryData } from '@/@types/story';
 
 /**
  * Membuat cerita baru; pemilik selalu berasal dari sesi.
@@ -857,8 +862,8 @@ const createStoryAction = async (
     const user = await requireUser();
 
     const input = StoryValidator.validateCreate({
-      title: formData.get("title"),
-      content: formData.get("content"),
+      title: formData.get('title'),
+      content: formData.get('content'),
     });
 
     const result = await pool.query<StoryData>(
@@ -877,12 +882,12 @@ const createStoryAction = async (
 
     const story = result.rows[0];
 
-    if (!story) throw new Error("INSERT stories tidak mengembalikan baris");
+    if (!story) throw new Error('INSERT stories tidak mengembalikan baris');
 
-    revalidatePath("/stories");
+    revalidatePath('/stories');
 
     // Sukses: cerita dibuat atas nama pengguna dari sesi.
-    return ok("STORY_CREATED", story);
+    return ok('STORY_CREATED', story);
   } catch (err: unknown) {
     return toActionResult(err);
   }
@@ -893,17 +898,17 @@ export default createStoryAction;
 
 ```ts
 // app/(user)/stories/_actions/deleteStory.ts — bentuk pemanggilan langsung
-"use server";
+'use server';
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
 
-import { AppError } from "@/helpers/appError";
-import { ok, toActionResult } from "@/helpers/actionResult";
-import { pool } from "@/lib/pg";
-import { requireUser } from "@/lib/session";
-import * as StoryInput from "@/validators/inputs/story";
+import { AppError } from '@/helpers/appError';
+import { ok, toActionResult } from '@/helpers/actionResult';
+import { pool } from '@/lib/pg';
+import { requireUser } from '@/lib/session';
+import * as StoryInput from '@/validators/inputs/story';
 
-import type { ActionResult } from "@/@types/globals";
+import type { ActionResult } from '@/@types/globals';
 
 /**
  * Menghapus cerita milik pengguna.
@@ -918,7 +923,7 @@ const deleteStoryAction = async (id: unknown): Promise<ActionResult> => {
 
     const idError = StoryInput.validateId(id);
 
-    if (idError) throw new AppError("VALIDATION", { id: idError });
+    if (idError) throw new AppError('VALIDATION', { id: idError });
 
     // Cek kepemilikan ikut di WHERE: satu statement, tanpa cek-lalu-hapus.
     const result = await pool.query(
@@ -930,12 +935,12 @@ const deleteStoryAction = async (id: unknown): Promise<ActionResult> => {
     );
 
     // Gagal: tidak ada baris terhapus (tidak ada atau bukan milik).
-    if (result.rowCount === 0) throw new AppError("NOT_FOUND");
+    if (result.rowCount === 0) throw new AppError('NOT_FOUND');
 
-    revalidatePath("/stories");
+    revalidatePath('/stories');
 
     // Sukses: cerita terhapus.
-    return ok("STORY_DELETED");
+    return ok('STORY_DELETED');
   } catch (err: unknown) {
     return toActionResult(err);
   }
@@ -956,15 +961,15 @@ diperlukan**.
 
 ```tsx
 // app/(user)/stories/page.tsx
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation';
 
-import { getSession } from "@/lib/session";
-import * as StoryValidator from "@/validators/story";
+import { getSession } from '@/lib/session';
+import * as StoryValidator from '@/validators/story';
 
-import * as StoryQuery from "@/app/(user)/stories/_queries/story";
-import StoriesClient from "@/app/(user)/stories/client";
+import * as StoryQuery from '@/app/(user)/stories/_queries/story';
+import StoriesClient from '@/app/(user)/stories/client';
 
-import type { ReactElement } from "react";
+import type { ReactElement } from 'react';
 
 /** Bentuk data yang dikirim ke Client Component: hanya field yang dipakai UI. */
 type StoryItem = { id: string; title: string; created_at: string };
@@ -979,25 +984,22 @@ type StoriesPageProps = {
  * @param props - `searchParams` (async di Next.js 16).
  * @returns elemen halaman.
  */
-const StoriesPage = async ({
-  searchParams,
-}: StoriesPageProps): Promise<ReactElement> => {
+const StoriesPage = async ({ searchParams }: StoriesPageProps): Promise<ReactElement> => {
   const user = await getSession();
 
   // Guard halaman: di luar try/catch karena redirect() bekerja dengan melempar.
-  if (!user) redirect("/signin");
+  if (!user) redirect('/signin');
 
   const options = StoryValidator.validateList(await searchParams);
   const stories = await StoryQuery.listByOwner(user.id, options);
 
-  // Props ke Client Component hanya field yang dipakai UI.
-  const items = stories.map(
-    (story): StoryItem => ({
-      id: story.id,
-      title: story.title,
-      created_at: story.created_at.toISOString(),
-    }),
-  );
+  // Waktu dikirim sebagai ISO string UTC; client yang mengonversi ke
+  // zona waktu perangkat (UI.md Bagian 11.B).
+  const items = stories.map((story): StoryItem => ({
+    id: story.id,
+    title: story.title,
+    created_at: story.created_at.toISOString(),
+  }));
 
   return <StoriesClient items={items} />;
 };
@@ -1012,11 +1014,11 @@ pending, dan toast ada di `UI.md` Bagian 5 dan 6.
 
 ```tsx
 // potongan app/(user)/stories/client.tsx — satu komponen per berkas, default export
-"use client";
+'use client';
 
-import { useActionState } from "react";
+import { useActionState } from 'react';
 
-import createStoryAction from "@/app/(user)/stories/_actions/createStory";
+import createStoryAction from '@/app/(user)/stories/_actions/createStory';
 
 // di dalam komponen:
 //   const [result, formAction, pending] = useActionState(createStoryAction, null);
@@ -1033,13 +1035,13 @@ HTTP (jangan mengekspor helper lain dari berkas ini).
 
 ```ts
 // app/api/stories/[id]/route.ts
-import { AppError } from "@/helpers/appError";
-import { jsonError, jsonOk } from "@/helpers/apiResponse";
-import { requireUser } from "@/lib/session";
+import { AppError } from '@/helpers/appError';
+import { jsonError, jsonOk } from '@/helpers/apiResponse';
+import { requireUser } from '@/lib/session';
 // Query dipakai page dan handler sekaligus: dipindah dari `_queries/` ke
 // `lib/story.ts` (STRUCTURE.md Aturan Umum 2).
-import * as StoryQuery from "@/lib/story";
-import * as StoryInput from "@/validators/inputs/story";
+import * as StoryQuery from '@/lib/story';
+import * as StoryInput from '@/validators/inputs/story';
 
 type StoryRouteContext = { params: Promise<{ id: string }> };
 
@@ -1050,23 +1052,20 @@ type StoryRouteContext = { params: Promise<{ id: string }> };
  * @param context - `params.id` adalah ID cerita (async).
  * @returns 200 dengan cerita; 400/401/404 sesuai Bagian 2.
  */
-export const GET = async (
-  _request: Request,
-  context: StoryRouteContext,
-): Promise<Response> => {
+export const GET = async (_request: Request, context: StoryRouteContext): Promise<Response> => {
   try {
     const user = await requireUser();
     const { id } = await context.params;
     const idError = StoryInput.validateId(id);
 
-    if (idError) throw new AppError("VALIDATION", { id: idError });
+    if (idError) throw new AppError('VALIDATION', { id: idError });
 
     const story = await StoryQuery.findByIdAndOwner(id, user.id);
 
     // 404 yang sama untuk resource tidak ada dan bukan milik pengguna.
-    if (!story) throw new AppError("NOT_FOUND");
+    if (!story) throw new AppError('NOT_FOUND');
 
-    return jsonOk("STORY_FETCHED", story);
+    return jsonOk('STORY_FETCHED', story);
   } catch (err: unknown) {
     return jsonError(err);
   }
@@ -1117,19 +1116,19 @@ database, tidak dari client. Pengecekan saldo ada **di dalam**
 
 ```ts
 // app/(user)/_actions/purchaseItem.ts
-"use server";
+'use server';
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
 
-import { AppError } from "@/helpers/appError";
-import { ok, toActionResult } from "@/helpers/actionResult";
-import { withTransaction } from "@/lib/pg";
-import { requireUser } from "@/lib/session";
-import * as ItemInput from "@/validators/inputs/item";
+import { AppError } from '@/helpers/appError';
+import { ok, toActionResult } from '@/helpers/actionResult';
+import { withTransaction } from '@/lib/pg';
+import { requireUser } from '@/lib/session';
+import * as ItemInput from '@/validators/inputs/item';
 
-import * as ItemQuery from "@/app/(user)/_queries/item";
+import * as ItemQuery from '@/app/(user)/_queries/item';
 
-import type { ActionResult } from "@/@types/globals";
+import type { ActionResult } from '@/@types/globals';
 
 /**
  * Membeli item memakai saldo. Harga diambil dari database, bukan dari
@@ -1146,11 +1145,11 @@ const purchaseItemAction = async (itemId: unknown): Promise<ActionResult> => {
 
     const idError = ItemInput.validateId(itemId);
 
-    if (idError) throw new AppError("VALIDATION", { itemId: idError });
+    if (idError) throw new AppError('VALIDATION', { itemId: idError });
 
     const price = await ItemQuery.findPriceById(String(itemId));
 
-    if (price === undefined) throw new AppError("NOT_FOUND");
+    if (price === undefined) throw new AppError('NOT_FOUND');
 
     await withTransaction(async (client): Promise<void> => {
       // Cek dan tulis dalam SATU statement: dua request paralel tidak
@@ -1165,7 +1164,7 @@ const purchaseItemAction = async (itemId: unknown): Promise<ActionResult> => {
       );
 
       // AppError di dalam transaksi otomatis me-ROLLBACK lalu naik ke catch.
-      if (deducted.rowCount !== 1) throw new AppError("INSUFFICIENT_BALANCE");
+      if (deducted.rowCount !== 1) throw new AppError('INSUFFICIENT_BALANCE');
 
       await client.query(
         `
@@ -1181,10 +1180,10 @@ const purchaseItemAction = async (itemId: unknown): Promise<ActionResult> => {
       );
     });
 
-    revalidatePath("/wallet");
+    revalidatePath('/wallet');
 
     // Sukses: saldo terpotong dan ledger tercatat dalam transaksi yang sama.
-    return ok("ITEM_PURCHASED");
+    return ok('ITEM_PURCHASED');
   } catch (err: unknown) {
     return toActionResult(err);
   }
@@ -1238,7 +1237,8 @@ pending hanya lapisan UI (`UI.md`), bukan pengganti ini.
 Ikuti `AGENT.md` Bagian 7: ubah `database/schema.sql` + file migrasi
 baru berurutan, jangan mengedit migrasi yang sudah dijalankan. Migrasi
 harus aman untuk data yang sudah ada (kolom baru yang `NOT NULL` perlu
-default atau tahap backfill).
+default atau tahap backfill). **Kolom waktu wajib `timestamptz`**,
+bukan `timestamp`.
 
 ### 5.8 Memvalidasi SQL Raw
 
@@ -1270,12 +1270,12 @@ sendiri dan tidak boleh dialihkan ke halaman login).
 
 ```ts
 // src/proxy.ts
-import { jwtVerify } from "jose";
-import { NextResponse } from "next/server";
+import { jwtVerify } from 'jose';
+import { NextResponse } from 'next/server';
 
-import { env, SESSION_COOKIE } from "@/config/env";
+import { env, SESSION_COOKIE } from '@/config/env';
 
-import type { NextRequest } from "next/server";
+import type { NextRequest } from 'next/server';
 
 const key = new TextEncoder().encode(env.jwtSecret);
 
@@ -1291,7 +1291,7 @@ export const proxy = async (request: NextRequest): Promise<NextResponse> => {
   if (token) {
     try {
       // Algoritma yang diizinkan dikunci; `exp` diperiksa oleh verify.
-      await jwtVerify(token, key, { algorithms: ["HS256"] });
+      await jwtVerify(token, key, { algorithms: ['HS256'] });
 
       return NextResponse.next();
     } catch {
@@ -1299,13 +1299,11 @@ export const proxy = async (request: NextRequest): Promise<NextResponse> => {
     }
   }
 
-  return NextResponse.redirect(new URL("/signin", request.url));
+  return NextResponse.redirect(new URL('/signin', request.url));
 };
 
 export const config = {
-  matcher: [
-    "/((?!api/|_next/static|_next/image|favicon.ico|signin|signup|forgot-password).*)",
-  ],
+  matcher: ['/((?!api/|_next/static|_next/image|favicon.ico|signin|signup|forgot-password).*)'],
 };
 ```
 
@@ -1323,23 +1321,23 @@ ada (waktu proses serupa), cookie `httpOnly`/`secure`/`sameSite`.
 
 ```ts
 // app/(auth)/_actions/signIn.ts
-"use server";
+'use server';
 
-import { SignJWT } from "jose";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { SignJWT } from 'jose';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
-import { env, SESSION_COOKIE } from "@/config/env";
-import { AppError } from "@/helpers/appError";
-import { toActionResult } from "@/helpers/actionResult";
-import { verifyPassword } from "@/lib/password";
-import { enforceRateLimit, getClientIp } from "@/lib/rateLimit";
+import { env, SESSION_COOKIE } from '@/config/env';
+import { AppError } from '@/helpers/appError';
+import { toActionResult } from '@/helpers/actionResult';
+import { verifyPassword } from '@/lib/password';
+import { enforceRateLimit, getClientIp } from '@/lib/rateLimit';
 
-import * as AuthValidator from "@/validators/auth";
+import * as AuthValidator from '@/validators/auth';
 
-import * as UserQuery from "@/app/(auth)/_queries/user";
+import * as UserQuery from '@/app/(auth)/_queries/user';
 
-import type { ActionResult } from "@/@types/globals";
+import type { ActionResult } from '@/@types/globals';
 
 const key = new TextEncoder().encode(env.jwtSecret);
 
@@ -1358,8 +1356,8 @@ const signInAction = async (
 ): Promise<ActionResult> => {
   try {
     const input = AuthValidator.validateSignIn({
-      email: formData.get("email"),
-      password: formData.get("password"),
+      email: formData.get('email'),
+      password: formData.get('password'),
     });
 
     // Kunci per IP dan per identifier: brute force satu akun dan
@@ -1372,12 +1370,12 @@ const signInAction = async (
     // Verifikasi tetap dijalankan walau akun tidak ada (waktu proses serupa).
     const valid = await verifyPassword(input.password, account?.password_hash);
 
-    if (!account || !valid) throw new AppError("INVALID_CREDENTIALS");
+    if (!account || !valid) throw new AppError('INVALID_CREDENTIALS');
 
     const token = await new SignJWT({ role: account.role })
-      .setProtectedHeader({ alg: "HS256" })
+      .setProtectedHeader({ alg: 'HS256' })
       .setSubject(account.id)
-      .setExpirationTime("1h")
+      .setExpirationTime('1h')
       .sign(key);
 
     const store = await cookies();
@@ -1385,12 +1383,12 @@ const signInAction = async (
     store.set(SESSION_COOKIE, token, {
       httpOnly: true,
       secure: env.isProduction,
-      sameSite: "lax",
-      path: "/",
+      sameSite: 'lax',
+      path: '/',
       maxAge: 60 * 60,
     });
 
-    redirect("/stories");
+    redirect('/stories');
   } catch (err: unknown) {
     return toActionResult(err);
   }
@@ -1421,9 +1419,9 @@ dirotasi tiap pemakaian dan bisa dicabut. Entri `INVALID_CREDENTIALS`
 - Jangan pernah mencatat password atau hash-nya ke log.
 
 ```ts
-import "server-only";
+import 'server-only';
 
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
 const KEY_LENGTH = 64;
 const SCRYPT_OPTIONS = {
@@ -1460,7 +1458,7 @@ export const hashPassword = async (password: string): Promise<string> => {
   const salt = randomBytes(16);
   const key = await derive(password, salt);
 
-  return `${salt.toString("hex")}:${key.toString("hex")}`;
+  return `${salt.toString('hex')}:${key.toString('hex')}`;
 };
 
 /**
@@ -1476,7 +1474,7 @@ export const verifyPassword = async (
   password: string,
   stored: string | undefined,
 ): Promise<boolean> => {
-  const [saltHex, hashHex] = stored?.split(":") ?? [];
+  const [saltHex, hashHex] = stored?.split(':') ?? [];
 
   if (!saltHex || !hashHex) {
     await derive(password, DUMMY_SALT);
@@ -1484,8 +1482,8 @@ export const verifyPassword = async (
     return false;
   }
 
-  const expected = Buffer.from(hashHex, "hex");
-  const actual = await derive(password, Buffer.from(saltHex, "hex"));
+  const expected = Buffer.from(hashHex, 'hex');
+  const actual = await derive(password, Buffer.from(saltHex, 'hex'));
 
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 };
@@ -1503,7 +1501,7 @@ export const verifyPassword = async (
   bukan cek-lalu-tandai di aplikasi.
 
 ```ts
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes } from 'node:crypto';
 
 /**
  * Membuat token reset password: token acak dikirim ke pengguna, yang
@@ -1513,7 +1511,7 @@ import { createHash, randomBytes } from "node:crypto";
  * `expires_at` singkat dan `used_at`).
  */
 export const generateResetToken = (): { token: string; tokenHash: string } => {
-  const token = randomBytes(32).toString("hex");
+  const token = randomBytes(32).toString('hex');
 
   return { token, tokenHash: hashToken(token) };
 };
@@ -1525,7 +1523,7 @@ export const generateResetToken = (): { token: string; tokenHash: string } => {
  * @returns hash SHA-256 (hex).
  */
 export const hashToken = (token: string): string =>
-  createHash("sha256").update(token).digest("hex");
+  createHash('sha256').update(token).digest('hex');
 ```
 
 ```sql
@@ -1562,12 +1560,12 @@ RETURNING user_id;
   pengguna) dan perlu pembersihan berkala (Bagian 8.4).
 
 ```ts
-import "server-only";
+import 'server-only';
 
-import { headers } from "next/headers";
+import { headers } from 'next/headers';
 
-import { AppError } from "@/helpers/appError";
-import { pool } from "@/lib/pg";
+import { AppError } from '@/helpers/appError';
+import { pool } from '@/lib/pg';
 
 /**
  * Membaca IP klien dari header proxy.
@@ -1576,9 +1574,9 @@ import { pool } from "@/lib/pg";
  */
 export const getClientIp = async (): Promise<string> => {
   const list = await headers();
-  const forwarded = list.get("x-forwarded-for");
+  const forwarded = list.get('x-forwarded-for');
 
-  return forwarded?.split(",")[0]?.trim() || "unknown";
+  return forwarded?.split(',')[0]?.trim() || 'unknown';
 };
 
 /**
@@ -1595,8 +1593,7 @@ export const enforceRateLimit = async (
   limit: number,
   windowSeconds: number,
 ): Promise<void> => {
-  const windowStart =
-    Math.floor(Date.now() / 1000 / windowSeconds) * windowSeconds;
+  const windowStart = Math.floor(Date.now() / 1000 / windowSeconds) * windowSeconds;
 
   const result = await pool.query<{ count: number }>(
     `
@@ -1616,7 +1613,7 @@ export const enforceRateLimit = async (
 
   const count = result.rows[0]?.count ?? 0;
 
-  if (count > limit) throw new AppError("RATE_LIMITED");
+  if (count > limit) throw new AppError('RATE_LIMITED');
 };
 ```
 
@@ -1679,7 +1676,7 @@ dalam `try/catch` yang menelannya.
   terimpor ke komponen client.
 - Props Server → Client Component hanya field yang dipakai UI (lihat
   `items` di 4.7); jangan mengirim baris mentah yang memuat kolom
-  internal.
+  internal. Waktu dikirim sebagai ISO string UTC.
 - Variabel `NEXT_PUBLIC_*` ter-inline ke bundle client: tidak pernah
   berisi secret.
 - Fetch data di Server Component, bukan `useEffect` di client, kecuali
@@ -1709,7 +1706,7 @@ Next.js 16: selalu `await` (lihat `StoriesPageProps` di 4.7 dan
 
 ```ts
 // helpers/origin.ts
-import { AppError } from "@/helpers/appError";
+import { AppError } from '@/helpers/appError';
 
 /**
  * Menolak request lintas-origin untuk handler mutasi berbasis cookie.
@@ -1720,11 +1717,10 @@ import { AppError } from "@/helpers/appError";
  * @returns tidak ada. Melempar `AppError("FORBIDDEN")` bila Origin tidak cocok.
  */
 export const assertSameOrigin = (request: Request): void => {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
+  const origin = request.headers.get('origin');
+  const host = request.headers.get('host');
 
-  if (!origin || !host || new URL(origin).host !== host)
-    throw new AppError("FORBIDDEN");
+  if (!origin || !host || new URL(origin).host !== host) throw new AppError('FORBIDDEN');
 };
 ```
 
@@ -1741,12 +1737,12 @@ endpoint tidak memakai autentikasi pengguna biasa (dan dikecualikan dari
 
 ```ts
 // lib/paymentWebhook.ts
-import "server-only";
+import 'server-only';
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
-import { AppError } from "@/helpers/appError";
-import { withTransaction } from "@/lib/pg";
+import { AppError } from '@/helpers/appError';
+import { withTransaction } from '@/lib/pg';
 
 /**
  * Memverifikasi signature HMAC-SHA256 atas RAW body dengan perbandingan
@@ -1765,14 +1761,10 @@ export const verifyHmacSignature = (
 ): boolean => {
   if (!signature) return false;
 
-  const expected = Buffer.from(
-    createHmac("sha256", secret).update(rawBody).digest("hex"),
-  );
+  const expected = Buffer.from(createHmac('sha256', secret).update(rawBody).digest('hex'));
   const received = Buffer.from(signature);
 
-  return (
-    expected.length === received.length && timingSafeEqual(expected, received)
-  );
+  return expected.length === received.length && timingSafeEqual(expected, received);
 };
 
 /**
@@ -1790,23 +1782,22 @@ export const processWebhook = async (
   signature: string | null,
   secret: string,
 ): Promise<void> => {
-  if (!verifyHmacSignature(rawBody, signature, secret))
-    throw new AppError("UNAUTHENTICATED");
+  if (!verifyHmacSignature(rawBody, signature, secret)) throw new AppError('UNAUTHENTICATED');
 
   let parsed: unknown;
 
   try {
     parsed = JSON.parse(rawBody);
   } catch {
-    throw new AppError("VALIDATION");
+    throw new AppError('VALIDATION');
   }
 
   const eventId =
-    typeof parsed === "object" && parsed !== null
-      ? (parsed as Record<string, unknown>)["id"]
+    typeof parsed === 'object' && parsed !== null
+      ? (parsed as Record<string, unknown>)['id']
       : undefined;
 
-  if (typeof eventId !== "string") throw new AppError("VALIDATION");
+  if (typeof eventId !== 'string') throw new AppError('VALIDATION');
 
   await withTransaction(async (client): Promise<void> => {
     // UNIQUE(event_id) + ON CONFLICT DO NOTHING = idempotensi di level database.
@@ -1830,9 +1821,9 @@ export const processWebhook = async (
 
 ```ts
 // app/api/webhooks/payment/route.ts
-import { env } from "@/config/env";
-import { jsonError } from "@/helpers/apiResponse";
-import { processWebhook } from "@/lib/paymentWebhook";
+import { env } from '@/config/env';
+import { jsonError } from '@/helpers/apiResponse';
+import { processWebhook } from '@/lib/paymentWebhook';
 
 /**
  * Menerima webhook pembayaran.
@@ -1845,11 +1836,7 @@ export const POST = async (request: Request): Promise<Response> => {
     // Teks mentah dibaca SEBELUM di-parse; signature dihitung atas teks ini.
     const rawBody = await request.text();
 
-    await processWebhook(
-      rawBody,
-      request.headers.get("x-signature"),
-      env.paymentWebhookSecret,
-    );
+    await processWebhook(rawBody, request.headers.get('x-signature'), env.paymentWebhookSecret);
 
     return new Response(null, { status: 204 });
   } catch (err: unknown) {
@@ -1926,7 +1913,7 @@ memakai custom server:
 
 ```ts
 // config/env.ts
-import "server-only";
+import 'server-only';
 
 /**
  * Membaca env wajib; gagal cepat bila kosong.
@@ -1942,23 +1929,23 @@ const required = (name: string): string => {
   return value;
 };
 
-const nodeEnv = process.env["NODE_ENV"] ?? "development";
+const nodeEnv = process.env['NODE_ENV'] ?? 'development';
 
 export const env = {
   // Field mentah — dipakai bila nilai aslinya memang dibutuhkan.
   nodeEnv,
-  databaseUrl: required("DATABASE_URL"),
-  jwtSecret: required("JWT_SECRET"),
-  paymentWebhookSecret: required("PAYMENT_WEBHOOK_SECRET"),
+  databaseUrl: required('DATABASE_URL'),
+  jwtSecret: required('JWT_SECRET'),
+  paymentWebhookSecret: required('PAYMENT_WEBHOOK_SECRET'),
 
   // Boolean turunan — dipanggil di tempat lain, bukan dibandingkan
   // ulang (`env.isProduction`, bukan `env.nodeEnv === "production"`).
-  isProduction: nodeEnv === "production",
-  isDevelopment: nodeEnv === "development",
-  isTest: nodeEnv === "test",
+  isProduction: nodeEnv === 'production',
+  isDevelopment: nodeEnv === 'development',
+  isTest: nodeEnv === 'test',
 } as const;
 
-export const SESSION_COOKIE = "session";
+export const SESSION_COOKIE = 'session';
 ```
 
 ### 9.2 Logging
@@ -1969,7 +1956,27 @@ export const SESSION_COOKIE = "session";
   action autentikasi, atau data pribadi.
 - Log menyimpan detail internal; pengguna hanya menerima pesan katalog.
 
-### 9.3 Test
+### 9.3 Pencatatan Mutasi (Audit Log)
+
+- Setiap mutasi penting (katalog, promo, poin, stamp, booking, pesanan,
+  pengaturan, akun) **wajib** dicatat lewat helper audit di
+  `services/audit.ts` (`logAudit`), dipanggil di Server Action setelah
+  perubahan berhasil.
+- Isi catatan: kode aksi baku, detail perubahan, dan aktor (akun yang
+  melakukan perubahan).
+- **Keterangan harus kalimat manusia**, bukan kode atau istilah teknis.
+  Contoh benar: "Meja A4 → Tersedia", "Booking Budi Santoso (23 Okt 2026,
+  19:00) → Dikonfirmasi". Contoh salah: "table_status.updated",
+  "booking.status=confirmed".
+- Rakit keterangan lewat builder per aksi di `helpers/auditDetail.ts`;
+  jangan menyusun string keterangan manual di tiap Server Action. Builder
+  itu memakai label baku dari `helpers/catalogStatus.ts` supaya istilah
+  yang dilihat admin sama dengan istilah di panel admin.
+- Baris lama yang masih memakai format teknis dibersihkan saat tampil lewat
+  `humanizeAuditDetail` di helper yang sama.
+- Jangan mencatat password, token, atau data pribadi di keterangan.
+
+### 9.4 Test
 
 - Letakkan di samping kode yang diuji (`*.test.ts`), pakai framework
   yang sudah ada di `package.json` (`AGENT.md` 4.5).
@@ -1980,7 +1987,10 @@ export const SESSION_COOKIE = "session";
     header kosong;
   - `toActionResult`: `AppError` menjadi kode yang sama, error biasa
     menjadi `INTERNAL`, error `redirect()` dilempar ulang;
-  - kalkulasi dan helper murni.
+  - kalkulasi dan helper murni;
+  - `utils/datetime.ts`: `formatLocal` menghasilkan string sesuai zona
+    waktu yang diberikan (uji dengan `timeZone` eksplisit agar
+    deterministik), `toIsoUtc` menghasilkan ISO string berakhiran `Z`.
 - Test harus menguji perilaku nyata, bukan sekadar "fungsi tidak error".
 
 ---
@@ -2016,6 +2026,12 @@ export const SESSION_COOKIE = "session";
 | Daftar tanpa batas                                          | `limit` default + maksimum                                       |
 | `any`, `console.log`, komentar bahasa campuran              | `unknown` + penyempitan tipe, logger, bahasa utama proyek        |
 | Impor relatif `./` atau `../`                               | Impor absolut `@/...` dari `src/` (jalur penuh di `src/app/`)    |
+| Konfigurasi/instance library di `helpers/`                  | `lib/<nama>.ts` (mis. `lib/axios.ts`, `lib/pg.ts`)               |
+| Fungsi murni generik di `lib/`                              | `utils/<nama>.ts` (mis. `utils/datetime.ts`)                     |
+| Logika domain yang butuh database di `lib/`                 | `services/<nama>.ts` (mis. `services/promos.ts`)                 |
+| Menyimpan waktu lokal / offset hardcode (`+07:00`)          | Simpan UTC (`timestamptz`), konversi di client                   |
+| `timestamp` tanpa zona waktu di kolom waktu                 | `timestamptz` (PostgreSQL)                                       |
+| `fill="#..."`/`stroke="#..."` hardcode di SVG ikon          | `currentColor` + warna lewat `className`                         |
 
 ---
 
@@ -2029,6 +2045,12 @@ Periksa diff sendiri terhadap daftar ini. Item yang tidak berlaku ditulis
 - [ ] Semua impor absolut dari `src/` (`@/...`); tidak ada `./` atau
       `../` di mana pun; berkas di `src/app/` memakai jalur penuh
       termasuk route group.
+- [ ] Berkas baru ditaruh di folder yang benar: `lib/` hanya
+      konfigurasi/instance library; `utils/` fungsi murni generik;
+      `helpers/` fungsi murni yang mengenal domain; `services/` logika
+      domain yang butuh akses database
+      (`STRUCTURE.md` bagian "Batas folder `lib/`, `utils/`,
+      `helpers/`, dan `services/`").
 - [ ] Tiap Server Action: `"use server"` di baris pertama berkas, satu
       fungsi per berkas, **default export**, guard
       (`requireUser`/`requireRole`) di **pernyataan pertama**.
@@ -2045,6 +2067,9 @@ Periksa diff sendiri terhadap daftar ini. Item yang tidak berlaku ditulis
 - [ ] Hasil lewat `ActionResult` dan katalog pesan; `catch` hanya
       `toActionResult`; tidak ada teks UI hardcode atau detail internal
       ke pengguna.
+- [ ] Mutasi penting dicatat lewat `logAudit`; keterangan berupa kalimat
+      manusia dari builder di `helpers/auditDetail.ts`, bukan kode aksi
+      teknis.
 - [ ] Resource orang lain dan tidak ada → `NOT_FOUND` sama; tidak ada
       enumerasi lewat pesan atau status.
 - [ ] `redirect()`/`notFound()` tidak tertelan `try/catch`; invalidasi
@@ -2052,6 +2077,10 @@ Periksa diff sendiri terhadap daftar ini. Item yang tidak berlaku ditulis
       terdampak dan dipanggil sebelum `redirect()`.
 - [ ] Props Server → Client minimal; modul server memakai
       `import "server-only"`; tidak ada secret di `NEXT_PUBLIC_*`.
+- [ ] Waktu di database UTC (`timestamptz`), server mengembalikan ISO
+      string UTC, konversi ke zona perangkat di client lewat
+      `utils/datetime.ts`; tidak ada offset hardcode (`+07:00`). Kolom
+      `DATE` dikirim sebagai teks `YYYY-MM-DD`, bukan objek `Date` UTC.
 - [ ] Data per-pengguna tidak masuk cache bersama.
 - [ ] Endpoint sensitif punya rate limiter berstore bersama; JWT
       mengunci algoritma; password di-hash adaptif; token reset
