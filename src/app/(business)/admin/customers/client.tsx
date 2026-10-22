@@ -186,19 +186,19 @@ const AdminCustomersClient = ({ customers, total }: AdminCustomersClientProps): 
         </article>
       ) : (
         <div className="rounded-card border-border shadow-card overflow-hidden border bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-center text-sm">
             <thead className="bg-muted/10 text-muted">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Nama
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Nomor HP
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Stamp
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Terdaftar
                 </th>
               </tr>
