@@ -24,27 +24,30 @@ Nama branch huruf kecil + hubung (`feat/halaman-absensi`).
 
 Prasyarat: PostgreSQL aktif dan `DATABASE_URL` terisi di `.env.local`.
 
-| Perintah                       | Fungsi                                                               |
-| ------------------------------ | -------------------------------------------------------------------- |
-| `npm run db:migrate`           | Menjalankan seluruh migrasi di `database/migrations` (idempoten).    |
-| `npm run db:seed`              | Migrasi + data seed, termasuk akun admin bawaan.                     |
-| `npm run db:fresh klikkafe_db` | Buat ulang database dari nol: drop → create → `database/schema.sql`. |
-| `npm run db:drop klikkafe_db`  | Hapus seluruh database beserta datanya.                              |
-| `npm run admin:create -- ...`  | Membuat akun admin baru tanpa data seed.                             |
+| Perintah                            | Fungsi                                                               |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `npm run db:migrate`                | Menjalankan seluruh migrasi di `database/migrations` (idempoten).    |
+| `npm run db:seed`                   | Migrasi + data seed, termasuk akun admin bawaan.                     |
+| `npm run db:fresh klikkafe_db`      | Buat ulang database dari nol: drop → create → `database/schema.sql`. |
+| `npm run db:drop klikkafe_db`       | Hapus seluruh database beserta datanya.                              |
+| `npm run admin:create identifier=…` | Membuat akun admin baru tanpa data seed.                             |
 
 `db:fresh` dan `db:drop` adalah tindakan merusak. Nama database dibaca
 dari argumen posisi (bila kosong, dari nama database pada
 `DATABASE_URL`) dan harus diketik ulang sebagai konfirmasi:
 
 ```bash
-npm run db:fresh klikkafe_db --seed    # buat ulang + data seed
-npm run db:drop klikkafe_db            # konfirmasi: ketik "klikkafe_db"
+npm run db:fresh klikkafe_db seed    # buat ulang + data seed
+npm run db:drop klikkafe_db          # konfirmasi: ketik "klikkafe_db"
 ```
 
-Konfirmasi bisa dilewati dengan env `DB_CONFIRM=1` (PowerShell:
-`$env:DB_CONFIRM='1'; npm run db:drop klikkafe_db`). Flag `--confirm`
-hanya berlaku saat skrip dipanggil langsung lewat `node`, karena `npm
-run` menolak flag tak dikenal.
+Konfirmasi non-interaktif memakai env `DB_CONFIRM=1` (PowerShell:
+`$env:DB_CONFIRM='1'; npm run db:drop klikkafe_db`).
+
+> `npm run` menolak flag tak dikenal (mis. `--seed` atau `--confirm`),
+> jadi lewat `npm run` selalu gunakan argumen posisi atau bentuk
+> `kunci=nilai`. Bentuk `--kunci nilai` hanya berlaku untuk pemanggilan
+> langsung `node scripts/<nama>.mjs ...`.
 
 Catatan skema: `db:fresh` menjalankan `database/schema.sql` (skema
 penuh dalam satu berkas), sedangkan `db:migrate` menjalankan berkas di
@@ -62,7 +65,7 @@ Database yang benar-benar fresh cukup `npm run db:migrate`; akun admin
 lalu dibuat sendiri lewat `admin:create`:
 
 ```bash
-npm run admin:create -- identifier="asep@klikkafe.id" password="rahasia123" --name "Asep"
+npm run admin:create identifier="asep@klikkafe.id" password="rahasia123" name="Asep"
 ```
 
 Opsi yang tersedia:
@@ -70,13 +73,13 @@ Opsi yang tersedia:
 - `identifier` (wajib): username atau email untuk login admin. Nilai yang
   mengandung `@` dianggap email, selain itu username.
 - `password` (wajib): minimal 6 karakter.
-- `--name`: nama tampilan, bawaan `Admin KlikKafe`.
-- `--phone`: nomor HP, bawaan placeholder unik (kolom `users.phone` wajib
+- `name`: nama tampilan, bawaan `Admin KlikKafe`.
+- `phone`: nomor HP, bawaan placeholder unik (kolom `users.phone` wajib
   terisi dan unik). Admin login memakai identifier, bukan nomor HP.
-- `--username` / `--email`: identifier terpisah bila identifier utama
+- `username` / `email`: identifier terpisah bila identifier utama
   hanya salah satu jenis.
 
-Opsi boleh ditulis `kunci=nilai` atau `--kunci nilai`, dan `npm run`
+Opsi boleh ditulis `kunci=nilai` atau `--kunci nilai`; `npm run`
 meneruskan argumen setelah nama skrip.
 
 ---
