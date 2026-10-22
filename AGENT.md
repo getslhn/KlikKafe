@@ -77,6 +77,34 @@ Sebelum membuat berkas baru, agen **wajib** membaca `STRUCTURE.md`.
 Jangan menaruh berkas di lokasi yang tidak sesuai. Jika ragu, tanyakan
 ke pengguna.
 
+Batas folder yang paling sering salah (detail dan contoh di
+`STRUCTURE.md` bagian "Batas folder `lib/`, `utils/`, `helpers/`, dan
+`services/`"):
+
+- **`lib/`** — **hanya** konfigurasi/instance library pihak ketiga
+  (`pg.ts`, `mysql.ts`, `mongoose.ts`, `axios.ts`, `cloudinary.ts`,
+  `mailer.ts`, `redis.ts`) dan fungsi yang menyentuh instance
+  tersebut (mis. `withTransaction` di `lib/pg.ts`, `requireUser` di
+  `lib/session.ts`). **Bukan** tempat fungsi murni generik atau helper
+  domain.
+- **`utils/`** — fungsi murni **generik tanpa konteks domain**
+  (`datetime.ts`, `generator.ts`, `string.ts`, `number.ts`). Diimpor
+  sebagai namespace: `import * as Datetime from "@/utils/datetime"`.
+  Tidak boleh mengimpor `lib/`, `helpers/`, atau `@types` domain.
+- **`helpers/`** — fungsi murni yang **mengenal domain/proyek**
+  (`messages.ts`, `appError.ts`, `actionResult.ts`,
+  `apiResponse.ts`, `logger.ts`, `toast.ts`, `utils.ts` untuk `cn`,
+  `currency.ts` untuk Rupiah, `catalogStatus.ts` untuk label status).
+  Tidak boleh menyimpan state atau koneksi.
+- **`services/`** — logika domain lintas fitur yang **butuh akses
+  database** (`audit.ts`, `promos.ts`, `pointLedger.ts`, `orders.ts`,
+  `settings.ts`, `leaderboard.ts`). Semua berkas di sini memakai
+  `import "server-only"`.
+
+Kalau agen menemukan kode lama yang menyimpang (mis. fungsi murni
+generik di `lib/`, atau `axios.create` di `helpers/`), **laporkan** ke
+pengguna (Bagian 8), jangan pindahkan diam-diam.
+
 ---
 
 ## 4. ATURAN PENULISAN KODE
@@ -90,6 +118,8 @@ ke pengguna.
 - Setiap fungsi WAJIB punya tipe return eksplisit (termasuk `void` dan
   `Promise<void>`, termasuk callback inline dan helper internal).
 - Manfaatkan tipe yang sudah ada sebelum membuat tipe baru.
+- Komponen React mengembalikan `React.JSX.Element`, bukan
+  `JSX.Element` (jangan impor `JSX` dari `react/jsx-runtime`).
 
 ### 4.2 React & Next.js
 
@@ -107,6 +137,9 @@ Komponen dan styling:
   memuat/kosong/galat, dan responsif mengikuti `UI.md`; nilai aktual
   desain (warna, font, radius) mengikuti `DESIGN.md` dan
   `PROJECT.md` (atau Figma via MCP `aiconnect-figma`).
+- Ikon mengikuti `UI.md` Bagian 11 dan 11.A: ikon SVG proyek di-parse
+  jadi komponen JSX di `components/element/Icons.tsx`; ikon library
+  (mis. `lucide-react`) diimpor langsung dari paketnya.
 
 Server Action dan Route Handler:
 
@@ -156,6 +189,17 @@ Server Action dan Route Handler:
 user_id = $2`) sebagai lapisan terakhir (lihat `SOUL.md` poin 6).
 - Normalisasi bentuk relasi/join di boundary fetch (`_queries/`,
   action), bukan di render.
+- **Waktu selalu UTC di database.** Kolom waktu di PostgreSQL bertipe
+  `timestamptz` (UTC). Server **tidak** mengonversi ke zona waktu
+  pengguna; server mengembalikan ISO string UTC (`date.toISOString()`
+  atau lewat `utils/datetime.ts`). Konversi ke zona waktu perangkat
+  dilakukan di **client** (lihat `UI.md` Bagian 11.B). Jangan menulis
+  offset hardcode (`+07:00`) di mana pun.
+- **Kolom `DATE` adalah pengecualian.** Tanggal tanpa jam (mis.
+  `booking_date`) tidak punya zona waktu, jadi dikirim sebagai teks
+  `YYYY-MM-DD` (di query: `booking_date::text`) dan dibaca client lewat
+  `Datetime.formatDateOnly` serta `Datetime.toIsoDate`. Jangan diubah
+  jadi objek `Date` UTC, karena tanggalnya bisa bergeser satu hari.
 
 ### 4.5 Testing
 
@@ -163,9 +207,9 @@ user_id = $2`) sebagai lapisan terakhir (lihat `SOUL.md` poin 6).
   atau `.spec.ts` (bukan folder `__tests__/` terpisah), kecuali
   proyek sudah punya konvensi lain — sesuaikan dan catat di sini.
 - Prioritas ditulis test: logika murni tanpa side effect (helper,
-  validator, fungsi kalkulasi) — bukan komponen UI atau Server Action
-  yang butuh koneksi database, kecuali proyek sudah punya setup
-  integration test.
+  validator, fungsi kalkulasi, `utils/datetime.ts`) — bukan komponen
+  UI atau Server Action yang butuh koneksi database, kecuali proyek
+  sudah punya setup integration test.
 - Jangan tulis test hanya untuk menaikkan coverage tanpa menguji
   perilaku nyata (hindari test yang cuma assert fungsi "tidak error").
 - Jalankan test yang relevan sebelum melapor ke pengguna (Bagian 10),
@@ -228,6 +272,9 @@ Satu commit = satu perubahan logis.
    pernah diedit — perubahan lanjutan selalu file baru.
 5. Perbarui tipe aplikasi (`@types/`) dan dokumen produk proyek
    (`PRD.md` atau padanannya) **bila ada** dan berdampak fitur.
+6. **Kolom waktu wajib `timestamptz`**, bukan `timestamp` tanpa zona
+   waktu. Nilai yang disimpan adalah UTC; konversi ke zona perangkat
+   dilakukan di client, bukan di database atau server.
 
 ---
 
@@ -244,6 +291,18 @@ ini (pola lama, sebelum konvensi ini dibuat):
 - Laporkan penyimpangan yang ditemukan ke pengguna sebagai catatan
   terpisah, biar pengguna yang putuskan mau dibiarkan atau dijadikan
   tugas refactor tersendiri.
+
+Penyimpangan yang paling sering ditemukan:
+
+- Fungsi murni generik di `lib/` atau `helpers/` padahal seharusnya
+  di `utils/`, atau logika domain yang butuh akses database di `lib/`
+  padahal seharusnya di `services/`.
+- Instance library (`axios.create`, `pg.Pool`, `cloudinary.config`) di
+  `helpers/` padahal seharusnya di `lib/`.
+- Kolom waktu bertipe `timestamp` tanpa zona waktu, atau offset
+  hardcode (`+07:00`) di kode.
+- Ikon SVG dengan `fill="#..."`/`stroke="#..."` hardcode, atau
+  `JSX.Element` (bukan `React.JSX.Element`).
 
 ---
 
@@ -266,6 +325,10 @@ ini (pola lama, sebelum konvensi ini dibuat):
 - `alert()`/`confirm()` native (gunakan toast/modal).
 - Emoji sebagai ikon di UI, metadata, atau manifest (pakai SVG proyek
   atau `lucide-react`).
+- Menyimpan waktu lokal (bukan UTC) di database, atau menulis offset
+  zona waktu hardcode (`+07:00`) di kode.
+- Menaruh konfigurasi/instance library pihak ketiga di `helpers/`,
+  atau fungsi murni generik di `lib/` (lihat `STRUCTURE.md`).
 - Commit dengan pesan di luar konvensi.
 
 ---
