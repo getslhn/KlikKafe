@@ -1,16 +1,26 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useState, useTransition } from 'react';
 
+import updateTableStatusAction from '@/app/(business)/_actions/updateTableStatus';
 import upsertTableAction from '@/app/(business)/_actions/upsertTable';
 
-import { EditIcon, PlusIcon, TableIcon } from '@/components/element/Icons';
+import {
+  CheckCircleIcon,
+  EditIcon,
+  PlusIcon,
+  TableIcon,
+  UsersIcon,
+} from '@/components/element/Icons';
 import { cn } from '@/helpers/utils';
+import { toToast } from '@/helpers/toast';
 import useActionToast from '@/hooks/useActionToast';
+import useToast from '@/hooks/useToast';
 
 import type { ReactElement } from 'react';
 import type { ActionResult } from '@/@types/globals';
 import type { CafeTable } from '@/@types/catalog';
+import type { ToastState } from '@/stores/useToastStore';
 
 type AdminTablesClientProps = {
   /** Meja yang ditampilkan. */
@@ -25,6 +35,73 @@ const STATUS_CONFIG = {
   reserved: { label: 'Dipesan', color: 'text-warning', bg: 'bg-warning/10' },
   occupied: { label: 'Terisi', color: 'text-danger', bg: 'bg-danger/10' },
 } as const;
+
+type TableStatusActionsProps = {
+  /** Meja yang statusnya diubah. */
+  table: CafeTable;
+};
+
+/**
+ * Kontrol cepat status meja.
+ *
+ * "Tandai Terisi" dipakai saat pelanggan sudah duduk di meja, dan
+ * "Tandai Selesai" dipakai setelah pelanggan pergi sehingga meja kembali
+ * tersedia dan bisa dipesan lagi.
+ */
+const TableStatusActions = ({ table }: TableStatusActionsProps): ReactElement => {
+  const [pending, startTransition] = useTransition();
+  const pushToast = useToast((state: ToastState) => state.pushToast);
+
+  /**
+   * Mengubah status meja sesuai aksi admin.
+   *
+   * @param nextStatus - status baru meja.
+   */
+  const update = (nextStatus: 'occupied' | 'available'): void => {
+    const formData = new FormData();
+
+    formData.set('tableId', table.id);
+    formData.set('status', nextStatus);
+
+    startTransition((): void => {
+      void (async (): Promise<void> => {
+        const result = await updateTableStatusAction(null, formData);
+
+        pushToast(toToast(result));
+      })();
+    });
+  };
+
+  return (
+    <div className="flex gap-2">
+      {table.status !== 'occupied' && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={(): void => update('occupied')}
+          className="rounded-button border-border bg-surface text-foreground font-button hover:bg-foreground/5 inline-flex flex-1 items-center justify-center gap-1.5 border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50"
+          aria-label={`Tandai meja ${table.code} sedang dipakai pelanggan`}
+        >
+          <UsersIcon className="h-3.5 w-3.5" aria-hidden="true" />
+          Tandai Terisi
+        </button>
+      )}
+
+      {table.status !== 'available' && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={(): void => update('available')}
+          className="rounded-button border-border bg-surface text-foreground font-button hover:bg-foreground/5 inline-flex flex-1 items-center justify-center gap-1.5 border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50"
+          aria-label={`Tandai meja ${table.code} selesai dan bisa dipesan lagi`}
+        >
+          <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
+          Tandai Selesai
+        </button>
+      )}
+    </div>
+  );
+};
 
 /**
  * Client component halaman kelola meja admin.
@@ -65,7 +142,7 @@ const AdminTablesClient = ({ tables }: AdminTablesClientProps): ReactElement => 
       <header>
         <h1 className="font-header text-foreground text-2xl font-bold">Meja</h1>
         <p className="font-body text-muted mt-1 text-sm font-medium">
-          Kelola kode dan kapasitas meja cafe
+          Kelola kode, kapasitas, dan status meja cafe
         </p>
       </header>
 
@@ -170,34 +247,44 @@ const AdminTablesClient = ({ tables }: AdminTablesClientProps): ReactElement => 
             return (
               <article
                 key={table.id}
-                className="rounded-card border-border shadow-card flex items-center gap-3 border bg-white p-4"
+                className="rounded-card border-border shadow-card flex flex-col gap-3 border bg-white p-4"
               >
-                <div className="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
-                  <TableIcon className="h-6 w-6" aria-hidden="true" />
-                </div>
+                <div className="flex items-start gap-3">
+                  <div className="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
+                    <TableIcon className="h-6 w-6" aria-hidden="true" />
+                  </div>
 
-                <div className="min-w-0 flex-1">
-                  <p className="font-header text-foreground text-base font-bold">{table.code}</p>
-                  <p className="font-body text-muted text-xs font-medium">{table.capacity} orang</p>
-                  <span
-                    className={cn(
-                      'rounded-pill mt-1 inline-flex px-2 py-0.5 text-xs font-semibold',
-                      status.bg,
-                      status.color,
-                    )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-header text-foreground text-base font-bold">
+                        {table.code}
+                      </p>
+                      <span
+                        className={cn(
+                          'rounded-pill inline-flex items-center px-2 py-0.5 text-xs font-semibold',
+                          status.bg,
+                          status.color,
+                        )}
+                      >
+                        {status.label}
+                      </span>
+                    </div>
+                    <p className="font-body text-muted mt-0.5 text-xs font-medium">
+                      {table.capacity} orang
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(): void => startEdit(table)}
+                    className="rounded-button border-border bg-surface text-muted hover:bg-foreground/5 hover:text-foreground flex h-9 w-9 shrink-0 items-center justify-center border transition-colors"
+                    aria-label={`Ubah meja ${table.code}`}
                   >
-                    {status.label}
-                  </span>
+                    <EditIcon className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={(): void => startEdit(table)}
-                  className="rounded-button border-border bg-surface text-muted hover:bg-foreground/5 hover:text-foreground flex h-9 w-9 items-center justify-center border transition-colors"
-                  aria-label={`Ubah meja ${table.code}`}
-                >
-                  <EditIcon className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <TableStatusActions table={table} />
               </article>
             );
           })}
