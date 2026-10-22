@@ -107,6 +107,23 @@ body {
   }
 }
 
+/* Kursor pointer untuk semua elemen yang dapat diklik */
+button:not(:disabled),
+a[href],
+summary,
+input[type='date'],
+input[type='time'],
+input[type='checkbox'],
+input[type='radio'] {
+  cursor: pointer;
+}
+
+/* Elemen yang dinonaktifkan memakai kursor not-allowed */
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
 /* Focus visible styles */
 :focus-visible {
   @apply ring-ring ring-offset-surface ring-2 ring-offset-2 outline-none;
