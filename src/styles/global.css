@@ -97,6 +97,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: thin;
 }
 
 body {
@@ -138,29 +139,51 @@ body {
   [aria-disabled='true'] {
     cursor: not-allowed;
   }
+
+  /*
+   * Normalisasi tampilan bawaan browser (UI.md Bagian 11.D).
+   *
+   * Warna seleksi, placeholder, dan isian autofill mengikuti token tema
+   * supaya tidak berbeda dengan gaya proyek di peramban mana pun.
+   */
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  ::placeholder {
+    color: var(--color-muted);
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-foreground);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+    caret-color: var(--color-foreground);
+  }
+
+  /* Spinner bawaan input angka disembunyikan; nilai diisi lewat keyboard. */
+  input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  /* Ikon kalender bawaan disembunyikan; ikon kalender proyek yang dipakai. */
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0;
+  }
 }
 
 /* Focus visible styles */
 :focus-visible {
   @apply ring-ring ring-offset-surface ring-2 ring-offset-2 outline-none;
-}
-
-/* Scrollbar styles */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-border rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted;
 }
 
 /*
@@ -172,6 +195,39 @@ body {
  * dasar `bg-primary` ketika kursor diarahkan ke elemen.
  */
 @layer utilities {
+  /*
+   * Scrollbar tipis dengan warna token (UI.md Bagian 11.D).
+   *
+   * Normalisasi scrollbar diletakkan di `@layer utilities` supaya
+   * sejajar dengan utility bawaan Tailwind.
+   */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-muted);
+  }
+
+  /* Area yang memang tidak butuh scrollbar (dropdown, panel picker). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /*
    * Utility kursor ditulis di layer yang sama dengan utility bawaan
    * Tailwind, supaya utility proyek menang atas aturan bawaan dan
