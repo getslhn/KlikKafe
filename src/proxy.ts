@@ -70,6 +70,6 @@ export const config = {
      * - favicon.ico dan berkas aset lain (manifest, service worker, ikon)
      * - halaman publik (signin, signup, forgot-password, offline)
      */
-    '/((?!api/|_next/static|_next/image|favicon.ico|klikkafe.svg|manifest.json|sw.js|icons/|apple-touch-icon.png|signin|signup|forgot-password|offline).*)',
+    '/((?!api/|_next/static|_next/image|favicon.ico|favicon.svg|manifest.json|sw.js|icons/|apple-touch-icon.png|signin|signup|forgot-password|offline).*)',
   ],
 };

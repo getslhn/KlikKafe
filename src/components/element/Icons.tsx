@@ -1029,7 +1029,7 @@ export const LoaderIcon = ({
 /**
  * Logo KlikKafe (brand).
  *
- * Di-parse dari `public/klikkafe.svg`; warna memakai `currentColor`
+ * Di-parse dari `public/favicon.svg`; warna memakai `currentColor`
  * supaya mengikuti token tema lewat kelas `text-*`.
  */
 export const KlikKafeIcon = ({
