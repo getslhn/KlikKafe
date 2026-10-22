@@ -154,7 +154,7 @@ const CustomerHomeClient = ({
 
           <Link
             href="/stamp"
-            className="text-primary font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold"
+            className="text-primary hover:text-primary-hover font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
           >
             Lihat kartu stamp
             <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />
@@ -180,7 +180,7 @@ const CustomerHomeClient = ({
 
           <Link
             href="/points"
-            className="text-primary font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold"
+            className="text-primary hover:text-primary-hover font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
           >
             Lihat riwayat poin
             <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />
@@ -251,7 +251,7 @@ const CustomerHomeClient = ({
                   </p>
                   <Link
                     href="/orders"
-                    className="text-primary font-button mt-1 inline-flex items-center gap-1 text-xs font-semibold"
+                    className="text-primary hover:text-primary-hover font-button mt-1 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
                   >
                     Lihat detail
                     <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />

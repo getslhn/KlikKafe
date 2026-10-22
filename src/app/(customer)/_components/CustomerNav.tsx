@@ -38,7 +38,9 @@ const CustomerNav = (): ReactElement => {
               href={item.href}
               className={cn(
                 'flex flex-1 flex-col items-center justify-center gap-1 px-2 transition-colors',
-                isActive ? 'text-primary' : 'text-muted hover:text-foreground',
+                isActive
+                  ? 'text-primary hover:text-primary-hover'
+                  : 'text-muted hover:text-foreground',
               )}
               aria-current={isActive ? 'page' : undefined}
             >

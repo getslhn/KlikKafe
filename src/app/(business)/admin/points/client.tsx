@@ -77,7 +77,7 @@ const PointRuleRow = ({ rule }: PointRuleRowProps): ReactElement => {
           <button
             type="submit"
             disabled={pending}
-            className="bg-primary text-surface rounded-button font-button px-3 py-2 text-xs font-semibold disabled:opacity-50"
+            className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button px-3 py-2 text-xs font-semibold disabled:opacity-50"
           >
             {pending ? 'Menyimpan...' : 'Simpan'}
           </button>
@@ -144,7 +144,7 @@ const CustomerPointsRow = ({ customer }: CustomerPointsRowProps): ReactElement =
           <button
             type="submit"
             disabled={pending}
-            className="bg-accent text-surface rounded-button font-button px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+            className="bg-accent text-surface hover:bg-accent-hover rounded-button font-button px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
           >
             {pending ? '...' : 'Kirim'}
           </button>

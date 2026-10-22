@@ -261,7 +261,7 @@ const AdminMenuClient = ({ items, categories }: AdminMenuClientProps): ReactElem
               onClick={(): void =>
                 setOptions((previous) => [...previous, { name: '', values: '' }])
               }
-              className="text-primary font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold"
+              className="text-primary hover:text-primary-hover font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
             >
               <PlusIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Tambah opsi
@@ -282,7 +282,7 @@ const AdminMenuClient = ({ items, categories }: AdminMenuClientProps): ReactElem
             <button
               type="submit"
               disabled={pending}
-              className="bg-accent text-surface rounded-button font-button inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+              className="bg-accent text-surface hover:bg-accent-hover rounded-button font-button inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
             >
               <CheckIcon className="h-4 w-4" aria-hidden="true" />
               {pending ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Menu'}

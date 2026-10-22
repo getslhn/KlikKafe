@@ -23,7 +23,7 @@ const OfflinePage = (): ReactElement => (
 
     <Link
       href="/"
-      className="bg-primary text-surface rounded-button font-button mt-6 px-5 py-2.5 text-sm font-semibold"
+      className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button mt-6 px-5 py-2.5 text-sm font-semibold"
     >
       Kembali ke beranda
     </Link>

@@ -58,7 +58,9 @@ const MarkReadButton = ({
         disabled={pending}
         className={cn(
           'font-button rounded-button inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold disabled:opacity-50',
-          isGhost ? 'border-border text-muted border' : 'bg-primary text-surface',
+          isGhost
+            ? 'border-border text-muted hover:bg-foreground/5 border'
+            : 'bg-primary text-surface hover:bg-primary-hover',
         )}
       >
         {isGhost ? null : <CheckIcon className="h-4 w-4" aria-hidden="true" />}

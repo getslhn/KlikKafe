@@ -160,7 +160,7 @@ const SignInClient = (): React.JSX.Element => {
               onClick={() => setActiveTab('admin')}
               className={`flex-1 border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${
                 activeTab === 'admin'
-                  ? 'border-primary text-foreground'
+                  ? 'border-primary text-foreground hover:bg-primary/10'
                   : 'text-muted hover:text-foreground border-transparent'
               }`}
             >
@@ -171,7 +171,7 @@ const SignInClient = (): React.JSX.Element => {
               onClick={() => setActiveTab('customer')}
               className={`flex-1 border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${
                 activeTab === 'customer'
-                  ? 'border-primary text-foreground'
+                  ? 'border-primary text-foreground hover:bg-primary/10'
                   : 'text-muted hover:text-foreground border-transparent'
               }`}
             >

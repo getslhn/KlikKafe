@@ -7,13 +7,13 @@ import updateTableStatusAction from '@/app/(business)/_actions/updateTableStatus
 
 import { CalendarIcon, CheckCircleIcon, ClockIcon, UsersIcon } from '@/components/element/Icons';
 import { formatDateOnly } from '@/helpers/format';
-import { cn } from '@/helpers/utils';
 import { toToast } from '@/helpers/toast';
+import { cn } from '@/helpers/utils';
 import useToast from '@/hooks/useToast';
 
-import type { ReactElement } from 'react';
 import type { Booking, BookingStatus } from '@/@types/catalog';
 import type { ToastState } from '@/stores/useToastStore';
+import type { ReactElement } from 'react';
 
 type AdminBookingsClientProps = {
   /** Booking yang ditampilkan. */
@@ -175,7 +175,7 @@ const BookingRow = ({ booking }: BookingRowProps): ReactElement => {
             </p>
           </div>
 
-          <div className="text-right">
+          <div className="border text-right">
             <p className="font-body text-foreground flex items-center justify-end gap-1.5 text-sm font-semibold">
               <UsersIcon className="text-muted h-4 w-4" aria-hidden="true" />
               {booking.party_size} orang

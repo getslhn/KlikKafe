@@ -304,7 +304,7 @@ const AdminManualOrdersClient = ({ items, tables }: AdminManualOrdersClientProps
           <button
             type="submit"
             disabled={pending}
-            className="bg-accent text-surface rounded-button font-button mt-4 flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50"
+            className="bg-accent text-surface hover:bg-accent-hover rounded-button font-button mt-4 flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50"
           >
             <CheckIcon className="h-4 w-4" aria-hidden="true" />
             {pending ? 'Menyimpan...' : 'Simpan Pesanan'}

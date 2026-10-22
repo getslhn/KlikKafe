@@ -53,7 +53,7 @@ const CustomerPointsClient = ({
 
       <Link
         href="/promos"
-        className="text-primary font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold"
+        className="text-primary hover:text-primary-hover font-button mt-3 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
       >
         Lihat promo yang bisa ditukar
         <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />

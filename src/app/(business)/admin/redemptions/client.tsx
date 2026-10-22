@@ -70,7 +70,7 @@ const RedemptionRow = ({ redemption }: RedemptionRowProps): ReactElement => {
               <button
                 type="submit"
                 disabled={pending}
-                className="bg-primary text-surface rounded-button font-button inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
               >
                 <CheckIcon className="h-4 w-4" aria-hidden="true" />
                 Terima
@@ -83,7 +83,7 @@ const RedemptionRow = ({ redemption }: RedemptionRowProps): ReactElement => {
               <button
                 type="submit"
                 disabled={pending}
-                className="border-border text-danger rounded-button font-button inline-flex items-center gap-1 border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                className="border-border text-danger hover:border-danger hover:bg-danger/10 rounded-button font-button inline-flex items-center gap-1 border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
               >
                 <XIcon className="h-4 w-4" aria-hidden="true" />
                 Tolak

@@ -142,7 +142,7 @@ const MenuClient = ({ categories, items }: MenuClientProps): ReactElement => {
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="bg-primary text-surface rounded-button font-button mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold"
+              className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold"
             >
               Hapus Filter
             </button>
@@ -216,7 +216,7 @@ const MenuClient = ({ categories, items }: MenuClientProps): ReactElement => {
       {cartCount > 0 && (
         <Link
           href="/cart"
-          className="bg-accent text-surface shadow-card rounded-pill fixed right-4 bottom-24 z-20 flex items-center gap-3 px-5 py-3"
+          className="bg-accent text-surface hover:bg-accent-hover shadow-card rounded-pill fixed right-4 bottom-24 z-20 flex items-center gap-3 px-5 py-3"
           aria-label={`Buka keranjang, ${cartCount} item`}
         >
           <span className="rounded-pill bg-surface/20 px-2 py-0.5 text-sm font-bold">

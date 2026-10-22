@@ -37,7 +37,7 @@ const VARIANT_STYLES: Record<ModalVariant, VariantStyle> = {
     ),
     iconBg: 'bg-primary/10',
     accentBorder: 'border-primary',
-    confirmButton: 'bg-primary text-surface hover:bg-primary/90 focus-visible:ring-primary',
+    confirmButton: 'bg-primary text-surface hover:bg-primary-hover focus-visible:ring-primary',
   },
   danger: {
     icon: (
@@ -61,7 +61,7 @@ const VARIANT_STYLES: Record<ModalVariant, VariantStyle> = {
     ),
     iconBg: 'bg-danger/10',
     accentBorder: 'border-danger',
-    confirmButton: 'bg-danger text-surface hover:bg-danger/90 focus-visible:ring-danger',
+    confirmButton: 'bg-danger text-surface hover:bg-danger-hover focus-visible:ring-danger',
   },
 };
 

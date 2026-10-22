@@ -206,7 +206,7 @@ const AdminTablesClient = ({ tables }: AdminTablesClientProps): ReactElement => 
             <button
               type="submit"
               disabled={pending}
-              className="bg-accent text-surface rounded-button font-button inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+              className="bg-accent text-surface hover:bg-accent-hover rounded-button font-button inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
             >
               {pending ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Meja'}
             </button>

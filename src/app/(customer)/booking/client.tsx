@@ -168,7 +168,7 @@ const BookingClient = ({ bookings }: BookingClientProps): ReactElement => {
               className={cn(
                 'relative flex flex-1 flex-col items-center gap-1',
                 index < currentStepIndex
-                  ? 'text-primary'
+                  ? 'text-primary hover:text-primary-hover'
                   : index === currentStepIndex
                     ? 'text-foreground'
                     : 'text-muted',

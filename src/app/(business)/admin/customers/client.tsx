@@ -60,7 +60,7 @@ const AdminCustomersClient = ({ customers, total }: AdminCustomersClientProps): 
           type="button"
           onClick={(): void => setIsFormOpen((value) => !value)}
           aria-expanded={isFormOpen}
-          className="bg-primary text-surface rounded-button font-button inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
+          className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
         >
           <PlusIcon className="h-4 w-4" aria-hidden="true" />
           Tambah Pelanggan
@@ -147,7 +147,7 @@ const AdminCustomersClient = ({ customers, total }: AdminCustomersClientProps): 
             <button
               type="submit"
               disabled={pending}
-              className="bg-accent text-surface rounded-button font-button flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50"
+              className="bg-accent text-surface hover:bg-accent-hover rounded-button font-button flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50"
             >
               {pending ? 'Menyimpan...' : 'Simpan Pelanggan'}
             </button>

@@ -147,7 +147,7 @@ const AdminDashboardClient = ({ stats, recentOrders }: AdminDashboardClientProps
           <h2 className="font-header text-foreground text-lg font-semibold">Pesanan Terbaru</h2>
           <Link
             href="/admin/orders"
-            className="text-primary font-button inline-flex items-center gap-1 text-sm font-semibold"
+            className="text-primary hover:text-primary-hover font-button inline-flex items-center gap-1 text-sm font-semibold hover:underline"
           >
             Lihat semua
             <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />

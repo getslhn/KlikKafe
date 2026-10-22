@@ -55,7 +55,7 @@ const AdminAuditClient = ({
 
         <button
           type="submit"
-          className="bg-primary text-surface rounded-button font-button px-4 py-2.5 text-sm font-semibold"
+          className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button px-4 py-2.5 text-sm font-semibold"
         >
           Terapkan
         </button>
@@ -63,7 +63,7 @@ const AdminAuditClient = ({
         {selectedAction ? (
           <Link
             href="/admin/audit"
-            className="border-border text-foreground rounded-button font-button border px-4 py-2.5 text-sm font-semibold"
+            className="border-border text-foreground hover:border-primary hover:text-primary rounded-button font-button border px-4 py-2.5 text-sm font-semibold"
           >
             Reset
           </Link>

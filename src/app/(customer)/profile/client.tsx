@@ -115,7 +115,7 @@ const ProfileClient = ({
       {/* Keluar */}
       <SignOutButton
         signOutAction={customerSignOutAction}
-        className="border-danger/30 text-danger hover:bg-danger/10 h-12 font-semibold"
+        className="border-danger/30 text-danger hover:border-danger/60 hover:bg-danger/15 h-12 font-semibold"
       />
     </div>
   );

@@ -91,7 +91,7 @@ const CartClient = ({ tables }: CartClientProps): ReactElement => {
           </p>
           <Link
             href="/menu"
-            className="bg-primary text-surface rounded-button font-button mt-4 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
+            className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button mt-4 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             <CoffeeIcon className="h-4 w-4" aria-hidden="true" />
             Lihat Menu
@@ -315,7 +315,7 @@ const CartClient = ({ tables }: CartClientProps): ReactElement => {
           <button
             type="submit"
             disabled={pending}
-            className="bg-accent text-surface rounded-button font-button mt-4 flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold transition-opacity disabled:opacity-50"
+            className="bg-accent text-surface hover:bg-accent-hover rounded-button font-button mt-4 flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold transition-opacity disabled:opacity-50"
           >
             <CheckIcon className="h-4 w-4" aria-hidden="true" />
             {pending ? 'Memproses...' : 'Pesan Sekarang'}

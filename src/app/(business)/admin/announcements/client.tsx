@@ -121,7 +121,7 @@ const AdminAnnouncementsClient = ({
             <button
               type="submit"
               disabled={pending}
-              className="bg-primary text-surface rounded-button font-button px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+              className="bg-primary text-surface hover:bg-primary-hover rounded-button font-button px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
             >
               {pending ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Kirim Pengumuman'}
             </button>
@@ -130,7 +130,7 @@ const AdminAnnouncementsClient = ({
               <button
                 type="button"
                 onClick={(): void => setEditing(null)}
-                className="border-border text-foreground rounded-button font-button border px-4 py-2.5 text-sm font-semibold"
+                className="border-border text-foreground hover:border-primary hover:text-primary rounded-button font-button border px-4 py-2.5 text-sm font-semibold"
               >
                 Batal Sunting
               </button>
@@ -208,7 +208,7 @@ const AdminAnnouncementsClient = ({
                       <button
                         type="button"
                         onClick={(): void => setEditing(announcement)}
-                        className="text-primary font-button inline-flex items-center gap-1 text-xs font-semibold"
+                        className="text-primary hover:text-primary-hover font-button inline-flex items-center gap-1 text-xs font-semibold hover:underline"
                       >
                         <EditIcon className="h-4 w-4" aria-hidden="true" />
                         Sunting

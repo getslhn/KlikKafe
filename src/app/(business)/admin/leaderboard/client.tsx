@@ -62,7 +62,9 @@ const AdminLeaderboardClient = ({
             disabled={pending}
             className={cn(
               'font-button rounded-button px-4 py-2.5 text-sm font-semibold disabled:opacity-50',
-              isVisible ? 'bg-muted/20 text-muted' : 'bg-primary text-surface',
+              isVisible
+                ? 'bg-muted/20 text-muted hover:bg-muted/30'
+                : 'bg-primary text-surface hover:bg-primary-hover',
             )}
           >
             {pending ? 'Menyimpan...' : isVisible ? 'Sembunyikan' : 'Tampilkan'}

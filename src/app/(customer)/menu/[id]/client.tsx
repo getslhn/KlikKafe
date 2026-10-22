@@ -209,7 +209,7 @@ const MenuDetailClient = ({ item }: MenuDetailClientProps): ReactElement => {
           {cartCount > 0 && (
             <Link
               href="/cart"
-              className="rounded-button border-border bg-surface text-foreground flex h-12 items-center gap-2 border px-4 text-sm font-semibold"
+              className="rounded-button border-border bg-surface text-foreground hover:bg-foreground/5 flex h-12 items-center gap-2 border px-4 text-sm font-semibold"
               aria-label={`Buka keranjang, ${cartCount} item`}
             >
               <CartIcon className="h-5 w-5" aria-hidden="true" />
@@ -221,7 +221,7 @@ const MenuDetailClient = ({ item }: MenuDetailClientProps): ReactElement => {
             type="button"
             onClick={handleAddToCart}
             disabled={!item.is_available}
-            className="bg-accent text-surface rounded-button font-button flex h-12 flex-1 items-center justify-center gap-2 text-sm font-semibold transition-opacity disabled:opacity-50"
+            className="bg-accent text-surface hover:bg-accent-hover rounded-button font-button flex h-12 flex-1 items-center justify-center gap-2 text-sm font-semibold transition-opacity disabled:opacity-50"
           >
             <CheckIcon className="h-4 w-4" aria-hidden="true" />
             Tambah ke Keranjang
