@@ -798,7 +798,7 @@ const VARIANT_STYLES: Record<ModalVariant, VariantStyle> = {
     ),
     iconBg: 'bg-accent/10',
     accentBorder: 'border-primary',
-    confirmButton: 'bg-accent text-surface hover:bg-accent/90 focus-visible:ring-primary',
+    confirmButton: 'bg-accent text-surface hover:bg-accent-hover focus-visible:ring-primary',
   },
   danger: {
     icon: (
@@ -822,7 +822,7 @@ const VARIANT_STYLES: Record<ModalVariant, VariantStyle> = {
     ),
     iconBg: 'bg-danger/10',
     accentBorder: 'border-danger',
-    confirmButton: 'bg-danger text-surface hover:bg-danger/90 focus-visible:ring-danger',
+    confirmButton: 'bg-danger text-surface hover:bg-danger-hover focus-visible:ring-danger',
   },
 };
 
@@ -1169,6 +1169,13 @@ Struktur yang diharapkan (contoh bentuk; nilai menunggu Figma/
   --color-border: …;
   --color-backdrop: …; /* latar modal, mis. black/30 atau setara */
 
+  /* Warna hover — tombol berwarna gelap dibuat lebih terang saat hover */
+  --color-primary-hover: …;
+  --color-accent-hover: …;
+  --color-success-hover: …;
+  --color-warning-hover: …;
+  --color-danger-hover: …;
+
   /* Radius — peran elemen (DESIGN.md §5) */
   --radius-card: …;
   --radius-button: …;
@@ -1178,6 +1185,7 @@ Struktur yang diharapkan (contoh bentuk; nilai menunggu Figma/
 
   /* Shadow */
   --shadow-card: …;
+  --shadow-card-hover: …;
   --shadow-modal: …;
 
   /* Motion — DESIGN.md §12 */
@@ -1229,6 +1237,17 @@ Aturan:
   memakai warna teks gelap, bukan putih.
 - **Status tidak hanya warna** (`DESIGN.md` §4.4): selalu dampingi
   dengan ikon atau label teks.
+- **Warna hover memakai token.** Setiap warna aksi punya pasangan
+  token hover, misalnya `--color-primary` dengan `--color-primary-hover`.
+  Varian opasitas seperti `hover:bg-primary/90` **dilarang** dipakai
+  sebagai efek hover tombol karena perubahannya nyaris tidak terlihat
+  oleh pengguna. Detail konvensinya di Bagian 11.B.
+- **Utility kustom wajib ditulis di dalam `@layer utilities`.**
+  Kalau utility proyek (mis. `.bg-primary`) ditulis di luar layer,
+  aturan dasar itu mengalahkan varian `hover:*` dari Tailwind
+  sehingga efek hover tidak pernah aktif. Utility proyek ditulis di
+  `@layer utilities` agar berada pada layer yang sama dengan utility
+  bawaan Tailwind.
 
 ---
 
@@ -1446,6 +1465,45 @@ export const DangerIcon = ({
   </svg>
 );
 ```
+
+### 11.B Tombol, Tautan, dan Efek Hover
+
+Semua elemen yang bisa diklik harus terasa **jelas** saat disentuh:
+kursor berubah menjadi tangan dan ada perubahan visual yang mudah
+dibaca pengguna.
+
+- **Kursor pointer wajib.** Tombol, tautan, item navigasi, kartu yang
+  diklik, serta kolom picker (tanggal dan jam) memakai
+  `cursor-pointer`. Elemen yang dinonaktifkan memakai
+  `cursor-not-allowed`. Aturan global ini sudah ada di
+  `src/styles/global.css`.
+- **Arah efek hover mengikuti berat tombol.** Tombol berwarna pekat
+  dibuat **lebih terang** saat hover; tombol terang atau beroutline
+  dibuat **lebih gelap**:
+
+  | Jenis tombol           | Contoh kelas dasar        | Efek hover                                        |
+  | ---------------------- | ------------------------- | ------------------------------------------------- |
+  | Pekat (solid, gelap)   | `bg-primary`, `bg-danger` | `hover:bg-primary-hover`, `hover:bg-danger-hover` |
+  | Terang atau beroutline | `bg-surface`, `border`    | `hover:bg-foreground/5`, `hover:border-primary`   |
+  | Teks atau tautan aksi  | `text-primary`            | `hover:text-primary-hover hover:underline`        |
+  | Tombol ikon (ghost)    | `text-foreground`         | `hover:bg-foreground/10`                          |
+
+- **Varian opasitas dilarang** dipakai sebagai efek hover tombol
+  (`hover:bg-primary/90`). Perubahan sepuluh persen tidak terbaca;
+  pakai token warna hover yang memang dirancang untuk keadaan itu.
+
+- **Transisi wajib** memakai `transition-colors` untuk tombol dan
+  `transition-all` atau `transition-shadow` untuk kartu, supaya
+  perubahan terasa halus dan bukan melompat.
+- **Kartu yang bisa diklik** memakai `hover:shadow-card-hover` dengan
+  token `--shadow-card-hover` supaya terasa terangkat.
+- **Aksi destruktif wajib dikonfirmasi.** Tombol keluar, hapus, atau
+  membatalkan status membuka modal varian `danger` terlebih dahulu
+  (varian modal di Bagian 6.2), tidak langsung mengubah data.
+- **Ikon keluar** memakai `SignOutIcon` dari
+  `components/element/Icons.tsx` (di-parse dari
+  `svgs/solid/arrow-right-from-bracket.svg`), bukan gambar SVG
+  mentah.
 
 ---
 
