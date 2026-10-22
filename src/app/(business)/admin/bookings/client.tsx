@@ -6,10 +6,10 @@ import updateBookingStatusAction from '@/app/(business)/_actions/updateBookingSt
 import updateTableStatusAction from '@/app/(business)/_actions/updateTableStatus';
 
 import { CalendarIcon, CheckCircleIcon, ClockIcon, UsersIcon } from '@/components/element/Icons';
-import * as Datetime from '@/utils/datetime';
 import { toToast } from '@/helpers/toast';
 import { cn } from '@/helpers/utils';
 import useToast from '@/hooks/useToast';
+import * as Datetime from '@/utils/datetime';
 
 import type { Booking, BookingStatus } from '@/@types/catalog';
 import type { ToastState } from '@/stores/useToastStore';
@@ -169,19 +169,19 @@ const BookingRow = ({ booking }: BookingRowProps): ReactElement => {
             <p className="font-header text-foreground text-base font-semibold">
               {booking.customer_name}
             </p>
-            <p className="font-body text-muted mt-0.5 flex items-center gap-1.5 text-xs font-medium">
+            <p className="font-body text-muted mt-2 flex items-center gap-1.5 text-xs font-medium">
               <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
               {Datetime.formatDateOnly(booking.booking_date)} •{' '}
               {Datetime.formatTime(booking.booking_time)}
             </p>
           </div>
 
-          <div className="border text-right">
+          <div className="text-right">
             <p className="font-body text-foreground flex items-center justify-end gap-1.5 text-sm font-semibold">
               <UsersIcon className="text-muted h-4 w-4" aria-hidden="true" />
               {booking.party_size} orang
             </p>
-            <p className="font-header text-primary text-sm font-bold">
+            <p className="font-header text-primary mt-2 text-sm font-bold">
               Meja {booking.table_code ?? '-'}
             </p>
           </div>
