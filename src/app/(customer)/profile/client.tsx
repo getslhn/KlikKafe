@@ -7,11 +7,11 @@ import customerSignOutAction from '@/app/(auth)/_actions/customerSignOut';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  LogoutIcon,
   PhoneIcon,
   StampIcon,
   UserIcon,
 } from '@/components/element/Icons';
+import SignOutButton from '@/components/ui/SignOutButton';
 import { formatDate } from '@/helpers/format';
 
 import type { ReactElement } from 'react';
@@ -113,19 +113,10 @@ const ProfileClient = ({
       </ul>
 
       {/* Keluar */}
-      <form
-        action={async (): Promise<void> => {
-          await customerSignOutAction();
-        }}
-      >
-        <button
-          type="submit"
-          className="rounded-button border-danger/30 text-danger hover:bg-danger/10 flex h-12 w-full items-center justify-center gap-2 border text-sm font-semibold transition-colors"
-        >
-          <LogoutIcon className="h-5 w-5" aria-hidden="true" />
-          Keluar
-        </button>
-      </form>
+      <SignOutButton
+        signOutAction={customerSignOutAction}
+        className="border-danger/30 text-danger hover:bg-danger/10 h-12 font-semibold"
+      />
     </div>
   );
 };

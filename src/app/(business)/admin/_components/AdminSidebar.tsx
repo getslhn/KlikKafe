@@ -13,7 +13,6 @@ import {
   CalendarIcon,
   PlusIcon,
   MenuIcon,
-  LogoutIcon,
   StampIcon,
   GiftIcon,
   CheckIcon,
@@ -21,6 +20,7 @@ import {
   InfoIcon,
   ListIcon,
 } from '@/components/element/Icons';
+import SignOutButton from '@/components/ui/SignOutButton';
 
 import { cn } from '@/helpers/utils';
 
@@ -89,22 +89,11 @@ const AdminSidebar = (): ReactElement => {
       </nav>
 
       {/* Footer */}
-      <div className="border-border space-y-3 border-t p-4">
-        <p className="text-muted text-center text-xs font-medium">KlikKafe Admin v1.0</p>
-
-        <form
-          action={async (): Promise<void> => {
-            await adminSignOutAction();
-          }}
-        >
-          <button
-            type="submit"
-            className="rounded-button border-border text-muted hover:bg-foreground/5 hover:text-foreground flex w-full items-center justify-center gap-2 border px-3 py-2 text-sm font-medium transition-colors"
-          >
-            <LogoutIcon className="h-4 w-4" aria-hidden="true" />
-            Keluar
-          </button>
-        </form>
+      <div className="border-border border-t p-4">
+        <SignOutButton
+          signOutAction={adminSignOutAction}
+          className="text-muted hover:bg-foreground/5 hover:text-foreground px-3 py-2"
+        />
       </div>
     </aside>
   );
