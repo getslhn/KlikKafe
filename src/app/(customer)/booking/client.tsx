@@ -13,7 +13,7 @@ import {
   LoaderIcon,
   TableIcon,
 } from '@/components/element/Icons';
-import { formatDateOnly } from '@/helpers/format';
+import { formatDateOnly, formatTime } from '@/helpers/format';
 import { cn } from '@/helpers/utils';
 import useActionToast from '@/hooks/useActionToast';
 
@@ -442,7 +442,7 @@ const BookingClient = ({ bookings }: BookingClientProps): ReactElement => {
                       </p>
                       <p className="font-body text-muted mt-1 flex items-center gap-1.5 text-xs font-medium">
                         <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                        {booking.booking_time} • {booking.party_size} orang • Meja{' '}
+                        {formatTime(booking.booking_time)} • {booking.party_size} orang • Meja{' '}
                         {booking.table_code ?? '-'}
                       </p>
                     </div>

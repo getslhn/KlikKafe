@@ -6,7 +6,7 @@ import updateBookingStatusAction from '@/app/(business)/_actions/updateBookingSt
 import updateTableStatusAction from '@/app/(business)/_actions/updateTableStatus';
 
 import { CalendarIcon, CheckCircleIcon, ClockIcon, UsersIcon } from '@/components/element/Icons';
-import { formatDateOnly } from '@/helpers/format';
+import { formatDateOnly, formatTime } from '@/helpers/format';
 import { toToast } from '@/helpers/toast';
 import { cn } from '@/helpers/utils';
 import useToast from '@/hooks/useToast';
@@ -171,7 +171,7 @@ const BookingRow = ({ booking }: BookingRowProps): ReactElement => {
             </p>
             <p className="font-body text-muted mt-0.5 flex items-center gap-1.5 text-xs font-medium">
               <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              {formatDateOnly(booking.booking_date)} • {booking.booking_time}
+              {formatDateOnly(booking.booking_date)} • {formatTime(booking.booking_time)}
             </p>
           </div>
 

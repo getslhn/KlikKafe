@@ -17,7 +17,7 @@ import {
 } from '@/components/element/Icons';
 import { envClient } from '@/config/envClient';
 
-import { formatDateOnly, formatRupiah } from '@/helpers/format';
+import { formatDateOnly, formatRupiah, formatTime } from '@/helpers/format';
 import { cn } from '@/helpers/utils';
 import { STAMP_GOAL, stampProgress } from '@/lib/stamps';
 
@@ -276,8 +276,9 @@ const CustomerHomeClient = ({
               {upcomingBooking ? (
                 <p className="font-body text-muted mt-1 flex items-center gap-1.5 text-xs font-medium">
                   <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {formatDateOnly(upcomingBooking.booking_date)} • {upcomingBooking.booking_time} •
-                  Meja {upcomingBooking.table_code ?? '-'}
+                  {formatDateOnly(upcomingBooking.booking_date)} •{' '}
+                  {formatTime(upcomingBooking.booking_time)} • Meja{' '}
+                  {upcomingBooking.table_code ?? '-'}
                 </p>
               ) : (
                 <p className="font-body text-muted mt-1 text-xs font-medium">
