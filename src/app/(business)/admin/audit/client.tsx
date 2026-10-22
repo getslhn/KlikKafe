@@ -86,19 +86,19 @@ const AdminAuditClient = ({
         </article>
       ) : (
         <div className="rounded-card border-border shadow-card overflow-x-auto border bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-center text-sm">
             <thead className="bg-muted/10 text-muted">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Waktu
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Aktivitas
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Pelaku
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Keterangan
                 </th>
               </tr>
@@ -115,7 +115,7 @@ const AdminAuditClient = ({
                   <td className="font-body text-muted px-4 py-3 whitespace-nowrap">
                     {log.actor_name || '-'}
                   </td>
-                  <td className="font-body text-foreground px-4 py-3">
+                  <td className="font-body text-foreground px-4 py-3 text-left">
                     {humanizeAuditDetail(log.action, log.detail) || '-'}
                   </td>
                 </tr>
