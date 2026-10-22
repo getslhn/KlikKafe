@@ -19,6 +19,7 @@ import {
   BellIcon,
   InfoIcon,
   ListIcon,
+  KlikKafeIcon,
 } from '@/components/element/Icons';
 import SignOutButton from '@/components/ui/SignOutButton';
 
@@ -57,7 +58,7 @@ const AdminSidebar = (): ReactElement => {
       {/* Logo */}
       <div className="border-border flex h-18 items-center justify-center border-b">
         <Link href="/admin" className="flex items-center gap-2">
-          <CoffeeIcon className="text-primary h-8 w-8" />
+          <KlikKafeIcon className="text-primary h-8 w-8" />
           <span className="font-header text-foreground text-xl font-bold">KlikKafe</span>
         </Link>
       </div>

@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 
 import {
-  CoffeeIcon,
+  KlikKafeIcon,
   LockIcon,
   PhoneIcon,
   UserIcon,
@@ -149,7 +149,7 @@ const SignInClient = (): React.JSX.Element => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="mb-8 flex justify-center">
-          <CoffeeIcon className="text-primary h-14 w-14" />
+          <KlikKafeIcon className="text-primary h-14 w-14" />
         </div>
 
         <div className="bg-surface rounded-card border-border shadow-card border p-6 sm:p-8">
