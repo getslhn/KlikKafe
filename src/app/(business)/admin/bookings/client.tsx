@@ -199,7 +199,7 @@ const BookingRow = ({ booking }: BookingRowProps): ReactElement => {
                 type="button"
                 disabled={pending}
                 onClick={(): void => update('confirmed')}
-                className="rounded-button bg-primary text-surface font-button hover:bg-primary/90 px-3 py-2 text-xs font-semibold disabled:opacity-50"
+                className="rounded-button bg-primary text-surface font-button hover:bg-primary-hover px-3 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 Konfirmasi
               </button>
@@ -230,7 +230,7 @@ const BookingRow = ({ booking }: BookingRowProps): ReactElement => {
                 type="button"
                 disabled={pending}
                 onClick={(): void => update('completed')}
-                className="rounded-button bg-primary text-surface font-button hover:bg-primary/90 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
+                className="rounded-button bg-primary text-surface font-button hover:bg-primary-hover inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
                 aria-label="Tandai booking selesai dan kosongkan meja"
               >
                 <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />

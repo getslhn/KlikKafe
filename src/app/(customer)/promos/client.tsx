@@ -71,7 +71,7 @@ const PromoCard = ({ promo, balance }: PromoCardProps): ReactElement => {
           disabled={!canRedeem || pending}
           className={cn(
             'font-button rounded-button w-full px-4 py-2.5 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50',
-            canRedeem ? 'bg-primary text-surface hover:bg-primary/90' : 'bg-muted/20 text-muted',
+            canRedeem ? 'bg-primary text-surface hover:bg-primary-hover' : 'bg-muted/20 text-muted',
           )}
         >
           {pending

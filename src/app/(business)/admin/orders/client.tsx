@@ -217,7 +217,7 @@ const OrderRow = ({ order }: OrderRowProps): ReactElement => {
               type="button"
               disabled={pending}
               onClick={(): void => update(nextStatus, order.is_paid)}
-              className="rounded-button bg-primary text-surface font-button hover:bg-primary/90 px-3 py-2 text-xs font-semibold disabled:opacity-50"
+              className="rounded-button bg-primary text-surface font-button hover:bg-primary-hover px-3 py-2 text-xs font-semibold disabled:opacity-50"
             >
               {nextStatus === 'preparing'
                 ? 'Tandai Disiapkan'

@@ -371,7 +371,7 @@ const BookingClient = ({ bookings }: BookingClientProps): ReactElement => {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-button bg-primary text-surface font-button hover:bg-primary/90 w-full px-4 py-3 text-sm font-semibold disabled:opacity-50"
+            className="rounded-button bg-primary text-surface font-button hover:bg-primary-hover w-full px-4 py-3 text-sm font-semibold disabled:opacity-50"
           >
             {pending ? (
               <>
@@ -406,7 +406,7 @@ const BookingClient = ({ bookings }: BookingClientProps): ReactElement => {
             type="button"
             onClick={handleNext}
             disabled={isLoading || pending}
-            className="rounded-button bg-primary text-surface font-button hover:bg-primary/90 flex-1 px-4 py-3 text-sm font-semibold disabled:opacity-50"
+            className="rounded-button bg-primary text-surface font-button hover:bg-primary-hover flex-1 px-4 py-3 text-sm font-semibold disabled:opacity-50"
           >
             {isLoading ? (
               <>
