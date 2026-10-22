@@ -47,11 +47,49 @@ export const formatDate = (value: string | Date): string => {
 /**
  * Format tanggal ISO (YYYY-MM-DD) menjadi teks lokal.
  *
+ * Nilai `Date` juga diterima supaya aman dipakai untuk data yang datang
+ * langsung dari database.
+ *
  * @param value - tanggal sumber.
  * @returns teks tanggal lokal.
  */
-export const formatDateOnly = (value: string): string => {
+export const formatDateOnly = (value: string | Date): string => {
   if (!value) return '-';
 
+  if (value instanceof Date) return formatDate(value);
+
   return formatDate(new Date(`${value}T00:00:00`));
+};
+
+/**
+ * Format jam dari string `HH:MM` atau `HH:MM:SS`.
+ *
+ * @param value - jam sumber.
+ * @returns teks jam lokal, contoh: `18:30`.
+ */
+export const formatTime = (value: string): string => {
+  const trimmed = value?.trim() ?? '';
+
+  if (!trimmed) return '-';
+
+  const match = /^(\d{1,2}:\d{2})/.exec(trimmed);
+
+  return match?.[1] ?? trimmed;
+};
+
+/**
+ * Ubah `Date` menjadi teks tanggal ISO sesuai waktu lokal (YYYY-MM-DD).
+ *
+ * Dipakai untuk membandingkan tanggal dengan kolom `DATE` di database yang
+ * selalu memakai waktu lokal.
+ *
+ * @param date - tanggal sumber.
+ * @returns teks tanggal ISO, contoh: `2026-10-22`.
+ */
+export const toIsoDate = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
 };
