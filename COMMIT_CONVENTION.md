@@ -133,7 +133,7 @@ docs(soul): tambah prinsip pemisahan baca dan tulis
 Untuk dokumentasi, scope mengikuti nama berkas (huruf kecil):
 `docs(readme)`, `docs(soul)`, `docs(contributing)`,
 `docs(commit-convention)`, `docs(structure)`, `docs(skill)`,
-`docs(ui)`.
+`docs(ui)`, `docs(code-review)`.
 
 ## Urutan Commit (hulu ke hilir)
 
