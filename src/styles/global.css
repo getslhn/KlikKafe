@@ -27,6 +27,13 @@
   --color-backdrop: #1F2A24/30;
   --color-ring: #3F7D58/20;
 
+  /* Warna hover — tombol berwarna gelap dibuat lebih terang saat hover */
+  --color-primary-hover: #47896a;
+  --color-accent-hover: #2f3e36;
+  --color-success-hover: #46b884;
+  --color-warning-hover: #f6c76a;
+  --color-danger-hover: #d25050;
+
   /* Radius — PROJECT.md §6 */
   --radius-card: 14px;
   --radius-button: 12px;
@@ -37,6 +44,7 @@
 
   /* Shadow */
   --shadow-card: 0 2px 8px -2px rgb(31 42 36 / 0.08), 0 1px 3px -1px rgb(31 42 36 / 0.06);
+  --shadow-card-hover: 0 10px 22px -6px rgb(31 42 36 / 0.16), 0 2px 6px -2px rgb(31 42 36 / 0.08);
   --shadow-modal: 0 20px 25px -5px rgb(31 42 36 / 0.1), 0 8px 10px -6px rgb(31 42 36 / 0.08);
 
   /* Motion — DESIGN.md §12 */
@@ -147,142 +155,151 @@ button:disabled,
   @apply bg-muted;
 }
 
-/* Utility classes using tokens */
-.rounded-card {
-  border-radius: var(--radius-card);
-}
+/*
+ * Utility classes using tokens.
+ *
+ * Kelas utility ini ditulis di dalam `@layer utilities` supaya berada
+ * pada layer yang sama dengan utility bawaan Tailwind. Dengan begitu
+ * varian seperti `hover:bg-primary-hover` tetap menang atas aturan
+ * dasar `bg-primary` ketika kursor diarahkan ke elemen.
+ */
+@layer utilities {
+  .rounded-card {
+    border-radius: var(--radius-card);
+  }
 
-.rounded-button {
-  border-radius: var(--radius-button);
-}
+  .rounded-button {
+    border-radius: var(--radius-button);
+  }
 
-.rounded-input {
-  border-radius: var(--radius-input);
-}
+  .rounded-input {
+    border-radius: var(--radius-input);
+  }
 
-.rounded-pill {
-  border-radius: var(--radius-pill);
-}
+  .rounded-pill {
+    border-radius: var(--radius-pill);
+  }
 
-.rounded-modal {
-  border-radius: var(--radius-modal);
-}
+  .rounded-modal {
+    border-radius: var(--radius-modal);
+  }
 
-.shadow-card {
-  box-shadow: var(--shadow-card);
-}
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
 
-.shadow-modal {
-  box-shadow: var(--shadow-modal);
-}
+  .shadow-modal {
+    box-shadow: var(--shadow-modal);
+  }
 
-.font-header {
-  font-family: var(--font-header);
-  font-weight: var(--font-weight-header);
-}
+  .font-header {
+    font-family: var(--font-header);
+    font-weight: var(--font-weight-header);
+  }
 
-.font-body {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-body);
-}
+  .font-body {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-body);
+  }
 
-.font-button {
-  font-family: var(--font-button);
-  font-weight: var(--font-weight-button);
-}
+  .font-button {
+    font-family: var(--font-button);
+    font-weight: var(--font-weight-button);
+  }
 
-.text-primary {
-  color: var(--color-primary);
-}
+  .text-primary {
+    color: var(--color-primary);
+  }
 
-.text-secondary {
-  color: var(--color-accent);
-}
+  .text-secondary {
+    color: var(--color-accent);
+  }
 
-.text-success {
-  color: var(--color-success);
-}
+  .text-success {
+    color: var(--color-success);
+  }
 
-.text-warning {
-  color: var(--color-warning);
-}
+  .text-warning {
+    color: var(--color-warning);
+  }
 
-.text-danger {
-  color: var(--color-danger);
-}
+  .text-danger {
+    color: var(--color-danger);
+  }
 
-.text-muted {
-  color: var(--color-muted);
-}
+  .text-muted {
+    color: var(--color-muted);
+  }
 
-.text-foreground {
-  color: var(--color-foreground);
-}
+  .text-foreground {
+    color: var(--color-foreground);
+  }
 
-.text-surface {
-  color: var(--color-surface);
-}
+  .text-surface {
+    color: var(--color-surface);
+  }
 
-.bg-primary {
-  background-color: var(--color-primary);
-}
+  .bg-primary {
+    background-color: var(--color-primary);
+  }
 
-.bg-secondary {
-  background-color: var(--color-accent);
-}
+  .bg-secondary {
+    background-color: var(--color-accent);
+  }
 
-.bg-success {
-  background-color: var(--color-success);
-}
+  .bg-success {
+    background-color: var(--color-success);
+  }
 
-.bg-warning {
-  background-color: var(--color-warning);
-}
+  .bg-warning {
+    background-color: var(--color-warning);
+  }
 
-.bg-danger {
-  background-color: var(--color-danger);
-}
+  .bg-danger {
+    background-color: var(--color-danger);
+  }
 
-.bg-surface {
-  background-color: var(--color-surface);
-}
+  .bg-surface {
+    background-color: var(--color-surface);
+  }
 
-.bg-background {
-  background-color: var(--color-background);
-}
+  .bg-background {
+    background-color: var(--color-background);
+  }
 
-.bg-foreground {
-  background-color: var(--color-foreground);
-}
+  .bg-foreground {
+    background-color: var(--color-foreground);
+  }
 
-.bg-muted {
-  background-color: var(--color-muted);
-}
+  .bg-muted {
+    background-color: var(--color-muted);
+  }
 
-.bg-backdrop {
-  background-color: var(--color-backdrop);
-}
+  .bg-backdrop {
+    background-color: var(--color-backdrop);
+  }
 
-.border-primary {
-  border-color: var(--color-primary);
-}
+  .border-primary {
+    border-color: var(--color-primary);
+  }
 
-.border-border {
-  border-color: var(--color-border);
-}
+  .border-border {
+    border-color: var(--color-border);
+  }
 
-.border-surface {
-  border-color: var(--color-surface);
-}
+  .border-surface {
+    border-color: var(--color-surface);
+  }
 
-.ring-ring {
-  --tw-ring-color: var(--color-ring);
-}
+  .ring-ring {
+    --tw-ring-color: var(--color-ring);
+  }
 
-.ring-primary {
-  --tw-ring-color: var(--color-primary);
-}
+  .ring-primary {
+    --tw-ring-color: var(--color-primary);
+  }
 
-.ring-danger {
-  --tw-ring-color: var(--color-danger);
+  .ring-danger {
+    --tw-ring-color: var(--color-danger);
+  }
 }
