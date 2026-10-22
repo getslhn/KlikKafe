@@ -39,6 +39,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: '/klikkafe.svg', type: 'image/svg+xml' },
       { url: '/favicon.ico', sizes: '32x32' },
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -61,6 +62,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${inter.variable} ${plusJakartaSans.variable} ${manrope.variable}`}>
       <head>
+        <link rel="icon" href="/klikkafe.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
