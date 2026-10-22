@@ -283,19 +283,33 @@ const insideParenthesis = (text: string): string => {
 /**
  * Mengubah tanggal bawaan JavaScript menjadi tanggal lokal.
  *
+ * Tanggal bawaan JavaScript ditulis sebagai `Thu Oct 22 2026 00:00:00 GMT+0700`,
+ * jadi tanggal bisa ditemukan dalam dua bentuk: dengan atau tanpa nama hari.
+ *
  * @param text - cuplikan teks tanggal.
  * @returns tanggal lokal, contoh: `22 Okt 2026`.
  */
 const parseLegacyDate = (text: string): string => {
-  const match = /(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/.exec(text);
+  const short = /(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/.exec(text);
+  const withWeekday = /([A-Za-z]{3})\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/.exec(text);
 
-  if (!match) return '';
+  if (short) {
+    const day = short[1] ?? '';
+    const month = short[2] ?? '';
+    const year = short[3] ?? '';
 
-  const day = match[1] ?? '';
-  const month = match[2] ?? '';
-  const year = match[3] ?? '';
+    return `${day} ${MONTH_LABELS[month] ?? month} ${year}`;
+  }
 
-  return `${day} ${MONTH_LABELS[month] ?? month} ${year}`;
+  if (withWeekday) {
+    const month = withWeekday[2] ?? '';
+    const day = withWeekday[3] ?? '';
+    const year = withWeekday[4] ?? '';
+
+    return `${day} ${MONTH_LABELS[month] ?? month} ${year}`;
+  }
+
+  return '';
 };
 
 /**
