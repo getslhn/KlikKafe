@@ -214,19 +214,19 @@ const AdminPointsClient = ({
         </article>
       ) : (
         <div className="rounded-card border-border shadow-card overflow-x-auto border bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-center text-sm">
             <thead className="bg-muted/10 text-muted">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Nama
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Nomor HP
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Saldo
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Kirim / Tarik Poin
                 </th>
               </tr>
@@ -254,22 +254,22 @@ const AdminPointsClient = ({
         </article>
       ) : (
         <div className="rounded-card border-border shadow-card overflow-x-auto border bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-center text-sm">
             <thead className="bg-muted/10 text-muted">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Pelanggan
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Keterangan
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Jenis
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Poin
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
                   Waktu
                 </th>
               </tr>
@@ -283,7 +283,7 @@ const AdminPointsClient = ({
                     <td className="font-body text-foreground px-4 py-3 font-medium">
                       {transaction.customer_name}
                     </td>
-                    <td className="font-body text-muted px-4 py-3">
+                    <td className="font-body text-muted px-4 py-3 text-left">
                       {transaction.description || '-'}
                     </td>
                     <td className="font-body text-muted px-4 py-3">
